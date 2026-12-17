@@ -1,4 +1,6 @@
-#MediTrack — Personal Health Record Management System
+# MediTrack — Personal Health Record Management System
+
+[![CI](https://github.com/techatanu/MediTrack/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/techatanu/MediTrack/actions/workflows/ci.yml)
 
 ## Current implementation status
 
