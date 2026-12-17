@@ -1,0 +1,67 @@
+# Local development only: docker compose up
+# Accounts, doctors and record lists work with no setup. File upload needs real
+# Cloudinary keys: docker compose --env-file backend/.env up
+services:
+  mongo:
+    image: mongo:8.0
+    volumes:
+      - mongo-data:/data/db
+    healthcheck:
+      test: ['CMD', 'mongosh', '--quiet', '--eval', "db.adminCommand('ping').ok"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  api:
+    image: node:22-slim
+    working_dir: /app
+    command: sh -c "npm ci && npm run dev"
+    environment:
+      MONGO_URI: mongodb://mongo:27017/meditrack
+      JWT_SECRET: ${JWT_SECRET:-local-development-only-secret-do-not-deploy}
+      CLOUDINARY_CLOUD_NAME: ${CLOUDINARY_CLOUD_NAME:-not-configured}
+      CLOUDINARY_API_KEY: ${CLOUDINARY_API_KEY:-not-configured}
+      CLOUDINARY_API_SECRET: ${CLOUDINARY_API_SECRET:-not-configured}
+      PORT: 5050
+      TRUST_PROXY: 0
+      # Only the test suite needs this ~85 MB download.
+      MONGOMS_DISABLE_POSTINSTALL: 1
+    volumes:
+      - ./backend:/app
+      - api-modules:/app/node_modules
+    ports:
+      - 127.0.0.1:5050:5050
+    depends_on:
+      mongo:
+        condition: service_healthy
+    healthcheck:
+      test: ['CMD', 'node', '-e', "fetch('http://localhost:5050/api/health').then(r => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
+      interval: 5s
+      timeout: 5s
+      retries: 36
+
+  web:
+    image: node:22-slim
+    working_dir: /app
+    command: sh -c "npm ci && npm run dev -- --host 0.0.0.0"
+    environment:
+      VITE_API_URL: http://localhost:5050/api
+      BROWSER: none
+    volumes:
+      - ./frontend:/app
+      - web-modules:/app/node_modules
+    ports:
+      - 127.0.0.1:5173:5173
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      test: ['CMD', 'node', '-e', "fetch('http://localhost:5173').then(r => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
+      interval: 5s
+      timeout: 5s
+      retries: 36
+
+volumes:
+  mongo-data:
+  api-modules:
+  web-modules:

@@ -1,95 +1,113 @@
-# MediTrack — Personal Health Record Management System
+# MediTrack
 
 [![CI](https://github.com/techatanu/MediTrack/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/techatanu/MediTrack/actions/workflows/ci.yml)
 
-## Current implementation status
+A private place to keep your medical reports and prescriptions.
 
-The public homepage has been redesigned as MediTrack: it includes responsive navigation, a healthcare hero, product overview, feature showcase, a synthetic assistant preview with a working source-document dialog, workflow explanation, trust information, and signup/login links. The preview is explicitly labeled as synthetic; it does not call an AI endpoint.
+**Live app:** https://medi-track-lemon.vercel.app
 
-The existing authenticated MERN application remains the source of truth for accounts, doctors, and medical reports. Existing upload, list, view, update, delete, search, and signed file access flows remain in place.
+<!-- TODO: add a demo GIF (sign up, upload, find a report) using made-up data. -->
 
-| Capability | Status |
-| --- | --- |
-| Original responsive public landing page | Implemented; build/lint verification pending |
-| Existing JWT authentication and report CRUD | Existing functionality retained; not re-verified in this update |
-| Private report storage and short-lived download URLs | Existing Cloudinary integration; requires configured credentials |
-| OCR, structured extraction, document review, embeddings, vector retrieval, live RAG chat | Not implemented |
-| Synthetic assistant and citation preview | Implemented; demo-only, no private or real patient data |
-| Production deployment | Not performed |
+## The problem
 
-See [docs/architecture.md](docs/architecture.md) for the current system boundary, local setup, and AI integration prerequisites.
+Medical reports, prescriptions and test results end up scattered across photos, WhatsApp chats and paper files. They are hard to find when they matter most: in an emergency, or when a doctor asks what the last report said.
 
-##Project Proposal
+## What works today
 
-##Project Title
-**MediTrack – Personal Health Record Management System**
+- Sign up, log in, edit your profile, and change your email or password
+- Keep a personal list of doctors
+- Upload a lab report or prescription (PDF, JPG, PNG or WEBP, up to 10 MB)
+- Search reports by title, then preview, download or delete them
 
----
+**Not built yet:** editing a report on screen, several files per record, family profiles, sharing with a doctor, password reset, and all AI features. The assistant on the landing page is a demo that uses fictional data.
 
-###Problem Statement
-People often have their medical reports, prescriptions, and test results scattered across photos, WhatsApp messages, or paper files.  
-This makes it difficult to access critical information quickly — especially during emergencies or follow-up visits.  
+## Architecture
 
-There’s a strong need for a **secure, centralized platform** to organize and share personal medical history with healthcare providers when required.
+```mermaid
+flowchart LR
+  B[Browser<br/>React + Vite, on Vercel] -->|JSON or file upload| A[API<br/>Express, on Render]
+  A -->|accounts, doctors, report details| M[(MongoDB Atlas)]
+  A -->|private files| C[(Cloudinary)]
+  A -->|link valid for 5 minutes| B
+  B -->|opens the link| C
+```
 
----
+More detail: [docs/architecture.md](docs/architecture.md).
 
-###System Architecture
+## Security
 
-**Architecture Flow:**  
-`Frontend → Backend (API) → Database`
+- Every query for reports and doctors is filtered by the signed-in user.
+- Files are private. The API checks ownership, then issues a signed link that expires in 5 minutes.
+- File types are checked from the file's contents, not its name, before anything is stored.
+- Passwords are hashed with bcrypt, and changing one signs out every other session.
+- Login, signup and password checks are rate-limited, and request bodies are validated with zod.
 
-**Stack Overview:**
-- 🖥️ **Frontend:** React.js with React Router  
-- ⚙️ **Backend:** Node.js + Express.js REST API  
-- 🗄️ **Database:** MongoDB (NoSQL) hosted on MongoDB Atlas  
-- 🔐 **Authentication:** JWT-based login and authorization  
-- ☁️ **Hosting:**
-  - Frontend → Vercel  
-  - Backend → Render  
-  - Database → MongoDB Atlas  
+Known gaps: the login token is kept in `localStorage`, and there is no email verification or password reset yet. Please don't store real medical records here until those are fixed.
 
----
+## Run it locally
 
-### 4️⃣ Key Features
+### With Docker
 
-| Category | Features |
-|-----------|-----------|
-| **Authentication & Authorization** | User registration, login, and role-based access (Admin/User) |
-| **CRUD Operations** | Upload, view, update, and delete medical reports and prescriptions |
-| **Filtering & Searching** | Filter reports by doctor, date, or category; search by report name |
-| **Frontend Routing** | Pages: Home, Login, Dashboard, Upload Report, View Report, Profile |
-| **Admin Dashboard** | Manage user accounts and monitor activity |
-| **Hosting** | Deployed frontend and backend to public URLs (Vercel + Render) |
+```bash
+git clone https://github.com/techatanu/MediTrack.git
+cd MediTrack
+docker compose up
+```
 
----
+Open http://localhost:5173. Everything except file upload works without any setup. To upload files, copy `backend/.env.example` to `backend/.env`, add your Cloudinary keys, set a `JWT_SECRET`, and run:
 
-### 5️⃣ Tech Stack
+```bash
+docker compose --env-file backend/.env up
+```
 
-| Layer | Technologies |
-|--------|--------------|
-| **Frontend** | React.js, React Router, Axios, Tailwind CSS |
-| **Backend** | Node.js, Express.js |
-| **Database** | MongoDB Atlas |
-| **Authentication** | JWT (JSON Web Token) |
-| **Hosting** | 
-Vercel (Frontend) - https://medi-track-lemon.vercel.app/
-Render (Backend) - https://meditrack-backend-2zb0.onrender.com/api
+### Without Docker
 
+You need Node.js 22 (22.13 or later), a MongoDB database and a Cloudinary account.
 
+```bash
+cd backend
+npm ci
+cp .env.example .env   # then fill in the required values
+npm run dev
+```
 
----
+In a second terminal:
 
-### 6️⃣ API Overview
+```bash
+cd frontend
+npm ci
+cp .env.example .env
+npm run dev
+```
 
-| Endpoint | Method | Description | Access |
-|-----------|--------|--------------|--------|
-| `/api/auth/signup` | POST | Register a new user | Public |
-| `/api/auth/login` | POST | Authenticate user and issue token | Public |
-| `/api/reports` | GET | Retrieve all reports (with filters & pagination) | Authenticated |
-| `/api/reports` | POST | Upload a new report | Authenticated |
-| `/api/reports/:id` | PUT | Update report details | Authenticated |
-| `/api/reports/:id` | DELETE | Delete a report | Authenticated |
-| `/api/users` | GET | View all users (Admin only) | Admin |
+## Tests
 
+Run these in `backend` or `frontend`:
 
+```bash
+npm test
+npm run lint
+```
+
+Backend tests use an in-memory MongoDB, so they need no database or keys. CI runs lint, tests, a dependency audit, the frontend build and the Docker setup on every push to `main` and every pull request.
+
+## API
+
+All routes are under `/api`. All except signup, login and health need an `Authorization: Bearer <token>` header.
+
+| Method | Route | What it does |
+| --- | --- | --- |
+| POST | `/users/signup` | Create an account |
+| POST | `/users/login` | Log in |
+| GET, PUT | `/users/profile` | Read or update your profile |
+| PUT | `/users/profile/password` | Change your password |
+| GET, POST | `/doctors` | List or add doctors |
+| PUT, DELETE | `/doctors/:id` | Update or delete a doctor |
+| GET, POST | `/reports` | List, search or upload reports |
+| GET, PUT, DELETE | `/reports/:id` | Read, update or delete a report |
+| GET | `/reports/:id/file` | Get a short-lived link to the file |
+| GET | `/health` | Health check |
+
+## Tech
+
+React 18, React Router 7, Vite, Axios · Node.js 22, Express 5, Mongoose 9, zod · MongoDB Atlas · Cloudinary · Jest, Supertest, Vitest, Testing Library · GitHub Actions
