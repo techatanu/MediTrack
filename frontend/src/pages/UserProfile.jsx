@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import SessionList from '../components/SessionList';
+import TwoFactorSettings from '../components/TwoFactorSettings';
 import { getErrorMessage } from '../utils/api';
 import * as authService from '../services/authService';
 import { User, Mail, Calendar, Activity, Ruler, Weight, LogOut, Save, Edit2, Lock } from 'lucide-react';
@@ -232,6 +233,8 @@ const UserProfile = () => {
                     <ChangePasswordForm
                         onPasswordChanged={(token) => updateSession({ token })}
                     />
+
+                    {user && <TwoFactorSettings initiallyEnabled={user.twoFactorEnabled} />}
 
                     <SessionList />
                 </div>

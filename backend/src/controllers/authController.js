@@ -5,6 +5,7 @@ import { signToken } from '../utils/token.js';
 import { setRefreshCookie } from '../utils/refreshCookie.js';
 import { clearAttempts, reserveAttempt } from '../services/loginThrottle.js';
 import { keepOnlySession, startSession } from '../services/sessions.js';
+import { useTwoFactorCode } from '../services/twoFactor.js';
 
 // Compared against when the email is unknown, so both login failure paths take the same time.
 const DUMMY_HASH = bcrypt.hashSync('timing-equalizer', 10);
@@ -26,7 +27,7 @@ export const signup = async (req, res) => {
 };
 
 export const login = async (req, res) => {
-  const { email, password } = req.valid.body;
+  const { email, password, code } = req.valid.body;
 
   const waitMs = await reserveAttempt(email);
   if (waitMs) {
@@ -43,6 +44,14 @@ export const login = async (req, res) => {
 
   // Same response for unknown email and wrong password, so accounts can't be enumerated.
   if (!user || !passwordOk) throw new HttpError(401, 'Invalid email or password');
+
+  if (user.twoFactorEnabled) {
+    // Leaves the attempt counted, or a stolen password could reset the limit between guesses.
+    if (!code) return res.json({ data: { twoFactorRequired: true } });
+    if (!(await useTwoFactorCode(user._id, code))) {
+      throw new HttpError(401, 'That code is incorrect or was already used');
+    }
+  }
   await clearAttempts(email);
 
   res.json({ data: await signIn(req, res, user) });

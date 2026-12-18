@@ -11,6 +11,7 @@ import {
   endSession,
   endAllSessions,
 } from '../controllers/sessionController.js';
+import * as twoFactor from '../controllers/twoFactorController.js';
 import { getProfile, updateProfile } from '../controllers/profileController.js';
 import { idParams } from '../schemas/common.js';
 import {
@@ -18,6 +19,9 @@ import {
   loginSchema,
   updateProfileSchema,
   changePasswordSchema,
+  twoFactorSetupSchema,
+  twoFactorEnableSchema,
+  twoFactorDisableSchema,
 } from '../schemas/userSchemas.js';
 
 const router = express.Router();
@@ -30,6 +34,12 @@ router.post('/logout', trustedOrigin, logout);
 router.get('/sessions', auth, listSessions);
 router.delete('/sessions', auth, endAllSessions);
 router.delete('/sessions/:id', auth, validate({ params: idParams }), endSession);
+
+const twoFactorRoute = (path, schema, handler) =>
+  router.post(path, auth, passwordCheckLimiter, validate({ body: schema }), handler);
+twoFactorRoute('/2fa/setup', twoFactorSetupSchema, twoFactor.setup);
+twoFactorRoute('/2fa/enable', twoFactorEnableSchema, twoFactor.enable);
+twoFactorRoute('/2fa/disable', twoFactorDisableSchema, twoFactor.disable);
 
 router.get('/profile', auth, getProfile);
 router.put('/profile', auth, passwordCheckLimiter, validate({ body: updateProfileSchema }), updateProfile);

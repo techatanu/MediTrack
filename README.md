@@ -15,6 +15,7 @@ Medical reports, prescriptions and test results end up scattered across photos, 
 ## What works today
 
 - Sign up, log in, edit your profile, and change your email or password
+- Turn on two-step login with an authenticator app, with recovery codes as a backup
 - See which devices are signed in, and sign out one or all of them
 - Keep a personal list of doctors
 - Upload a lab report or prescription (PDF, JPG, PNG or WEBP, up to 10 MB)
@@ -44,6 +45,7 @@ More detail: [docs/architecture.md](docs/architecture.md).
 - The access token lasts 15 minutes and is kept only in memory. A refresh token in an httpOnly, SameSite cookie is replaced on every use and stored hashed. Reusing an old one ends that session.
 - Signing out a device takes effect on its next request.
 - After 5 failed logins an account must wait, starting at 1 minute and doubling up to 15.
+- Two-step login codes work once. The authenticator secret is stored encrypted and recovery codes hashed.
 - Login, signup and password checks are also rate-limited, and request bodies are validated with zod.
 
 Known gaps: there is no email verification or password reset yet. Please don't store real medical records here until those are fixed.
@@ -109,6 +111,7 @@ All routes are under `/api`. All except signup, login, refresh, logout and healt
 | POST | `/users/logout` | End this session |
 | GET, DELETE | `/users/sessions` | List signed-in devices, or sign out all of them |
 | DELETE | `/users/sessions/:id` | Sign out one device |
+| POST | `/users/2fa/setup`, `/enable`, `/disable` | Manage two-step login |
 | GET, PUT | `/users/profile` | Read or update your profile |
 | PUT | `/users/profile/password` | Change your password |
 | GET, POST | `/doctors` | List or add doctors |

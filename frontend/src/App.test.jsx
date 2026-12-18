@@ -235,3 +235,74 @@ describe('signed-in devices', () => {
     expect(getToken()).toBeNull();
   });
 });
+
+describe('two-step login', () => {
+  const setUp = { secret: 'ABCDEFGHIJKLMNOPABCDEFGHIJKLMNOP', uri: 'otpauth://totp/MediTrack:asha?secret=ABC' };
+  const openProfile = (twoFactorEnabled, handlers) => {
+    signIn({
+      'get /users/profile': (c) => reply(c, 200, { data: { firstName: 'Asha', twoFactorEnabled } }),
+      'get /users/sessions': (c) => reply(c, 200, { data: [] }),
+      ...handlers,
+    });
+    renderAt('/profile');
+  };
+  const type = async (label, value) =>
+    fireEvent.change(await screen.findByLabelText(label), { target: { value } });
+
+  it('asks for a code after the password, then signs in', async () => {
+    const bodies = [];
+    respond = (c) => {
+      if (c.url !== '/users/login') return new Promise(() => {});
+      const body = JSON.parse(c.data);
+      bodies.push(body);
+      if (!body.code) return reply(c, 200, { data: { twoFactorRequired: true } });
+      if (body.code !== '123456') return reply(c, 401, { error: { message: 'That code is incorrect or was already used' } });
+      return reply(c, 200, session);
+    };
+    renderAt('/login');
+    fireEvent.change(screen.getByPlaceholderText('Enter email'), { target: { value: 'asha@example.com' } });
+    fireEvent.change(screen.getByPlaceholderText('Enter Password'), { target: { value: 'a-long-password' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Submit' }));
+
+    await type('Login code', '000000');
+    expect(getToken()).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Submit' }));
+    expect(await screen.findByText(/code is incorrect/)).toBeTruthy();
+
+    await type('Login code', '123456');
+    fireEvent.click(screen.getByRole('button', { name: 'Submit' }));
+    await waitFor(() => expect(window.location.pathname).toBe('/dashboard'));
+    expect(bodies.at(-1)).toEqual({ email: 'asha@example.com', password: 'a-long-password', code: '123456' });
+  });
+
+  it('turns on after confirming a code and shows the recovery codes once', async () => {
+    openProfile(false, {
+      'post /users/2fa/setup': (c) => reply(c, 200, { data: setUp }),
+      'post /users/2fa/enable': (c) => reply(c, 200, { data: { recoveryCodes: ['aaaaa-bbbbb', 'ccccc-ddddd'] } }),
+    });
+    await type('Your password', 'a-long-password');
+    fireEvent.click(screen.getByRole('button', { name: 'Set up two-step login' }));
+
+    const qr = await screen.findByRole('img', { name: /QR code/ });
+    expect(qr.getAttribute('src')).toMatch(/^data:image\/svg/);
+    expect(screen.getByText(setUp.secret)).toBeTruthy();
+
+    await type('6-digit code', '123456');
+    fireEvent.click(screen.getByRole('button', { name: 'Turn on' }));
+    expect(await screen.findByText('aaaaa-bbbbb')).toBeTruthy();
+
+    fireEvent.click(screen.getByRole('button', { name: 'I have saved these codes' }));
+    expect(screen.queryByText('aaaaa-bbbbb')).toBeNull();
+    expect(screen.getByRole('button', { name: 'Turn off two-step login' })).toBeTruthy();
+  });
+
+  it('turns off with the password and a code', async () => {
+    const disable = vi.fn((c) => reply(c, 204, ''));
+    openProfile(true, { 'post /users/2fa/disable': disable });
+    await type('Your password', 'a-long-password');
+    await type('Login or recovery code', '123456');
+    fireEvent.click(screen.getByRole('button', { name: 'Turn off two-step login' }));
+    expect(await screen.findByRole('button', { name: 'Set up two-step login' })).toBeTruthy();
+    expect(JSON.parse(disable.mock.calls[0][0].data)).toEqual({ currentPassword: 'a-long-password', code: '123456' });
+  });
+});

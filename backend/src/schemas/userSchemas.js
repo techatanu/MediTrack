@@ -19,6 +19,9 @@ const newPassword = z
 // Existing accounts may predate the length rules, so login only checks presence.
 const existingPassword = z.string().min(1, 'Password is required').max(1024);
 
+// A 6-digit authenticator code or a recovery code.
+const twoFactorCode = z.string().trim().min(1, 'Enter a code').max(60);
+
 const firstName = z.string().trim().min(1, 'First name is required').max(50);
 const lastName = z.string().trim().max(50);
 
@@ -32,6 +35,14 @@ export const signupSchema = z.object({
 export const loginSchema = z.object({
   email,
   password: existingPassword,
+  code: optionalField(twoFactorCode), // only for accounts with two-step login on
+});
+
+export const twoFactorSetupSchema = z.object({ currentPassword: existingPassword });
+export const twoFactorEnableSchema = z.object({ code: twoFactorCode });
+export const twoFactorDisableSchema = z.object({
+  currentPassword: existingPassword,
+  code: twoFactorCode,
 });
 
 export const updateProfileSchema = z.object({

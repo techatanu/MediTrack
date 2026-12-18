@@ -42,7 +42,13 @@ app.use('/api/reports', reportRoutes);
 app.use('/api/doctors', doctorRoutes);
 
 const health = (req, res) => {
-  res.json({ data: { status: 'ok', timestamp: new Date().toISOString() } });
+  res.json({
+    data: {
+      status: 'ok',
+      commit: process.env.RENDER_GIT_COMMIT, // set by Render
+      timestamp: new Date().toISOString(),
+    },
+  });
 };
 app.get('/', health);
 app.get('/api/health', health);

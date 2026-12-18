@@ -26,6 +26,19 @@ const userSchema = new mongoose.Schema({
         type: Number,
         default: 0
     },
+    // Two-step login. `twoFactor` exists from setup, but only counts once this is true.
+    twoFactorEnabled: {
+        type: Boolean,
+        default: false
+    },
+    twoFactor: {
+        type: new mongoose.Schema({
+            secret: String, // encrypted
+            lastTimeStep: Number, // newest code used, so no code works twice
+            recoveryHashes: { type: [String], default: undefined }
+        }, { _id: false }),
+        select: false
+    },
 
     dateOfBirth: {
         type: Date,
@@ -70,6 +83,7 @@ userSchema.methods.toProfile = function () {
         bloodGroup: this.bloodGroup,
         height: this.height,
         weight: this.weight,
+        twoFactorEnabled: this.twoFactorEnabled,
         createdAt: this.createdAt
     };
 };

@@ -8,6 +8,13 @@ describe('app hardening', () => {
     expect(res.body.data.status).toBe('ok');
   });
 
+  test('health check names the deployed commit, so a deploy can be verified', async () => {
+    process.env.RENDER_GIT_COMMIT = 'abc1234def';
+    const res = await request(app).get('/api/health');
+    delete process.env.RENDER_GIT_COMMIT;
+    expect(res.body.data.commit).toBe('abc1234def');
+  });
+
   test('sets helmet security headers and hides Express', async () => {
     const res = await request(app).get('/api/health');
     expect(res.headers['x-content-type-options']).toBe('nosniff');

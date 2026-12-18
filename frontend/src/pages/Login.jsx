@@ -8,6 +8,8 @@ import './Auth.css';
 function Login() {
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
+    const [code, setCode] = useState("");
+    const [needsCode, setNeedsCode] = useState(false);
     const [loginError, setLoginError] = useState(null);
     const navigate = useNavigate();
     const { login } = useAuth();
@@ -23,7 +25,12 @@ function Login() {
         }
 
         try {
-            login(await authService.login(trimmedEmail, password));
+            const result = await authService.login(trimmedEmail, password, needsCode ? code : undefined);
+            if (result.twoFactorRequired) {
+                setNeedsCode(true);
+                return;
+            }
+            login(result);
             navigate('/dashboard', { replace: true });
         } catch (err) {
             setLoginError(getErrorMessage(err, 'Login failed'));
@@ -35,6 +42,25 @@ function Login() {
             <div className="auth-inner">
                 <form onSubmit={handleSubmit}>
                     <h3>Login</h3>
+                    {needsCode ? (
+                    <div className="structure">
+                        <label htmlFor="login-code">Login code</label>
+                        <input
+                            id="login-code"
+                            className="form-control"
+                            placeholder="Enter code"
+                            autoComplete="one-time-code"
+                            autoFocus
+                            required
+                            value={code}
+                            onChange={(e) => setCode(e.target.value)}
+                        />
+                        <p className="forgot-password">
+                            Enter the code from your authenticator app, or a recovery code.
+                        </p>
+                    </div>
+                    ) : (
+                    <>
                     <div className="structure">
                         <label>Email address</label>
                         <input
@@ -55,6 +81,8 @@ function Login() {
                             onChange={(e) => setPassword(e.target.value)}
                         />
                     </div>
+                    </>
+                    )}
                     {loginError && <p style={{ color: 'red', marginBottom: '10px' }}>{loginError}</p>}
                     <div className="d-grid">
                         <button type="submit" className="btn btn-primary">

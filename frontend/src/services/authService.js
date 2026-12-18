@@ -7,9 +7,12 @@ import api from "../utils/api";
 export const signup = async ({ firstName, lastName, email, password }) =>
   (await api.post("/users/signup", { firstName, lastName, email, password })).data.data;
 
-/** @returns {Promise<{ user: object, token: string }>} */
-export const login = async (email, password) =>
-  (await api.post("/users/login", { email, password })).data.data;
+/**
+ * Without a code, an account with two-step login on answers { twoFactorRequired: true }.
+ * @returns {Promise<{ user: object, token: string } | { twoFactorRequired: true }>}
+ */
+export const login = async (email, password, code) =>
+  (await api.post("/users/login", { email, password, code })).data.data;
 
 export const getProfile = async () => (await api.get("/users/profile")).data.data;
 
@@ -34,4 +37,16 @@ export const endSession = async (id) => {
 /** Ends every session of this user, including this one. */
 export const endAllSessions = async () => {
   await api.delete("/users/sessions");
+};
+
+/** @returns {Promise<{ secret: string, uri: string }>} for the authenticator app; not active until enabled */
+export const setupTwoFactor = async (currentPassword) =>
+  (await api.post("/users/2fa/setup", { currentPassword })).data.data;
+
+/** @returns {Promise<string[]>} recovery codes, only available this once */
+export const enableTwoFactor = async (code) =>
+  (await api.post("/users/2fa/enable", { code })).data.data.recoveryCodes;
+
+export const disableTwoFactor = async (currentPassword, code) => {
+  await api.post("/users/2fa/disable", { currentPassword, code });
 };
