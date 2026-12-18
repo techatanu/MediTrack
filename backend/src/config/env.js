@@ -17,6 +17,10 @@ const envSchema = z.object({
   CLOUDINARY_API_KEY: required,
   CLOUDINARY_API_SECRET: required,
   FRONTEND_URL: z.url().optional(),
+  // Email. Without these the app runs, but can't verify addresses or reset passwords.
+  BREVO_API_KEY: z.string().trim().optional(),
+  EMAIL_FROM: z.string().trim().optional(),
+  MAILPIT_URL: z.string().trim().optional(), // local fake inbox, used instead of Brevo
   // Vercel preview deployments; anchored so look-alike hosts don't match.
   CORS_PREVIEW_ORIGIN_REGEX: z
     .string()

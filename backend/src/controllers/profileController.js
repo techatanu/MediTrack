@@ -1,6 +1,7 @@
 import mongoose from 'mongoose';
 import User from '../models/User.js';
 import HttpError from '../utils/httpError.js';
+import { cancelEmailTokens, inBackground, sendVerificationEmail } from '../services/accountEmails.js';
 import definedOnly from '../utils/definedOnly.js';
 
 export const getProfile = async (req, res) => {
@@ -27,10 +28,17 @@ export const updateProfile = async (req, res) => {
       throw new HttpError(409, 'That email is already in use');
     }
     user.email = email;
+    user.emailVerified = false;
   }
+  const emailChanged = user.isModified('email');
 
   Object.assign(user, definedOnly(fields));
   await user.save();
+
+  if (emailChanged) {
+    await cancelEmailTokens(user._id); // links sent to the old address
+    inBackground(sendVerificationEmail(user), 'a verification email');
+  }
 
   res.json({ data: user.toProfile() });
 };

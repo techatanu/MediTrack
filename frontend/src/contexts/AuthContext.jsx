@@ -40,14 +40,18 @@ export const AuthProvider = ({ children }) => {
   // Takes the { user, token } returned by authService.login / signup.
   const login = useCallback(({ user, token }) => {
     startSession(token);
-    setAuth({ status: 'signedIn', firstName: user?.firstName || '' });
+    setAuth({
+      status: 'signedIn',
+      firstName: user?.firstName || '',
+      emailVerified: user?.emailVerified
+    });
   }, []);
 
   // Partial update: { token } after a password change (old tokens are revoked),
-  // { firstName } after a profile edit.
-  const updateSession = useCallback(({ token, firstName }) => {
+  // { firstName, emailVerified } when the profile changes.
+  const updateSession = useCallback(({ token, ...changes }) => {
     if (token) setToken(token);
-    if (firstName) setAuth((prev) => ({ ...prev, firstName }));
+    setAuth((prev) => ({ ...prev, ...changes }));
   }, []);
 
   const logout = useCallback(() => {
@@ -87,7 +91,7 @@ export const AuthProvider = ({ children }) => {
   }, [signOutLocally, navigate]);
 
   const value = useMemo(() => ({
-    user: auth.status === 'signedIn' ? { firstName: auth.firstName } : null,
+    user: auth.status === 'signedIn' ? { firstName: auth.firstName, emailVerified: auth.emailVerified } : null,
     status: auth.status,
     isAuthenticated: auth.status === 'signedIn',
     login,

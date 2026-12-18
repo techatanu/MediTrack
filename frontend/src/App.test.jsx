@@ -306,3 +306,77 @@ describe('two-step login', () => {
     expect(JSON.parse(disable.mock.calls[0][0].data)).toEqual({ currentPassword: 'a-long-password', code: '123456' });
   });
 });
+
+describe('email links', () => {
+  const token = 'a'.repeat(43);
+  const type = (label, value) =>
+    fireEvent.change(screen.getByLabelText(label), { target: { value } });
+  const click = (name) => fireEvent.click(screen.getByRole('button', { name }));
+  const lastBody = (url) => JSON.parse(requestsTo(url).at(-1)[0].data);
+
+  it('asks for a reset link from the login page', async () => {
+    respond = (c) => reply(c, 202, { data: { message: 'If that email has an account, we sent a link.' } });
+    renderAt('/login');
+    fireEvent.click(screen.getByRole('link', { name: 'Forgot password?' }));
+    await screen.findByRole('button', { name: 'Send reset link' });
+    type('Email address', 'asha@example.com');
+    click('Send reset link');
+    expect(await screen.findByText(/If that email has an account/)).toBeTruthy();
+    expect(lastBody('/users/forgot-password')).toEqual({ email: 'asha@example.com' });
+  });
+
+  it('sets a new password and removes the token from the address bar', async () => {
+    respond = (c) => reply(c, 204, '');
+    renderAt(`/reset-password#token=${token}`);
+    await waitFor(() => expect(window.location.hash).toBe(''));
+    type('New password', 'a-new-password');
+    type('Confirm new password', 'different-password');
+    click('Set new password');
+    expect(await screen.findByText(/do not match/)).toBeTruthy();
+    expect(requestsTo('/users/reset-password')).toHaveLength(0);
+
+    type('Confirm new password', 'a-new-password');
+    click('Set new password');
+    expect(await screen.findByText(/password has been changed/i)).toBeTruthy();
+    expect(lastBody('/users/reset-password')).toEqual({ token, newPassword: 'a-new-password' });
+  });
+
+  it('explains an expired reset link and offers a new one', async () => {
+    respond = (c) => reply(c, 400, { error: { message: 'This link has expired or was already used.' } });
+    renderAt(`/reset-password#token=${token}`);
+    type('New password', 'a-new-password');
+    type('Confirm new password', 'a-new-password');
+    click('Set new password');
+    expect(await screen.findByText(/has expired/)).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'Ask for a new link' })).toBeTruthy();
+  });
+
+  it('confirms an email address', async () => {
+    respond = (c) => reply(c, 204, '');
+    renderAt(`/verify-email#token=${token}`);
+    click('Confirm my email');
+    expect(await screen.findByText(/email is confirmed/i)).toBeTruthy();
+    expect(lastBody('/users/verify-email')).toEqual({ token });
+  });
+
+  const unverified = { data: { user: { firstName: 'Asha', emailVerified: false }, token: 'new-token' } };
+
+  it('reminds an unverified user and can send the email again', async () => {
+    signIn({
+      'post /users/refresh': (c) => reply(c, 200, unverified),
+      'post /users/verify-email/resend': (c) => reply(c, 204, ''),
+    });
+    renderAt('/dashboard');
+    fireEvent.click(await screen.findByRole('button', { name: 'Send the email again' }));
+    expect(await screen.findByText(/Email sent/)).toBeTruthy();
+  });
+
+  it('shows no reminder to a verified user', async () => {
+    const verified = { data: { user: { firstName: 'Asha', emailVerified: true }, token: 'new-token' } };
+    signIn({ 'post /users/refresh': (c) => reply(c, 200, verified) });
+    renderAt('/dashboard');
+    await waitFor(() => expect(getToken()).toBe('new-token'));
+    await waitFor(() => expect(requestsTo('/reports')).toHaveLength(1));
+    expect(screen.queryByText(/confirm your email/i)).toBeNull();
+  });
+});

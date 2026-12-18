@@ -9,6 +9,9 @@ import ViewReport from './pages/ViewReport'
 import Reports from './pages/Reports'
 import Doctors from './pages/Doctors'
 import Login from './pages/Login'
+import ForgotPassword from './pages/ForgotPassword'
+import ResetPassword from './pages/ResetPassword'
+import VerifyEmail from './pages/VerifyEmail'
 import Signup from './pages/Signup'
 import CompleteProfile from './pages/CompleteProfile'
 import UserProfile from './pages/UserProfile'
@@ -24,6 +27,9 @@ function App() {
           <Login />
         </PublicRoute>
       } />
+      <Route path="/forgot-password" element={<ForgotPassword />} />
+      <Route path="/reset-password" element={<ResetPassword />} />
+      <Route path="/verify-email" element={<VerifyEmail />} />
       <Route path="/signup" element={
         <PublicRoute>
           <Signup />

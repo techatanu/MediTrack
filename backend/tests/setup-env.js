@@ -8,4 +8,14 @@ Object.assign(process.env, {
   CLOUDINARY_API_KEY: 'test-key',
   CLOUDINARY_API_SECRET: 'test-secret',
   FRONTEND_URL: 'https://medi-track-lemon.vercel.app',
+  BREVO_API_KEY: 'test-brevo-key',
+  EMAIL_FROM: 'hello@meditrack.example',
+  MAILPIT_URL: '',
 });
+
+// The email provider's API is the only thing the app calls with fetch.
+globalThis.sentEmails = [];
+globalThis.fetch = async (url, { body }) => {
+  globalThis.sentEmails.push({ url, ...JSON.parse(body) });
+  return new Response('{}', { status: 201 });
+};

@@ -12,6 +12,12 @@ services:
       timeout: 5s
       retries: 12
 
+  # Catches every email the app sends. Read them at http://localhost:8025
+  mailpit:
+    image: axllent/mailpit:v1.35
+    ports:
+      - 127.0.0.1:8025:8025
+
   api:
     image: node:22-slim
     working_dir: /app
@@ -22,6 +28,8 @@ services:
       CLOUDINARY_CLOUD_NAME: ${CLOUDINARY_CLOUD_NAME:-not-configured}
       CLOUDINARY_API_KEY: ${CLOUDINARY_API_KEY:-not-configured}
       CLOUDINARY_API_SECRET: ${CLOUDINARY_API_SECRET:-not-configured}
+      FRONTEND_URL: http://localhost:5173
+      MAILPIT_URL: http://mailpit:8025
       PORT: 5050
       TRUST_PROXY: 0
       # Only the test suite needs this ~85 MB download.
@@ -34,6 +42,8 @@ services:
     depends_on:
       mongo:
         condition: service_healthy
+      mailpit:
+        condition: service_started
     healthcheck:
       test: ['CMD', 'node', '-e', "fetch('http://localhost:5050/api/health').then(r => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
       interval: 5s

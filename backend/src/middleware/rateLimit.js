@@ -27,3 +27,16 @@ export const passwordCheckLimiter = rateLimit({
   skipSuccessfulRequests: true,
   keyGenerator: (req) => req.user.id,
 });
+
+export const forgotPasswordLimiter = rateLimit({
+  ...common,
+  windowMs: 60 * 60 * 1000,
+  limit: 30,
+});
+
+export const resendEmailLimiter = rateLimit({
+  ...common,
+  windowMs: 60 * 60 * 1000,
+  limit: 3,
+  keyGenerator: (req) => req.user.id,
+});

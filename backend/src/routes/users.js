@@ -2,7 +2,13 @@ import express from 'express';
 import auth from '../middleware/auth.js';
 import trustedOrigin from '../middleware/trustedOrigin.js';
 import validate from '../middleware/validate.js';
-import { loginLimiter, signupLimiter, passwordCheckLimiter } from '../middleware/rateLimit.js';
+import {
+  loginLimiter,
+  signupLimiter,
+  passwordCheckLimiter,
+  forgotPasswordLimiter,
+  resendEmailLimiter,
+} from '../middleware/rateLimit.js';
 import { signup, login, changePassword } from '../controllers/authController.js';
 import {
   refresh,
@@ -11,6 +17,12 @@ import {
   endSession,
   endAllSessions,
 } from '../controllers/sessionController.js';
+import {
+  verifyEmail,
+  resendVerification,
+  forgotPassword,
+  resetPassword,
+} from '../controllers/emailController.js';
 import * as twoFactor from '../controllers/twoFactorController.js';
 import { getProfile, updateProfile } from '../controllers/profileController.js';
 import { idParams } from '../schemas/common.js';
@@ -19,6 +31,9 @@ import {
   loginSchema,
   updateProfileSchema,
   changePasswordSchema,
+  verifyEmailSchema,
+  forgotPasswordSchema,
+  resetPasswordSchema,
   twoFactorSetupSchema,
   twoFactorEnableSchema,
   twoFactorDisableSchema,
@@ -30,6 +45,16 @@ router.post('/signup', trustedOrigin, signupLimiter, validate({ body: signupSche
 router.post('/login', trustedOrigin, loginLimiter, validate({ body: loginSchema }), login);
 router.post('/refresh', trustedOrigin, refresh);
 router.post('/logout', trustedOrigin, logout);
+
+router.post('/verify-email', validate({ body: verifyEmailSchema }), verifyEmail);
+router.post('/verify-email/resend', auth, resendEmailLimiter, resendVerification);
+router.post(
+  '/forgot-password',
+  forgotPasswordLimiter,
+  validate({ body: forgotPasswordSchema }),
+  forgotPassword
+);
+router.post('/reset-password', validate({ body: resetPasswordSchema }), resetPassword);
 
 router.get('/sessions', auth, listSessions);
 router.delete('/sessions', auth, endAllSessions);

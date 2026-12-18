@@ -62,6 +62,12 @@ export const updateProfileSchema = z.object({
   weight: optionalField(z.coerce.number().positive().max(700, 'Weight must be in kg')),
 });
 
+const emailToken = z.string().regex(/^[\w-]{43}$/, 'This link is not valid');
+
+export const verifyEmailSchema = z.object({ token: emailToken });
+export const forgotPasswordSchema = z.object({ email });
+export const resetPasswordSchema = z.object({ token: emailToken, newPassword });
+
 export const changePasswordSchema = z
   .object({
     currentPassword: existingPassword,

@@ -5,6 +5,7 @@ import { listReports } from '../services/reportsService';
 import { listDoctors } from '../services/doctorsService';
 import { useAuth } from '../contexts/AuthContext';
 import Sidebar from '../components/Sidebar';
+import VerifyEmailBanner from '../components/VerifyEmailBanner';
 import Button from '../components/Button';
 import './Dashboard.css';
 
@@ -88,6 +89,7 @@ const Dashboard = () => {
         </header>
 
         <div className="dashboard-content">
+          <VerifyEmailBanner />
           <div className="welcome-section">
             <div className="welcome-info">
               <img src="/demo user.png" alt="User" className="welcome-avatar" />

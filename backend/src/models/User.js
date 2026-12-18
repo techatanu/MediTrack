@@ -16,6 +16,10 @@ const userSchema = new mongoose.Schema({
         lowercase: true,
         trim: true
     },
+    emailVerified: {
+        type: Boolean,
+        default: false
+    },
     password: {
         type: String,
         required: true,
@@ -76,6 +80,7 @@ userSchema.methods.toProfile = function () {
     return {
         id: this._id,
         email: this.email,
+        emailVerified: this.emailVerified,
         firstName: this.firstName,
         lastName: this.lastName,
         dateOfBirth: this.dateOfBirth,

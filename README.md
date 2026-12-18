@@ -15,13 +15,14 @@ Medical reports, prescriptions and test results end up scattered across photos, 
 ## What works today
 
 - Sign up, log in, edit your profile, and change your email or password
+- Confirm your email address, and reset a forgotten password
 - Turn on two-step login with an authenticator app, with recovery codes as a backup
 - See which devices are signed in, and sign out one or all of them
 - Keep a personal list of doctors
 - Upload a lab report or prescription (PDF, JPG, PNG or WEBP, up to 10 MB)
 - Search reports by title, then preview, download or delete them
 
-**Not built yet:** editing a report on screen, several files per record, family profiles, sharing with a doctor, password reset, and all AI features. The assistant on the landing page is a demo that uses fictional data.
+**Not built yet:** editing a report on screen, several files per record, family profiles, sharing with a doctor, and all AI features. The assistant on the landing page is a demo that uses fictional data.
 
 ## Architecture
 
@@ -48,7 +49,9 @@ More detail: [docs/architecture.md](docs/architecture.md).
 - Two-step login codes work once. The authenticator secret is stored encrypted and recovery codes hashed.
 - Login, signup and password checks are also rate-limited, and request bodies are validated with zod.
 
-Known gaps: there is no email verification or password reset yet. Please don't store real medical records here until those are fixed.
+- Email links work once, expire (24 hours to confirm an address, 30 minutes to reset a password) and are stored hashed. Asking for a reset never reveals whether an account exists.
+
+Known gaps: there is no privacy notice, access log, malware scan or way to delete your account yet. Please don't store real medical records here until those are built.
 
 ## Run it locally
 
@@ -60,7 +63,7 @@ cd MediTrack
 docker compose up
 ```
 
-Open http://localhost:5173. Everything except file upload works without any setup. To upload files, copy `backend/.env.example` to `backend/.env`, add your Cloudinary keys, set a `JWT_SECRET`, and run:
+Open http://localhost:5173. Emails the app sends appear at http://localhost:8025. Everything except file upload works without any setup. To upload files, copy `backend/.env.example` to `backend/.env`, add your Cloudinary keys, set a `JWT_SECRET`, and run:
 
 ```bash
 docker compose --env-file backend/.env up
@@ -101,13 +104,17 @@ Backend tests use an in-memory MongoDB, so they need no database or keys. CI run
 
 ## API
 
-All routes are under `/api`. All except signup, login, refresh, logout and health need an `Authorization: Bearer <token>` header.
+All routes are under `/api`. All except signup, login, refresh, logout, health and the emailed-link routes need an `Authorization: Bearer <token>` header.
 
 | Method | Route | What it does |
 | --- | --- | --- |
 | POST | `/users/signup` | Create an account |
 | POST | `/users/login` | Log in |
 | POST | `/users/refresh` | Swap the refresh cookie for a new access token |
+| POST | `/users/verify-email` | Confirm an address with an emailed token |
+| POST | `/users/verify-email/resend` | Send that email again (signed in) |
+| POST | `/users/forgot-password` | Email a reset link |
+| POST | `/users/reset-password` | Set a new password with an emailed token |
 | POST | `/users/logout` | End this session |
 | GET, DELETE | `/users/sessions` | List signed-in devices, or sign out all of them |
 | DELETE | `/users/sessions/:id` | Sign out one device |

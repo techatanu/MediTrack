@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import { getErrorMessage } from '../utils/api';
 import * as authService from '../services/authService';
@@ -89,6 +89,9 @@ function Login() {
                             Submit
                         </button>
                     </div>
+                    <p className="forgot-password">
+                        <Link to="/forgot-password">Forgot password?</Link>
+                    </p>
                     <p className="forgot-password text-right">
                         New user <a href="/signup">Register Here</a>
                     </p>

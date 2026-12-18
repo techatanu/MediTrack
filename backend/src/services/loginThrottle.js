@@ -14,7 +14,8 @@ const keyFor = (email) => crypto.createHash('sha256').update(email).digest('hex'
 /**
  * Counts a login attempt as failed before the password is checked, so parallel guesses
  * can't all slip in ahead of the count. Call clearAttempts() if the login succeeds.
- * @returns {Promise<number>} 0 if the attempt may go ahead, else how many ms to wait
+ * @returns {Promise<{ waitMs: number, startsLock?: boolean }>} waitMs is 0 if the attempt may go
+ *   ahead; startsLock is true for the attempt that reaches the limit, if it fails
  */
 export const reserveAttempt = async (email) => {
   const _id = keyFor(email);
@@ -29,7 +30,7 @@ export const reserveAttempt = async (email) => {
   // Two simultaneous first attempts can collide on insert, hence the second try.
   for (let tries = 0; tries < 2; tries += 1) {
     try {
-      await LoginAttempts.updateOne(
+      const { failures } = await LoginAttempts.findOneAndUpdate(
         { _id, lockedUntil: mongoose.trusted({ $not: { $gt: now } }) },
         [
           { $set: { failures: { $add: [{ $ifNull: ['$failures', 0] }, 1] } } },
@@ -42,17 +43,17 @@ export const reserveAttempt = async (email) => {
             },
           },
         ],
-        { upsert: true, updatePipeline: true }
+        { upsert: true, updatePipeline: true, returnDocument: 'after' }
       );
-      return 0;
+      return { waitMs: 0, startsLock: failures === FREE_ATTEMPTS };
     } catch (err) {
       // While locked the filter matches nothing, so the upsert hits the existing _id.
       if (err.code !== DUPLICATE_KEY) throw err;
       const { lockedUntil } = (await LoginAttempts.findById(_id).lean()) ?? {};
-      if (lockedUntil > now) return lockedUntil - now;
+      if (lockedUntil > now) return { waitMs: lockedUntil - now };
     }
   }
-  return FIRST_LOCK_MS;
+  return { waitMs: FIRST_LOCK_MS };
 };
 
 export const clearAttempts = (email) => LoginAttempts.deleteOne({ _id: keyFor(email) });

@@ -50,3 +50,19 @@ export const enableTwoFactor = async (code) =>
 export const disableTwoFactor = async (currentPassword, code) => {
   await api.post("/users/2fa/disable", { currentPassword, code });
 };
+
+/** @returns {Promise<string>} a message that is the same whether or not the account exists */
+export const forgotPassword = async (email) =>
+  (await api.post("/users/forgot-password", { email })).data.data.message;
+
+export const resetPassword = async (token, newPassword) => {
+  await api.post("/users/reset-password", { token, newPassword });
+};
+
+export const verifyEmail = async (token) => {
+  await api.post("/users/verify-email", { token });
+};
+
+export const resendVerification = async () => {
+  await api.post("/users/verify-email/resend");
+};
