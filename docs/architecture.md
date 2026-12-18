@@ -28,10 +28,11 @@ The API returns the same JSON for both, so the frontend does not change. The rep
 
 ### Switching to data model v2
 
-1. Take a backup with `mongodump`. Atlas's free tier does not make backups.
+1. Take a backup with `mongodump`, unless your Atlas plan already makes them.
 2. If any files still have public URLs, run `npm run migrate:uploads -- --apply`.
 3. Run `npm run migrate:records`. It is a dry run: it writes nothing and lists anything that could not be copied. To rehearse the whole switch, restore the backup to another database and add `-- --apply` there.
 4. Set `DATA_MODEL=v2` on the API and restart it.
+5. Restart it once more a few minutes later. This picks up any report that was added or edited on the old instance while the new one was starting.
 
 At startup the server checks every report, copies each one to a Record and File with the same id, reads the copies back and compares every field. If any report cannot be copied exactly, it logs why, by id and field name, and does not start. Reports are never edited; one is removed only when the user deletes that record.
 
