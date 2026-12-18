@@ -2,8 +2,10 @@ import mongoose from 'mongoose';
 import request from 'supertest';
 import app from '../src/app.js';
 import Doctor from '../src/models/Doctor.js';
-import Report from '../src/models/Report.js';
+import File from '../src/models/File.js';
+import Record from '../src/models/Record.js';
 import { connectTestDb, clearTestDb, closeTestDb } from './helpers/db.js';
+import { isV2, seedReports } from './helpers/reports.js';
 import { bearer, createUser } from './helpers/users.js';
 
 beforeAll(connectTestDb);
@@ -40,7 +42,7 @@ const seed = async () => {
       user,
       ...extra,
     }));
-  await Report.insertMany([
+  await seedReports([
     ...reports(me.user._id, 20, { doctor: doctor._id }),
     ...reports(other.user._id, 60),
   ]);
@@ -56,7 +58,7 @@ describe('list queries use an index', () => {
     ['one category by report date', '&category=Lab&sort=-reportDate', 20],
   ])('reports: %s', async (_, query, maxDocsRead) => {
     const { token } = await seed();
-    const plan = await profileFind('reports', () =>
+    const plan = await profileFind(isV2 ? 'records' : 'reports', () =>
       request(app).get(`/api/reports?limit=10${query}`).set(bearer(token))
     );
     expect(plan.planSummary).toMatch(/^IXSCAN/);
@@ -66,11 +68,24 @@ describe('list queries use an index', () => {
 
   test('reports for one doctor', async () => {
     const { token, doctor } = await seed();
-    const plan = await profileFind('reports', () =>
+    const plan = await profileFind(isV2 ? 'records' : 'reports', () =>
       request(app).get(`/api/reports?doctor=${doctor._id}`).set(bearer(token))
     );
     expect(plan.planSummary).toMatch(/^IXSCAN/);
     expect(plan.docsExamined).toBeLessThanOrEqual(20);
+  });
+
+  (isV2 ? test : test.skip)('the files of the listed records', async () => {
+    const { token } = await seed();
+    await File.insertMany(
+      (await Record.find()).map((r) => ({ user: r.user, record: r._id, legacyUrl: 'https://example.com/a.pdf' }))
+    );
+    const plan = await profileFind('files', () =>
+      request(app).get('/api/reports?limit=10').set(bearer(token))
+    );
+    expect(plan.planSummary).toMatch(/^IXSCAN/);
+    expect(plan.hasSortStage).toBeUndefined();
+    expect(plan.docsExamined).toBe(10);
   });
 
   test('doctors', async () => {

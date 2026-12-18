@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import * as doctors from '../repositories/doctors.js';
 import * as reports from '../repositories/reports.js';
 import HttpError from '../utils/httpError.js';
@@ -36,18 +37,19 @@ export const getReportById = async (req, res) => {
 
 // Returns a short-lived signed link to the report's file, after checking ownership.
 export const getReportFile = async (req, res) => {
-  const report = await reports.getStoredFile(req.user, 'read', req.valid.params.id);
-  if (!report) throw notFound();
+  const files = await reports.getStoredFiles(req.user, 'read', req.valid.params.id);
+  if (!files) throw notFound();
 
-  if (report.file) {
-    const { url, expiresAt } = getSignedUrl(report.file);
-    return res.json({ data: { url, expiresAt, mimeType: report.file.mimeType } });
+  const [{ file, fileUrl } = {}] = files;
+  if (file) {
+    const { url, expiresAt } = getSignedUrl(file);
+    return res.json({ data: { url, expiresAt, mimeType: file.mimeType } });
   }
-  if (report.fileUrl) {
+  if (fileUrl) {
     // Legacy public upload: the URL is already public, so there's nothing to sign.
-    const mimeType = parseLegacyFileUrl(report.fileUrl)?.mimeType
-      ?? mimeTypeForFormat(report.fileUrl.split('.').pop());
-    return res.json({ data: { url: report.fileUrl, expiresAt: null, mimeType } });
+    const mimeType = parseLegacyFileUrl(fileUrl)?.mimeType
+      ?? mimeTypeForFormat(fileUrl.split('.').pop());
+    return res.json({ data: { url: fileUrl, expiresAt: null, mimeType } });
   }
 
   throw new HttpError(404, 'This report has no file');
@@ -78,6 +80,7 @@ export const createReport = async (req, res) => {
       title,
       description,
       file,
+      sha256: req.file && createHash('sha256').update(req.file.buffer).digest('hex'),
       category,
       reportDate,
       doctor
@@ -102,13 +105,14 @@ export const updateReport = async (req, res) => {
 };
 
 export const deleteReport = async (req, res) => {
-  const report = await reports.getStoredFile(req.user, 'delete', req.valid.params.id);
-  if (!report) throw notFound();
+  const files = await reports.getStoredFiles(req.user, 'delete', req.valid.params.id);
+  if (!files) throw notFound();
 
-  // Delete the file first: if storage fails the report is kept, so the user can retry
-  // instead of leaving an orphaned health document behind.
-  const storedFile = report.file || parseLegacyFileUrl(report.fileUrl);
-  if (storedFile) {
+  // Delete the files first: if storage fails the report is kept, so the user can retry
+  // instead of leaving an orphaned health document behind. Deleting twice is harmless.
+  for (const { file, fileUrl } of files) {
+    const storedFile = file || parseLegacyFileUrl(fileUrl);
+    if (!storedFile) continue;
     try {
       await deleteFile(storedFile);
     } catch (err) {

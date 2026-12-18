@@ -38,6 +38,19 @@ describe('parseEnv', () => {
     expect(result.errors).toEqual(['MONGO_URI is missing']);
   });
 
+  test('treats blank optional settings as not set', () => {
+    const blank = { FRONTEND_URL: '', PORT: '', TRUST_PROXY: ' ', DATA_MODEL: '', NODE_ENV: '' };
+    const result = parseEnv({ ...valid, ...blank });
+    expect(result.errors).toBeUndefined();
+    expect(result.env).toEqual(parseEnv(valid).env);
+  });
+
+  test('keeps the old data model unless v2 is asked for', () => {
+    expect(parseEnv(valid).env.DATA_MODEL).toBe('v1');
+    expect(parseEnv({ ...valid, DATA_MODEL: 'v2' }).env.DATA_MODEL).toBe('v2');
+    expect(parseEnv({ ...valid, DATA_MODEL: 'v3' }).ok).toBe(false);
+  });
+
   test('rejects a short JWT secret without echoing it', () => {
     const result = parseEnv({ ...valid, JWT_SECRET: 'supersecretkey' });
     expect(result.errors).toEqual(['JWT_SECRET must be at least 32 characters']);

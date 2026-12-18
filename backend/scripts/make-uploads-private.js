@@ -6,6 +6,7 @@
 // Prints counts and report ids only — never URLs or report contents.
 import mongoose from 'mongoose';
 import { env } from '../src/config/env.js';
+import File from '../src/models/File.js';
 import Report from '../src/models/Report.js';
 import { parseLegacyFileUrl } from '../src/utils/legacyFileUrl.js';
 import { makeFilePrivate, logStorageError } from '../src/services/fileStorage.js';
@@ -32,6 +33,8 @@ for (const report of legacy) {
   try {
     report.file = await makeFilePrivate(stored);
     report.fileUrl = undefined;
+    // Already copied to the new data model? A file has the id of the report it came from.
+    await File.updateOne({ _id: report._id }, { $set: { stored: report.file }, $unset: { legacyUrl: 1 } });
     await report.save();
     migrated += 1;
   } catch (err) {

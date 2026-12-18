@@ -4,6 +4,7 @@ import app from '../src/app.js';
 import Doctor from '../src/models/Doctor.js';
 import Report from '../src/models/Report.js';
 import { connectTestDb, clearTestDb, closeTestDb } from './helpers/db.js';
+import { countReports, seedReport, seedReports, storedReport } from './helpers/reports.js';
 import { bearer, createUser } from './helpers/users.js';
 
 beforeAll(connectTestDb);
@@ -14,7 +15,7 @@ const makeDoctor = (user, name = 'Dr. Who') =>
   Doctor.create({ name, specialization: 'GP', hospital: 'General', user: user._id });
 
 const makeReport = (user, overrides = {}) =>
-  Report.create({
+  seedReport({
     title: 'Blood test',
     category: 'Lab',
     reportDate: new Date('2024-01-15'),
@@ -63,14 +64,14 @@ describe('ownership: user A cannot touch user B’s data', () => {
       .set(bearer(a.token))
       .send({ title: 'hijacked' });
     expect(res.status).toBe(404);
-    expect((await Report.findById(b.report._id)).title).toBe('B report');
+    expect((await storedReport(b.report._id)).title).toBe('B report');
   });
 
   test('cannot delete B’s report', async () => {
     const { a, b } = await setup();
     const res = await request(app).delete(`/api/reports/${b.report._id}`).set(bearer(a.token));
     expect(res.status).toBe(404);
-    expect(await Report.exists({ _id: b.report._id })).toBeTruthy();
+    expect(await storedReport(b.report._id)).toBeTruthy();
   });
 
   test('cannot create a report linked to B’s doctor', async () => {
@@ -81,7 +82,7 @@ describe('ownership: user A cannot touch user B’s data', () => {
       .send({ ...validBody, doctor: String(b.doctor._id) });
     expect(res.status).toBe(400);
     expect(res.body.error.message).toBe('Doctor not found');
-    expect(await Report.countDocuments({ user: a.user._id })).toBe(1);
+    expect(await countReports({ user: a.user._id })).toBe(1);
   });
 
   test('cannot relink own report to B’s doctor', async () => {
@@ -91,7 +92,7 @@ describe('ownership: user A cannot touch user B’s data', () => {
       .set(bearer(a.token))
       .send({ doctor: String(b.doctor._id) });
     expect(res.status).toBe(400);
-    expect(String((await Report.findById(a.report._id)).doctor)).toBe(String(a.doctor._id));
+    expect(String((await storedReport(a.report._id)).doctor)).toBe(String(a.doctor._id));
   });
 
   test('cannot move a report to another user via the body', async () => {
@@ -100,7 +101,7 @@ describe('ownership: user A cannot touch user B’s data', () => {
       .put(`/api/reports/${a.report._id}`)
       .set(bearer(a.token))
       .send({ user: String(b.user._id), title: 'still mine' });
-    const stored = await Report.findById(a.report._id);
+    const stored = await storedReport(a.report._id);
     expect(String(stored.user)).toBe(String(a.user._id));
     expect(stored.title).toBe('still mine');
   });
@@ -157,7 +158,7 @@ describe('report CRUD', () => {
     const { a } = await setup();
     const res = await request(app).delete(`/api/reports/${a.report._id}`).set(bearer(a.token));
     expect(res.status).toBe(204);
-    expect(await Report.exists({ _id: a.report._id })).toBeNull();
+    expect(await storedReport(a.report._id)).toBeNull();
   });
 
   test.each([
@@ -231,7 +232,7 @@ describe('GET /api/reports query hardening', () => {
 
   test('clamps limit to 1–50', async () => {
     const { user, token } = await createUser();
-    await Report.insertMany(
+    await seedReports(
       Array.from({ length: 55 }, (_, i) => ({ title: `R${i}`, category: 'Lab', reportDate: new Date(), user: user._id }))
     );
 

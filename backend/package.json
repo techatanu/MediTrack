@@ -11,6 +11,7 @@
     "seed:doctors": "node scripts/seed-doctors.js",
     "migrate:emails": "node scripts/normalize-emails.js",
     "migrate:uploads": "node scripts/make-uploads-private.js",
+    "migrate:records": "node scripts/copy-reports-to-records.js",
     "lint": "eslint . --max-warnings 0",
     "format": "prettier --write .",
     "format:check": "prettier --check ."

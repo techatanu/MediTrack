@@ -30,6 +30,8 @@ export const ownedCollection = (Model) => {
 
     updateMany: (user, filter, change) => Model.updateMany(filterFor(user, 'update', filter), change),
 
+    removeMany: (user, filter) => Model.deleteMany(filterFor(user, 'delete', filter)),
+
     /** @returns {Promise<boolean>} false if there was nothing this user may delete */
     remove: async (user, id) =>
       (await Model.deleteOne(filterFor(user, 'delete', { _id: id }))).deletedCount === 1,

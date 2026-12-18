@@ -11,6 +11,7 @@ Object.assign(process.env, {
   BREVO_API_KEY: 'test-brevo-key',
   EMAIL_FROM: 'hello@meditrack.example',
   MAILPIT_URL: '',
+  DATA_MODEL: 'v1',
 });
 
 // The email provider's API is the only thing the app calls with fetch.

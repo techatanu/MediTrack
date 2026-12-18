@@ -1,9 +1,20 @@
 import { env } from './config/env.js';
 import connectDB from './config/db.js';
 import app from './app.js';
+import { copyReportsToRecords, describeResult } from './migrations/reportsToRecords.js';
 import { isEmailConfigured } from './services/emailProvider.js';
 
 await connectDB();
+
+if (env.DATA_MODEL === 'v2') {
+  const result = await copyReportsToRecords({ apply: true });
+  console.log(describeResult(result));
+  if (result.problems.length) {
+    // Better not to start than to hide someone's records. Render keeps the last version running.
+    console.error('Not starting: some reports could not be copied safely. Nothing was deleted.');
+    process.exit(1);
+  }
+}
 
 app.listen(env.PORT, () => {
   console.log(`Server running on http://localhost:${env.PORT}`);

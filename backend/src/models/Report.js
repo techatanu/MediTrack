@@ -1,15 +1,7 @@
 import mongoose from 'mongoose';
+import storedFileSchema from './storedFile.js';
 
-// Private Cloudinary asset backing the report; see services/fileStorage.js.
-const storedFileSchema = new mongoose.Schema({
-    publicId: { type: String, required: true },
-    resourceType: { type: String, required: true },
-    deliveryType: { type: String, required: true },
-    format: String,
-    mimeType: String,
-    bytes: Number
-}, { _id: false });
-
+// Replaced by Record and File once DATA_MODEL=v2.
 const reportSchema = new mongoose.Schema({
     title: {
         type: String,

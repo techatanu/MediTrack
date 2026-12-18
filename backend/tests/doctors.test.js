@@ -1,8 +1,8 @@
 import request from 'supertest';
 import app from '../src/app.js';
 import Doctor from '../src/models/Doctor.js';
-import Report from '../src/models/Report.js';
 import { connectTestDb, clearTestDb, closeTestDb } from './helpers/db.js';
+import { seedReport, storedReport } from './helpers/reports.js';
 import { bearer, createUser } from './helpers/users.js';
 
 beforeAll(connectTestDb);
@@ -49,24 +49,24 @@ describe('doctors', () => {
       { ...doctorBody, user: user._id },
     ]);
     const report = { title: 'T', category: 'Lab', reportDate: new Date(), user: user._id };
-    const linked = await Report.create({ ...report, doctor: gone._id });
-    const unrelated = await Report.create({ ...report, doctor: kept._id });
+    const linked = await seedReport({ ...report, doctor: gone._id });
+    const unrelated = await seedReport({ ...report, doctor: kept._id });
 
     await request(app).delete(`/api/doctors/${gone._id}`).set(bearer(token));
 
-    expect((await Report.findById(linked._id)).doctor).toBeUndefined();
-    expect(String((await Report.findById(unrelated._id)).doctor)).toBe(String(kept._id));
+    expect((await storedReport(linked._id)).doctor).toBeUndefined();
+    expect(String((await storedReport(unrelated._id)).doctor)).toBe(String(kept._id));
   });
 
   test('trying to delete another user’s doctor does not unlink their reports', async () => {
     const a = await createUser();
     const b = await createUser();
     const doctor = await Doctor.create({ ...doctorBody, user: b.user._id });
-    const report = await Report.create({
+    const report = await seedReport({
       title: 'T', category: 'Lab', reportDate: new Date(), user: b.user._id, doctor: doctor._id,
     });
     await request(app).delete(`/api/doctors/${doctor._id}`).set(bearer(a.token));
-    expect(String((await Report.findById(report._id)).doctor)).toBe(String(doctor._id));
+    expect(String((await storedReport(report._id)).doctor)).toBe(String(doctor._id));
   });
 
   test('partial update leaves other fields intact', async () => {

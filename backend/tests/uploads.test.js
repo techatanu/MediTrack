@@ -1,8 +1,8 @@
 import { jest } from '@jest/globals';
 import request from 'supertest';
 import Doctor from '../src/models/Doctor.js';
-import Report from '../src/models/Report.js';
 import { connectTestDb, clearTestDb, closeTestDb } from './helpers/db.js';
+import { countReports, seedReport, storedReport } from './helpers/reports.js';
 import { bearer, createUser } from './helpers/users.js';
 
 // Cloudinary is replaced with an in-test fake; everything else is real.
@@ -65,7 +65,7 @@ describe('POST /api/reports with a file', () => {
     expect(res.body.data.file).toEqual({ mimeType: 'application/pdf', format: 'pdf', bytes: PDF.length });
     expect(JSON.stringify(res.body)).not.toContain('fake123');
 
-    const stored = await Report.findById(res.body.data._id);
+    const stored = await storedReport(res.body.data._id);
     expect(stored.file.publicId).toBe('meditrack_reports/fake123');
     expect(stored.file.deliveryType).toBe('authenticated');
   });
@@ -135,14 +135,14 @@ describe('POST /api/reports with a file', () => {
     storage.uploadFile.mockRejectedValueOnce(Object.assign(new Error('boom'), { http_code: 500 }));
     const res = await upload(token);
     expect(res.status).toBe(502);
-    expect(await Report.countDocuments({ user: user._id })).toBe(0);
+    expect(await countReports({ user: user._id })).toBe(0);
   });
 });
 
 describe('GET /api/reports/:id/file', () => {
   test('returns a signed, expiring URL for the owner', async () => {
     const { user, token } = await createUser();
-    const report = await Report.create({ title: 'T', category: 'Lab', reportDate: new Date(), user: user._id, file: storedFile });
+    const report = await seedReport({ title: 'T', category: 'Lab', reportDate: new Date(), user: user._id, file: storedFile });
 
     const res = await request(app).get(`/api/reports/${report._id}/file`).set(bearer(token));
     expect(res.status).toBe(200);
@@ -155,7 +155,7 @@ describe('GET /api/reports/:id/file', () => {
   test('another user gets a 404 and no URL is signed', async () => {
     const owner = await createUser();
     const intruder = await createUser();
-    const report = await Report.create({ title: 'T', category: 'Lab', reportDate: new Date(), user: owner.user._id, file: storedFile });
+    const report = await seedReport({ title: 'T', category: 'Lab', reportDate: new Date(), user: owner.user._id, file: storedFile });
 
     const res = await request(app).get(`/api/reports/${report._id}/file`).set(bearer(intruder.token));
     expect(res.status).toBe(404);
@@ -165,7 +165,7 @@ describe('GET /api/reports/:id/file', () => {
   test('legacy public uploads still resolve', async () => {
     const { user, token } = await createUser();
     const fileUrl = 'https://res.cloudinary.com/demo/image/upload/v1700000000/meditrack_reports/old.pdf';
-    const report = await Report.create({ title: 'T', category: 'Lab', reportDate: new Date(), user: user._id, fileUrl });
+    const report = await seedReport({ title: 'T', category: 'Lab', reportDate: new Date(), user: user._id, fileUrl });
 
     const res = await request(app).get(`/api/reports/${report._id}/file`).set(bearer(token));
     expect(res.body.data).toEqual({ url: fileUrl, expiresAt: null, mimeType: 'application/pdf' });
@@ -173,7 +173,7 @@ describe('GET /api/reports/:id/file', () => {
 
   test('a report without a file is a 404', async () => {
     const { user, token } = await createUser();
-    const report = await Report.create({ title: 'T', category: 'Lab', reportDate: new Date(), user: user._id });
+    const report = await seedReport({ title: 'T', category: 'Lab', reportDate: new Date(), user: user._id });
     const res = await request(app).get(`/api/reports/${report._id}/file`).set(bearer(token));
     expect(res.status).toBe(404);
   });
@@ -182,17 +182,17 @@ describe('GET /api/reports/:id/file', () => {
 describe('DELETE /api/reports/:id', () => {
   test('deletes the stored file, then the report', async () => {
     const { user, token } = await createUser();
-    const report = await Report.create({ title: 'T', category: 'Lab', reportDate: new Date(), user: user._id, file: storedFile });
+    const report = await seedReport({ title: 'T', category: 'Lab', reportDate: new Date(), user: user._id, file: storedFile });
 
     const res = await request(app).delete(`/api/reports/${report._id}`).set(bearer(token));
     expect(res.status).toBe(204);
     expect(storage.deleteFile).toHaveBeenCalledWith(expect.objectContaining({ publicId: 'meditrack_reports/abc', deliveryType: 'authenticated' }));
-    expect(await Report.exists({ _id: report._id })).toBeNull();
+    expect(await storedReport(report._id)).toBeNull();
   });
 
   test('deletes legacy public files too', async () => {
     const { user, token } = await createUser();
-    const report = await Report.create({
+    const report = await seedReport({
       title: 'T', category: 'Lab', reportDate: new Date(), user: user._id,
       fileUrl: 'https://res.cloudinary.com/demo/image/upload/v1700000000/meditrack_reports/old.pdf',
     });
@@ -204,18 +204,18 @@ describe('DELETE /api/reports/:id', () => {
 
   test('keeps the report if the file could not be deleted', async () => {
     const { user, token } = await createUser();
-    const report = await Report.create({ title: 'T', category: 'Lab', reportDate: new Date(), user: user._id, file: storedFile });
+    const report = await seedReport({ title: 'T', category: 'Lab', reportDate: new Date(), user: user._id, file: storedFile });
     storage.deleteFile.mockRejectedValueOnce(new Error('cloudinary down'));
 
     const res = await request(app).delete(`/api/reports/${report._id}`).set(bearer(token));
     expect(res.status).toBe(502);
-    expect(await Report.exists({ _id: report._id })).toBeTruthy();
+    expect(await storedReport(report._id)).toBeTruthy();
   });
 
   test('another user cannot trigger file deletion', async () => {
     const owner = await createUser();
     const intruder = await createUser();
-    const report = await Report.create({ title: 'T', category: 'Lab', reportDate: new Date(), user: owner.user._id, file: storedFile });
+    const report = await seedReport({ title: 'T', category: 'Lab', reportDate: new Date(), user: owner.user._id, file: storedFile });
 
     const res = await request(app).delete(`/api/reports/${report._id}`).set(bearer(intruder.token));
     expect(res.status).toBe(404);

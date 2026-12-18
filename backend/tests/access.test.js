@@ -15,7 +15,7 @@ const storage = {
 jest.unstable_mockModule('../src/services/fileStorage.js', () => storage);
 const { default: app } = await import('../src/app.js');
 const { default: Doctor } = await import('../src/models/Doctor.js');
-const { default: Report } = await import('../src/models/Report.js');
+const { seedReport, storedReport } = await import('./helpers/reports.js');
 const routers = {
   '/api/users': (await import('../src/routes/users.js')).default,
   '/api/reports': (await import('../src/routes/reports.js')).default,
@@ -96,7 +96,7 @@ const setup = async () => {
   const a = await createUser({ firstName: 'Aparna', email: 'aparna@example.com' });
   const b = await createUser();
   const doctor = await Doctor.create({ ...newDoctor, name: 'Dr. Aparna', user: a.user._id });
-  const report = await Report.create({
+  const report = await seedReport({
     ...newReport,
     title: 'Private to Aparna',
     doctor: doctor._id,
@@ -163,13 +163,13 @@ describe.each(BY_ID)('$route', (testCase) => {
 
 test('B cannot move their own report to A’s doctor', async () => {
   const { b, ids } = await setup();
-  const own = await Report.create({ ...newReport, user: b.user._id });
+  const own = await seedReport({ ...newReport, user: b.user._id });
   const res = await request(app)
     .put(`/api/reports/${own._id}`)
     .set(bearer(b.token))
     .send({ doctor: ids.doctor });
   expect(res.status).toBe(400);
-  expect((await Report.findById(own._id)).doctor).toBeUndefined();
+  expect((await storedReport(own._id)).doctor).toBeUndefined();
 });
 
 describe.each(OWN_DATA)('$route', (testCase) => {

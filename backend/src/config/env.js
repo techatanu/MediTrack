@@ -16,6 +16,9 @@ const envSchema = z.object({
   CLOUDINARY_CLOUD_NAME: required,
   CLOUDINARY_API_KEY: required,
   CLOUDINARY_API_SECRET: required,
+  // v2 stores records, files and family profiles separately. See docs/architecture.md before
+  // switching: the first start copies the old reports, and there is no switching back.
+  DATA_MODEL: z.enum(['v1', 'v2']).default('v1'),
   FRONTEND_URL: z.url().optional(),
   // Email. Without these the app runs, but can't verify addresses or reset passwords.
   BREVO_API_KEY: z.string().trim().optional(),
@@ -37,7 +40,9 @@ const envSchema = z.object({
 
 // Returns error messages naming the variable only — never its value, since these are secrets.
 export const parseEnv = (source) => {
-  const result = envSchema.safeParse(source);
+  // "FRONTEND_URL=" in a .env file means not set.
+  const filled = Object.entries(source).filter(([, value]) => String(value ?? '').trim() !== '');
+  const result = envSchema.safeParse(Object.fromEntries(filled));
   if (result.success) return { ok: true, env: Object.freeze(result.data) };
 
   const errors = result.error.issues.map((issue) => {

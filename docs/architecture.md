@@ -2,7 +2,7 @@
 
 ## Current application
 
-MediTrack is the existing MERN application in this repository. The React/Vite client talks to the Express API under `/api`; the API uses 15-minute JWT access tokens with rotating refresh tokens, Mongoose/MongoDB, and Cloudinary for private report files. The report controller filters all report reads and writes by the authenticated owner. Cloudinary assets use authenticated delivery, and the API issues short-lived signed download URLs after an ownership check.
+MediTrack is the existing MERN application in this repository. The React/Vite client talks to the Express API under `/api`; the API uses 15-minute JWT access tokens with rotating refresh tokens, Mongoose/MongoDB, and Cloudinary for private report files. Controllers reach reports and doctors only through `src/repositories`, which adds the access rule from `src/policies/access.js` to every query; ESLint blocks importing those models in a controller. `tests/access.test.js` checks on every route that one user cannot touch another's data, and fails if a route is added without a check. Cloudinary assets use authenticated delivery, and the API issues short-lived signed download URLs after an ownership check.
 
 The current records workflow supports report metadata and files, with the existing categories `Lab` and `Prescription`. It does not extract text from uploaded files or create structured medical data. The public landing page's assistant example is fictional UI content and is not wired to the backend.
 
@@ -14,6 +14,28 @@ The current records workflow supports report metadata and files, with the existi
 4. Start the backend with `npm run dev` in `backend`, then start Vite with `npm run dev` in `frontend`.
 
 Never commit populated `.env` files or use real patient data for demos or tests. Current `.env.example` files document the existing backend and frontend settings.
+
+## Data model
+
+With `DATA_MODEL=v1` (the default), a Report holds its details and at most one file. With `v2`:
+
+- **User**: the login.
+- **Profile**: a person whose records are kept in the account. Everyone has one `self` profile; family profiles have no API yet.
+- **Record**: one visit or document of one profile.
+- **File**: one upload belonging to a record, in page order, with its SHA-256 hash and processing status.
+
+The API returns the same JSON for both, so the frontend does not change. The report tests run against both.
+
+### Switching to data model v2
+
+1. Take a backup with `mongodump`. Atlas's free tier does not make backups.
+2. If any files still have public URLs, run `npm run migrate:uploads -- --apply`.
+3. Run `npm run migrate:records`. It is a dry run: it writes nothing and lists anything that could not be copied. To rehearse the whole switch, restore the backup to another database and add `-- --apply` there.
+4. Set `DATA_MODEL=v2` on the API and restart it.
+
+At startup the server checks every report, copies each one to a Record and File with the same id, reads the copies back and compares every field. If any report cannot be copied exactly, it logs why, by id and field name, and does not start. Reports are never edited; one is removed only when the user deletes that record.
+
+Do not switch back to `v1` once people are using `v2`: records added or edited in `v2` would not show. Delete the `reports` collection only after `v2` has run well for a while.
 
 ## AI and OCR work required
 
