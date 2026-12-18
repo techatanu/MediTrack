@@ -3,18 +3,20 @@ import { rateLimit } from 'express-rate-limit';
 const message = { error: { message: 'Too many attempts. Please try again in a few minutes.' } };
 const common = { standardHeaders: 'draft-8', legacyHeaders: false, message };
 
-// Only failed logins count, so a user who logs in normally is never throttled.
+// The two limits per IP are generous because users arriving through Vercel's /api rewrite
+// can share an IP. Guessing one account's password is stopped by services/loginThrottle.js;
+// this slows trying one password on many accounts. Only failed logins count.
 export const loginLimiter = rateLimit({
   ...common,
   windowMs: 15 * 60 * 1000,
-  limit: 10,
+  limit: 50,
   skipSuccessfulRequests: true,
 });
 
 export const signupLimiter = rateLimit({
   ...common,
   windowMs: 60 * 60 * 1000,
-  limit: 10,
+  limit: 30,
 });
 
 // For authenticated endpoints that check the current password; keyed per user, not per IP.

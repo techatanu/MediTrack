@@ -43,7 +43,8 @@ More detail: [docs/architecture.md](docs/architecture.md).
 - Passwords are hashed with bcrypt, and changing one signs out every other session.
 - The access token lasts 15 minutes and is kept only in memory. A refresh token in an httpOnly, SameSite cookie is replaced on every use and stored hashed. Reusing an old one ends that session.
 - Signing out a device takes effect on its next request.
-- Login, signup and password checks are rate-limited, and request bodies are validated with zod.
+- After 5 failed logins an account must wait, starting at 1 minute and doubling up to 15.
+- Login, signup and password checks are also rate-limited, and request bodies are validated with zod.
 
 Known gaps: there is no email verification or password reset yet. Please don't store real medical records here until those are fixed.
 

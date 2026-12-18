@@ -8,23 +8,25 @@ afterEach(clearTestDb);
 afterAll(closeTestDb);
 
 describe('rate limiting', () => {
-  test('blocks an IP after 10 failed logins', async () => {
-    const { user } = await createUser();
-    const attempt = () =>
-      request(app)
-        .post('/api/users/login')
-        .set('X-Forwarded-For', '203.0.113.1')
-        .send({ email: user.email, password: 'wrong-password' });
+  // A different email each time, so the per-account limit isn't what blocks these.
+  const failLogin = (xForwardedFor, i) =>
+    request(app)
+      .post('/api/users/login')
+      .set('X-Forwarded-For', xForwardedFor)
+      .send({ email: `guess${i}@example.com`, password: 'wrong-password' });
 
-    for (let i = 0; i < 10; i += 1) expect((await attempt()).status).toBe(401);
-    const blocked = await attempt();
+  test('blocks an IP after 50 failed logins across accounts', async () => {
+    for (let i = 0; i < 50; i += 1) expect((await failLogin('203.0.113.1', i)).status).toBe(401);
+    const blocked = await failLogin('203.0.113.1', 50);
     expect(blocked.status).toBe(429);
     expect(blocked.body.error.message).toMatch(/too many attempts/i);
+    // Another IP is unaffected.
+    expect((await failLogin('203.0.113.4', 51)).status).toBe(401);
   });
 
   test('successful logins do not count toward the limit', async () => {
     const { user, password } = await createUser();
-    for (let i = 0; i < 12; i += 1) {
+    for (let i = 0; i < 52; i += 1) {
       const res = await request(app)
         .post('/api/users/login')
         .set('X-Forwarded-For', '203.0.113.2')
@@ -33,43 +35,22 @@ describe('rate limiting', () => {
     }
   });
 
-  test('limits are per client IP', async () => {
-    const { user } = await createUser();
-    for (let i = 0; i < 11; i += 1) {
-      await request(app)
-        .post('/api/users/login')
-        .set('X-Forwarded-For', '203.0.113.3')
-        .send({ email: user.email, password: 'wrong-password' });
-    }
-    const other = await request(app)
-      .post('/api/users/login')
-      .set('X-Forwarded-For', '203.0.113.4')
-      .send({ email: user.email, password: 'wrong-password' });
-    expect(other.status).toBe(401);
-  });
-
   test('cannot be escaped by forging X-Forwarded-For', async () => {
-    const { user } = await createUser();
     // The proxy appends the real address after whatever the client sent.
-    const attempt = (i) =>
-      request(app)
-        .post('/api/users/login')
-        .set('X-Forwarded-For', `192.0.2.${i}, 203.0.113.8`)
-        .send({ email: user.email, password: 'wrong-password' });
-
-    for (let i = 0; i < 10; i += 1) await attempt(i);
-    expect((await attempt(10)).status).toBe(429);
+    const attempt = (i) => failLogin(`192.0.2.${i}, 203.0.113.8`, i);
+    for (let i = 0; i < 50; i += 1) await attempt(i);
+    expect((await attempt(50)).status).toBe(429);
   });
 
-  test('blocks an IP after 10 signups in an hour', async () => {
+  test('blocks an IP after 30 signups in an hour', async () => {
     const signup = (i) =>
       request(app)
         .post('/api/users/signup')
         .set('X-Forwarded-For', '203.0.113.5')
         .send({ firstName: 'S', email: `s${i}@example.com`, password: 'password-123' });
 
-    for (let i = 0; i < 10; i += 1) expect((await signup(i)).status).toBe(201);
-    expect((await signup(10)).status).toBe(429);
+    for (let i = 0; i < 30; i += 1) expect((await signup(i)).status).toBe(201);
+    expect((await signup(30)).status).toBe(429);
   });
 
   test('throttles current-password guessing per user', async () => {

@@ -3,6 +3,7 @@ import User from '../models/User.js';
 import HttpError from '../utils/httpError.js';
 import { signToken } from '../utils/token.js';
 import { setRefreshCookie } from '../utils/refreshCookie.js';
+import { clearAttempts, reserveAttempt } from '../services/loginThrottle.js';
 import { keepOnlySession, startSession } from '../services/sessions.js';
 
 // Compared against when the email is unknown, so both login failure paths take the same time.
@@ -27,11 +28,22 @@ export const signup = async (req, res) => {
 export const login = async (req, res) => {
   const { email, password } = req.valid.body;
 
+  const waitMs = await reserveAttempt(email);
+  if (waitMs) {
+    const minutes = Math.ceil(waitMs / 60000);
+    res.set('Retry-After', String(Math.ceil(waitMs / 1000)));
+    throw new HttpError(
+      429,
+      `Too many failed logins for this email. Please try again in ${minutes} minute${minutes === 1 ? '' : 's'}.`
+    );
+  }
+
   const user = await User.findOne({ email }).select('+password');
   const passwordOk = await bcrypt.compare(password, user ? user.password : DUMMY_HASH);
 
   // Same response for unknown email and wrong password, so accounts can't be enumerated.
   if (!user || !passwordOk) throw new HttpError(401, 'Invalid email or password');
+  await clearAttempts(email);
 
   res.json({ data: await signIn(req, res, user) });
 };
