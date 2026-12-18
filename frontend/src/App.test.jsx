@@ -107,6 +107,21 @@ describe('routing', () => {
   });
 });
 
+describe('signup', () => {
+  it('takes a new user to complete their profile', async () => {
+    respond = (c) => (c.url === '/users/signup' ? reply(c, 201, session) : new Promise(() => {}));
+    renderAt('/signup');
+    fireEvent.change(screen.getByPlaceholderText('Enter first name'), { target: { value: 'Asha' } });
+    fireEvent.change(screen.getByPlaceholderText('Enter email'), { target: { value: 'asha@example.com' } });
+    fireEvent.change(screen.getByPlaceholderText('Enter password'), { target: { value: 'a-long-password' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Sign Up' }));
+    await waitFor(() => expect(getToken()).toBe('new-token'));
+    // Let any competing redirect finish before checking where we ended up.
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(window.location.pathname).toBe('/complete-profile');
+  });
+});
+
 describe('session', () => {
   const logIn = async () => {
     signIn({ 'post /users/login': (c) => reply(c, 200, session) });

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { startTransition, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import { getErrorMessage } from '../utils/api';
@@ -29,13 +29,17 @@ function Signup() {
         }
 
         try {
-            login(await authService.signup({
+            const session = await authService.signup({
                 firstName: fname,
                 lastName: lname,
                 email: trimmedEmail,
                 password
-            }));
-            navigate('/complete-profile', { replace: true });
+            });
+            // One update: otherwise PublicRoute sees the login first and redirects to /dashboard.
+            startTransition(() => {
+                login(session);
+                navigate('/complete-profile', { replace: true });
+            });
         } catch (err) {
             setErrorMsg(getErrorMessage(err, 'Signup failed. Please try again.'));
         }
