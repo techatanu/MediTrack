@@ -15,6 +15,7 @@ Medical reports, prescriptions and test results end up scattered across photos, 
 ## What works today
 
 - Sign up, log in, edit your profile, and change your email or password
+- See which devices are signed in, and sign out one or all of them
 - Keep a personal list of doctors
 - Upload a lab report or prescription (PDF, JPG, PNG or WEBP, up to 10 MB)
 - Search reports by title, then preview, download or delete them
@@ -25,7 +26,7 @@ Medical reports, prescriptions and test results end up scattered across photos, 
 
 ```mermaid
 flowchart LR
-  B[Browser<br/>React + Vite, on Vercel] -->|JSON or file upload| A[API<br/>Express, on Render]
+  B[Browser<br/>React + Vite, on Vercel] -->|/api, forwarded by Vercel| A[API<br/>Express, on Render]
   A -->|accounts, doctors, report details| M[(MongoDB Atlas)]
   A -->|private files| C[(Cloudinary)]
   A -->|link valid for 5 minutes| B
@@ -40,9 +41,11 @@ More detail: [docs/architecture.md](docs/architecture.md).
 - Files are private. The API checks ownership, then issues a signed link that expires in 5 minutes.
 - File types are checked from the file's contents, not its name, before anything is stored.
 - Passwords are hashed with bcrypt, and changing one signs out every other session.
+- The access token lasts 15 minutes and is kept only in memory. A refresh token in an httpOnly, SameSite cookie is replaced on every use and stored hashed. Reusing an old one ends that session.
+- Signing out a device takes effect on its next request.
 - Login, signup and password checks are rate-limited, and request bodies are validated with zod.
 
-Known gaps: the login token is kept in `localStorage`, and there is no email verification or password reset yet. Please don't store real medical records here until those are fixed.
+Known gaps: there is no email verification or password reset yet. Please don't store real medical records here until those are fixed.
 
 ## Run it locally
 
@@ -89,16 +92,22 @@ npm test
 npm run lint
 ```
 
-Backend tests use an in-memory MongoDB, so they need no database or keys. CI runs lint, tests, a dependency audit, the frontend build and the Docker setup on every push to `main` and every pull request.
+With `docker compose up` running, `npm run test:e2e` in `frontend` tests the app in a real browser (first run `npx playwright install chromium`).
+
+Backend tests use an in-memory MongoDB, so they need no database or keys. CI runs lint, tests, a dependency audit, the frontend build, and browser tests against the Docker setup on every push to `main` and every pull request.
 
 ## API
 
-All routes are under `/api`. All except signup, login and health need an `Authorization: Bearer <token>` header.
+All routes are under `/api`. All except signup, login, refresh, logout and health need an `Authorization: Bearer <token>` header.
 
 | Method | Route | What it does |
 | --- | --- | --- |
 | POST | `/users/signup` | Create an account |
 | POST | `/users/login` | Log in |
+| POST | `/users/refresh` | Swap the refresh cookie for a new access token |
+| POST | `/users/logout` | End this session |
+| GET, DELETE | `/users/sessions` | List signed-in devices, or sign out all of them |
+| DELETE | `/users/sessions/:id` | Sign out one device |
 | GET, PUT | `/users/profile` | Read or update your profile |
 | PUT | `/users/profile/password` | Change your password |
 | GET, POST | `/doctors` | List or add doctors |
@@ -110,4 +119,4 @@ All routes are under `/api`. All except signup, login and health need an `Author
 
 ## Tech
 
-React 18, React Router 7, Vite, Axios · Node.js 22, Express 5, Mongoose 9, zod · MongoDB Atlas · Cloudinary · Jest, Supertest, Vitest, Testing Library · GitHub Actions
+React 18, React Router 7, Vite, Axios · Node.js 22, Express 5, Mongoose 9, zod · MongoDB Atlas · Cloudinary · Jest, Supertest, Vitest, Testing Library, Playwright · GitHub Actions

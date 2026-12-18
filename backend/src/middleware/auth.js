@@ -2,6 +2,7 @@ import mongoose from 'mongoose';
 import User from '../models/User.js';
 import HttpError from '../utils/httpError.js';
 import { verifyToken } from '../utils/token.js';
+import { isSessionActive } from '../services/sessions.js';
 
 const auth = async (req, res, next) => {
   const [scheme, token] = (req.get('Authorization') || '').split(' ');
@@ -16,16 +17,21 @@ const auth = async (req, res, next) => {
     throw new HttpError(401, 'Invalid or expired token');
   }
 
-  // One indexed lookup per request: rejects tokens of deleted users and tokens
-  // issued before the last password change.
-  const user = mongoose.isValidObjectId(payload.sub)
-    ? await User.findById(payload.sub).select('tokenVersion').lean()
-    : null;
-  if (!user || user.tokenVersion !== payload.tv) {
+  // Two lookups by _id per request: rejects tokens of deleted users, tokens issued before
+  // the last password change, and tokens of sessions that were logged out.
+  const { sub, sid, tv } = payload;
+  const validIds = sub && sid && mongoose.isValidObjectId(sub) && mongoose.isValidObjectId(sid);
+  const [user, active] = validIds
+    ? await Promise.all([
+        User.findById(sub).select('tokenVersion').lean(),
+        isSessionActive(sid, sub),
+      ])
+    : [];
+  if (!user || !active || user.tokenVersion !== tv) {
     throw new HttpError(401, 'Session expired. Please log in again.');
   }
 
-  req.user = { id: String(user._id) };
+  req.user = { id: String(user._id), sessionId: sid };
   next();
 };
 

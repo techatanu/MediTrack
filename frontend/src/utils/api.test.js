@@ -1,16 +1,15 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
-
-vi.mock("./session", () => ({ getToken: vi.fn(() => "tok-123") }));
-
-const { default: api, getErrorMessage, setUnauthorizedHandler } = await import("./api");
-const reports = await import("../services/reportsService");
-const auth = await import("../services/authService");
+import api, { getErrorMessage, refreshSession, setUnauthorizedHandler } from "./api";
+import { getToken, setToken } from "./session";
+import * as reports from "../services/reportsService";
+import * as auth from "../services/authService";
 
 // Fake transport: records each request and answers with the queued response.
 let requests;
 let respond;
 beforeEach(() => {
   requests = [];
+  setToken("tok-123");
   respond = () => ({ status: 200, data: { data: {} } });
   api.defaults.adapter = async (config) => {
     requests.push(config);
@@ -57,6 +56,70 @@ describe("api client", () => {
 
     await expect(api.put("/users/profile/password", {})).rejects.toThrow();
     expect(onUnauthorized).not.toHaveBeenCalled();
+  });
+});
+
+describe("expired access token", () => {
+  const unauthorized = { status: 401, data: { error: { message: "Invalid or expired token" } } };
+  const refreshed = { status: 200, data: { data: { token: "fresh", user: { firstName: "Ada" } } } };
+  // Answers like the backend: only "fresh" is accepted.
+  const backend = (refreshResponse) => (config) => {
+    if (config.url === "/users/refresh") return refreshResponse;
+    return config.headers.Authorization === "Bearer fresh"
+      ? { status: 200, data: { data: "ok" } }
+      : unauthorized;
+  };
+  const refreshCalls = () => requests.filter((r) => r.url === "/users/refresh").length;
+
+  test("is renewed and the request retried without the user noticing", async () => {
+    const onUnauthorized = vi.fn();
+    setUnauthorizedHandler(onUnauthorized);
+    respond = backend(refreshed);
+
+    const res = await api.get("/reports");
+    expect(res.data.data).toBe("ok");
+    expect(getToken()).toBe("fresh");
+    expect(onUnauthorized).not.toHaveBeenCalled();
+  });
+
+  test("is renewed once when several requests fail together", async () => {
+    respond = backend(refreshed);
+    await Promise.all([api.get("/reports"), api.get("/doctors"), api.get("/users/profile")]);
+    expect(refreshCalls()).toBe(1);
+  });
+
+  test("retries a file upload with its form data intact", async () => {
+    respond = backend(refreshed);
+    const file = new Blob(["%PDF-1.4"], { type: "application/pdf" });
+    await reports.createReport({ title: "CBC", category: "Lab", reportDate: "2024-01-01", file });
+    expect(requests.at(-1).data.get("title")).toBe("CBC");
+    expect(requests.at(-1).data.get("image")).toBeInstanceOf(Blob);
+  });
+
+  test("retries only once if the new token is rejected too", async () => {
+    const onUnauthorized = vi.fn();
+    setUnauthorizedHandler(onUnauthorized);
+    respond = (config) => (config.url === "/users/refresh" ? refreshed : unauthorized);
+
+    await expect(api.get("/reports")).rejects.toThrow();
+    expect(refreshCalls()).toBe(1);
+    expect(onUnauthorized).toHaveBeenCalledTimes(1);
+  });
+
+  test("does not log out when the refresh fails because the server is down", async () => {
+    const onUnauthorized = vi.fn();
+    setUnauthorizedHandler(onUnauthorized);
+    respond = backend({ status: 503, data: "" });
+
+    await expect(api.get("/reports")).rejects.toMatchObject({ response: { status: 503 } });
+    expect(onUnauthorized).not.toHaveBeenCalled();
+  });
+
+  test("refreshSession shares one request between callers", async () => {
+    respond = backend(refreshed);
+    const [a, b] = await Promise.all([refreshSession(), refreshSession()]);
+    expect(a).toEqual(b);
+    expect(refreshCalls()).toBe(1);
   });
 });
 

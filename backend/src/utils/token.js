@@ -1,11 +1,11 @@
 import jwt from 'jsonwebtoken';
 import { env } from '../config/env.js';
 
-// Only the user id and token version go in the token — no email or other PII.
-export const signToken = (user) =>
-  jwt.sign({ tv: user.tokenVersion }, env.JWT_SECRET, {
+// Only ids and the token version go in the token — no email or other PII.
+export const signToken = (user, session) =>
+  jwt.sign({ tv: user.tokenVersion, sid: String(session._id) }, env.JWT_SECRET, {
     subject: String(user._id),
-    expiresIn: '24h',
+    expiresIn: '15m',
     algorithm: 'HS256',
   });
 

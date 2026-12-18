@@ -1,13 +1,17 @@
 import axios from "axios";
-import { getToken } from "./session";
+import { getToken, setToken } from "./session";
 
-// Must match the backend's default PORT (5050). Production builds read .env.production.
-export const API_BASE_URL =
-  import.meta.env.VITE_API_URL || "http://localhost:5050/api";
+// In production the API is reached through the /api rewrite in vercel.json. It has to be
+// the same site as the app, or browsers won't send the refresh cookie.
+// Locally this must match the backend's default PORT (5050).
+export const API_BASE_URL = import.meta.env.PROD
+  ? "/api"
+  : import.meta.env.VITE_API_URL || "http://localhost:5050/api";
 
 // No default Content-Type: axios picks JSON for objects and multipart for FormData.
 // (Forcing application/json would make axios serialise FormData uploads as JSON.)
-const api = axios.create({ baseURL: API_BASE_URL });
+// withCredentials sends the refresh cookie locally, where the API is on another port.
+const api = axios.create({ baseURL: API_BASE_URL, withCredentials: true });
 
 api.interceptors.request.use((cfg) => {
   const token = getToken();
@@ -21,16 +25,46 @@ export const setUnauthorizedHandler = (handler) => {
   unauthorizedHandler = handler;
 };
 
-// On these endpoints a 401 means "wrong credentials", not "session expired".
-const CREDENTIAL_ENDPOINTS = ["/users/login", "/users/signup"];
+let refreshing = null;
+/**
+ * Trades the refresh cookie for a new access token. Simultaneous callers share one request.
+ * @returns {Promise<{ user: object, token: string }>}
+ */
+export const refreshSession = () => {
+  refreshing ??= api
+    .post("/users/refresh")
+    .then((res) => {
+      setToken(res.data.data.token);
+      return res.data.data;
+    })
+    .finally(() => {
+      refreshing = null;
+    });
+  return refreshing;
+};
+
+// On these endpoints a 401 isn't an expired access token, so refreshing can't help.
+const SESSION_ENDPOINTS = ["/users/login", "/users/signup", "/users/refresh", "/users/logout"];
 
 api.interceptors.response.use(
   (response) => response,
-  (error) => {
-    if (error.response?.status === 401 && !CREDENTIAL_ENDPOINTS.includes(error.config?.url)) {
-      unauthorizedHandler?.();
+  async (error) => {
+    const { config, response } = error;
+    if (response?.status !== 401 || SESSION_ENDPOINTS.includes(config?.url)) throw error;
+
+    if (!config.isRetry) {
+      try {
+        await refreshSession();
+      } catch (refreshError) {
+        // Only a 401 means the session is over; the server being down doesn't.
+        if (refreshError.response?.status === 401) unauthorizedHandler?.();
+        throw refreshError;
+      }
+      return api({ ...config, isRetry: true });
     }
-    return Promise.reject(error);
+
+    unauthorizedHandler?.();
+    throw error;
   }
 );
 

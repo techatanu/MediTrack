@@ -5,6 +5,7 @@ import { BrowserRouter } from 'react-router-dom';
 import App from './App';
 import { AuthProvider } from './contexts/AuthContext';
 import api from './utils/api';
+import { clearSession, getToken } from './utils/session';
 
 // Every request goes through the shared axios client, so faking its adapter keeps tests offline.
 const originalAdapter = api.defaults.adapter;
@@ -21,13 +22,28 @@ const renderAt = (path) => {
   );
 };
 
-const signIn = () => {
-  localStorage.setItem('token', 'test-token');
-  localStorage.setItem('firstName', 'Asha');
+const reply = (config, status, data) => {
+  const response = { status, data, statusText: '', headers: {}, config };
+  if (status < 400) return Promise.resolve(response);
+  return Promise.reject(Object.assign(new Error(`status ${status}`), { response, config }));
 };
+const session = { data: { user: { firstName: 'Asha' }, token: 'new-token' } };
+
+// A returning visitor: the browser remembers there was a session and the server accepts its cookie.
+const signIn = (handlers = {}) => {
+  localStorage.setItem('hasSession', '1');
+  respond = (config) => {
+    const key = `${config.method} ${config.url}`;
+    if (handlers[key]) return handlers[key](config);
+    if (key === 'post /users/refresh') return reply(config, 200, session);
+    return new Promise(() => {});
+  };
+};
+const requestsTo = (url) => api.defaults.adapter.mock.calls.filter(([c]) => c.url === url);
 
 beforeEach(() => {
   localStorage.clear();
+  clearSession();
   respond = () => new Promise(() => {}); // leave page data loading; these tests are about routing
   api.defaults.adapter = vi.fn((config) => respond(config));
 });
@@ -59,17 +75,17 @@ describe('routing', () => {
     await waitFor(() => expect(window.location.pathname).toBe('/dashboard'));
   });
 
-  it('keeps a signed-in user on a protected page', () => {
+  it('keeps a signed-in user on a protected page after a reload', async () => {
     signIn();
     renderAt('/reports');
+    await waitFor(() => expect(requestsTo('/reports')).toHaveLength(1));
     expect(window.location.pathname).toBe('/reports');
   });
 
   it('requests the report named in the URL', async () => {
     signIn();
     renderAt('/reports/abc123');
-    await waitFor(() => expect(api.defaults.adapter).toHaveBeenCalled());
-    expect(api.defaults.adapter.mock.calls[0][0].url).toContain('abc123');
+    await waitFor(() => expect(requestsTo('/reports/abc123').length).toBeGreaterThan(0));
   });
 
   it('shows the public home page without signing in', () => {
@@ -81,18 +97,126 @@ describe('routing', () => {
   it('logs in and lands on the dashboard', async () => {
     respond = (config) =>
       config.url.includes('login')
-        ? Promise.resolve({
-            data: { data: { user: { firstName: 'Asha' }, token: 'new-token' } },
-            status: 200,
-            statusText: 'OK',
-            headers: {},
-            config,
-          })
+        ? reply(config, 200, session)
         : new Promise(() => {});
     renderAt('/login');
     fireEvent.change(screen.getByPlaceholderText('Enter email'), { target: { value: 'asha@example.com' } });
     fireEvent.change(screen.getByPlaceholderText('Enter Password'), { target: { value: 'a-long-password' } });
     fireEvent.click(screen.getByRole('button', { name: 'Submit' }));
     await waitFor(() => expect(window.location.pathname).toBe('/dashboard'));
+  });
+});
+
+describe('session', () => {
+  const logIn = async () => {
+    signIn({ 'post /users/login': (c) => reply(c, 200, session) });
+    localStorage.clear();
+    renderAt('/login');
+    fireEvent.change(screen.getByPlaceholderText('Enter email'), { target: { value: 'asha@example.com' } });
+    fireEvent.change(screen.getByPlaceholderText('Enter Password'), { target: { value: 'a-long-password' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Submit' }));
+    await waitFor(() => expect(window.location.pathname).toBe('/dashboard'));
+  };
+
+  it('never writes the token or name to browser storage', async () => {
+    await logIn();
+    expect(getToken()).toBe('new-token');
+    const stored = JSON.stringify({ ...localStorage, ...sessionStorage });
+    expect(stored).not.toContain('new-token');
+    expect(stored).not.toContain('Asha');
+  });
+
+  it('removes the token older versions left in localStorage', () => {
+    localStorage.setItem('token', 'old-jwt');
+    localStorage.setItem('firstName', 'Asha');
+    renderAt('/');
+    expect(localStorage.getItem('token')).toBeNull();
+    expect(localStorage.getItem('firstName')).toBeNull();
+  });
+
+  // 404: the API is an older version that has no refresh route.
+  it.each([401, 404])('goes to login when the session cannot be restored (%i)', async (status) => {
+    signIn({ 'post /users/refresh': (c) => reply(c, status, {}) });
+    renderAt('/reports');
+    await waitFor(() => expect(window.location.pathname).toBe('/login'));
+    expect(localStorage.getItem('hasSession')).toBeNull();
+  });
+
+  it('offers a retry, not a logout, when the server is down', async () => {
+    let up = false;
+    signIn({ 'post /users/refresh': (c) => (up ? reply(c, 200, session) : reply(c, 503, '')) });
+    renderAt('/reports');
+    const retry = await screen.findByRole('button', { name: 'Try again' });
+    expect(window.location.pathname).toBe('/reports');
+
+    up = true;
+    fireEvent.click(retry);
+    await waitFor(() => expect(requestsTo('/reports')).toHaveLength(1));
+  });
+
+  it('logging out ends the session on the server', async () => {
+    signIn({
+      'get /users/profile': (c) => reply(c, 200, { data: { firstName: 'Asha', email: 'asha@example.com' } }),
+      'get /users/sessions': (c) => reply(c, 200, { data: [] }),
+      'post /users/logout': (c) => reply(c, 204, ''),
+    });
+    renderAt('/profile');
+    fireEvent.click(await screen.findByRole('button', { name: 'Logout' }));
+    await waitFor(() => expect(requestsTo('/users/logout')).toHaveLength(1));
+    await waitFor(() => expect(getToken()).toBeNull());
+    expect(localStorage.getItem('hasSession')).toBeNull();
+  });
+});
+
+describe('signed-in devices', () => {
+  const laptop = {
+    id: 's1',
+    current: true,
+    userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36',
+    createdAt: '2026-12-01T10:00:00Z',
+    lastUsedAt: '2026-12-17T10:00:00Z',
+  };
+  const phone = {
+    ...laptop,
+    id: 's2',
+    current: false,
+    userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1',
+  };
+
+  const openProfile = (handlers) => {
+    signIn({
+      'get /users/profile': (c) => reply(c, 200, { data: { firstName: 'Asha', email: 'asha@example.com' } }),
+      'get /users/sessions': (c) => reply(c, 200, { data: [laptop, phone] }),
+      ...handlers,
+    });
+    renderAt('/profile');
+  };
+
+  it('lists devices and signs one out', async () => {
+    const end = vi.fn((c) => reply(c, 204, ''));
+    openProfile({ 'delete /users/sessions/s2': end });
+    expect(await screen.findByText('Chrome on Mac')).toBeTruthy();
+    expect(screen.getByText('This device')).toBeTruthy();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Sign out Safari on iPhone' }));
+    await waitFor(() => expect(screen.queryByText('Safari on iPhone')).toBeNull());
+    expect(end).toHaveBeenCalledTimes(1);
+    expect(screen.getByText('Chrome on Mac')).toBeTruthy();
+  });
+
+  it('keeps the device listed if signing it out fails', async () => {
+    openProfile({ 'delete /users/sessions/s2': (c) => reply(c, 500, {}) });
+    fireEvent.click(await screen.findByRole('button', { name: 'Sign out Safari on iPhone' }));
+    expect(await screen.findByRole('alert')).toBeTruthy();
+    expect(screen.getByText('Safari on iPhone')).toBeTruthy();
+  });
+
+  it('logs out of all devices', async () => {
+    const endAll = vi.fn((c) => reply(c, 204, ''));
+    openProfile({ 'delete /users/sessions': endAll });
+    fireEvent.click(await screen.findByRole('button', { name: 'Log out of all devices' }));
+    await waitFor(() => expect(window.location.pathname).toBe('/login'));
+    expect(endAll).toHaveBeenCalledTimes(1);
+    expect(getToken()).toBeNull();
   });
 });

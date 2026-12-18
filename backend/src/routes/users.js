@@ -1,9 +1,18 @@
 import express from 'express';
 import auth from '../middleware/auth.js';
+import trustedOrigin from '../middleware/trustedOrigin.js';
 import validate from '../middleware/validate.js';
 import { loginLimiter, signupLimiter, passwordCheckLimiter } from '../middleware/rateLimit.js';
 import { signup, login, changePassword } from '../controllers/authController.js';
+import {
+  refresh,
+  logout,
+  listSessions,
+  endSession,
+  endAllSessions,
+} from '../controllers/sessionController.js';
 import { getProfile, updateProfile } from '../controllers/profileController.js';
+import { idParams } from '../schemas/common.js';
 import {
   signupSchema,
   loginSchema,
@@ -13,8 +22,14 @@ import {
 
 const router = express.Router();
 
-router.post('/signup', signupLimiter, validate({ body: signupSchema }), signup);
-router.post('/login', loginLimiter, validate({ body: loginSchema }), login);
+router.post('/signup', trustedOrigin, signupLimiter, validate({ body: signupSchema }), signup);
+router.post('/login', trustedOrigin, loginLimiter, validate({ body: loginSchema }), login);
+router.post('/refresh', trustedOrigin, refresh);
+router.post('/logout', trustedOrigin, logout);
+
+router.get('/sessions', auth, listSessions);
+router.delete('/sessions', auth, endAllSessions);
+router.delete('/sessions/:id', auth, validate({ params: idParams }), endSession);
 
 router.get('/profile', auth, getProfile);
 router.put('/profile', auth, passwordCheckLimiter, validate({ body: updateProfileSchema }), updateProfile);

@@ -1,4 +1,5 @@
 import User from '../../src/models/User.js';
+import { startSession } from '../../src/services/sessions.js';
 import { signToken } from '../../src/utils/token.js';
 
 let ipCounter = 0;
@@ -18,7 +19,8 @@ export const createUser = async (overrides = {}) => {
     ...overrides,
     password,
   });
-  return { user, password, token: signToken(user) };
+  const { session } = await startSession(user);
+  return { user, password, token: signToken(user, session) };
 };
 
 export const bearer = (token) => ({ Authorization: `Bearer ${token}` });

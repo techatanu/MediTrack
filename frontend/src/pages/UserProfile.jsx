@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
+import SessionList from '../components/SessionList';
 import { getErrorMessage } from '../utils/api';
 import * as authService from '../services/authService';
 import { User, Mail, Calendar, Activity, Ruler, Weight, LogOut, Save, Edit2, Lock } from 'lucide-react';
@@ -231,6 +232,8 @@ const UserProfile = () => {
                     <ChangePasswordForm
                         onPasswordChanged={(token) => updateSession({ token })}
                     />
+
+                    <SessionList />
                 </div>
             </div>
         </div>

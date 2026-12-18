@@ -26,7 +26,7 @@ export default [
     },
   },
   {
-    files: ['**/*.test.{js,jsx}', 'vite.config.js', 'eslint.config.js'],
+    files: ['**/*.test.{js,jsx}', 'e2e/**', '*.config.js'],
     languageOptions: { globals: globals.node },
   },
   // Last, so formatting is left entirely to Prettier.

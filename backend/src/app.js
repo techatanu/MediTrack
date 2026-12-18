@@ -1,8 +1,10 @@
 import express from 'express';
 import mongoose from 'mongoose';
+import cookieParser from 'cookie-parser';
 import cors from 'cors';
 import helmet from 'helmet';
 import { env } from './config/env.js';
+import { isAllowedOrigin } from './config/origins.js';
 import userRoutes from './routes/users.js';
 import reportRoutes from './routes/reports.js';
 import doctorRoutes from './routes/doctors.js';
@@ -15,14 +17,11 @@ mongoose.set('sanitizeFilter', true);
 const app = express();
 app.set('trust proxy', env.TRUST_PROXY);
 
-const allowedOrigins = new Set(['http://localhost:5173', env.FRONTEND_URL].filter(Boolean));
-const previewOrigin = new RegExp(env.CORS_PREVIEW_ORIGIN_REGEX);
-
 app.use(helmet());
 app.use(cors({
   origin: (origin, callback) => {
     // Requests without an Origin (curl, server-to-server) aren't subject to CORS.
-    if (!origin || allowedOrigins.has(origin) || previewOrigin.test(origin)) {
+    if (!origin || isAllowedOrigin(origin)) {
       return callback(null, true);
     }
     console.warn('Blocked by CORS:', origin);
@@ -30,8 +29,10 @@ app.use(cors({
   },
   methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
   allowedHeaders: ['Content-Type', 'Authorization'],
+  credentials: true, // the refresh cookie, when the frontend runs on another port locally
   optionsSuccessStatus: 200
 }));
+app.use(cookieParser());
 app.use(express.json({ limit: '1mb' }));
 app.use(express.urlencoded({ extended: true, limit: '1mb' }));
 

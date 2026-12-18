@@ -1,9 +1,18 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { setUnauthorizedHandler } from '../utils/api';
-import { clearSession, loadSession, saveSession } from '../utils/session';
+import * as authService from '../services/authService';
+import { refreshSession, setUnauthorizedHandler } from '../utils/api';
+import {
+  clearSession,
+  mayHaveSession,
+  removeLegacySession,
+  setToken,
+  startSession,
+} from '../utils/session';
 
 const AuthContext = createContext();
+
+const SIGNED_OUT = { status: 'signedOut', firstName: '' };
 
 // Co-locating the hook with its provider is the usual React pattern; fast refresh just
 // does a full reload when this file changes.
@@ -17,47 +26,75 @@ export const useAuth = () => {
 };
 
 export const AuthProvider = ({ children }) => {
-  // Read synchronously so protected routes don't redirect before the session loads.
-  const [session, setSession] = useState(loadSession);
+  // status: 'restoring' | 'signedIn' | 'signedOut' | 'unreachable'
+  const [auth, setAuth] = useState(() =>
+    mayHaveSession() ? { status: 'restoring', firstName: '' } : SIGNED_OUT
+  );
   const navigate = useNavigate();
+
+  const signOutLocally = useCallback(() => {
+    clearSession();
+    setAuth(SIGNED_OUT);
+  }, []);
 
   // Takes the { user, token } returned by authService.login / signup.
   const login = useCallback(({ user, token }) => {
-    const next = { token, firstName: user?.firstName || '' };
-    saveSession(next);
-    setSession(next);
+    startSession(token);
+    setAuth({ status: 'signedIn', firstName: user?.firstName || '' });
   }, []);
 
   // Partial update: { token } after a password change (old tokens are revoked),
   // { firstName } after a profile edit.
-  const updateSession = useCallback((changes) => {
-    setSession((prev) => {
-      const next = { ...prev, ...changes };
-      saveSession(next);
-      return next;
-    });
+  const updateSession = useCallback(({ token, firstName }) => {
+    if (token) setToken(token);
+    if (firstName) setAuth((prev) => ({ ...prev, firstName }));
   }, []);
 
   const logout = useCallback(() => {
-    clearSession();
-    setSession(null);
-  }, []);
+    // Best effort: the user is signed out here even if the server can't be reached.
+    authService.logout().catch(() => {});
+    signOutLocally();
+  }, [signOutLocally]);
+
+  // After a page load the access token is gone; get a new one with the refresh cookie.
+  useEffect(() => {
+    removeLegacySession();
+    if (auth.status !== 'restoring') return undefined;
+    let cancelled = false;
+    refreshSession()
+      .then((session) => {
+        if (!cancelled) login(session);
+      })
+      .catch((err) => {
+        if (cancelled) return;
+        // 4xx: this session can't be restored. 5xx or no answer: the server is down.
+        if (err.response?.status < 500) signOutLocally();
+        else setAuth({ status: 'unreachable', firstName: '' });
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [auth.status, login, signOutLocally]);
+
+  const retry = useCallback(() => setAuth({ status: 'restoring', firstName: '' }), []);
 
   useEffect(() => {
     setUnauthorizedHandler(() => {
-      logout();
+      signOutLocally();
       navigate('/login', { replace: true });
     });
     return () => setUnauthorizedHandler(null);
-  }, [logout, navigate]);
+  }, [signOutLocally, navigate]);
 
   const value = useMemo(() => ({
-    user: session ? { firstName: session.firstName } : null,
-    isAuthenticated: Boolean(session),
+    user: auth.status === 'signedIn' ? { firstName: auth.firstName } : null,
+    status: auth.status,
+    isAuthenticated: auth.status === 'signedIn',
     login,
     updateSession,
-    logout
-  }), [session, login, updateSession, logout]);
+    logout,
+    retry
+  }), [auth, login, updateSession, logout, retry]);
 
   return (
     <AuthContext.Provider value={value}>

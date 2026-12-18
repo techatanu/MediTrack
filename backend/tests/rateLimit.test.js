@@ -48,6 +48,19 @@ describe('rate limiting', () => {
     expect(other.status).toBe(401);
   });
 
+  test('cannot be escaped by forging X-Forwarded-For', async () => {
+    const { user } = await createUser();
+    // The proxy appends the real address after whatever the client sent.
+    const attempt = (i) =>
+      request(app)
+        .post('/api/users/login')
+        .set('X-Forwarded-For', `192.0.2.${i}, 203.0.113.8`)
+        .send({ email: user.email, password: 'wrong-password' });
+
+    for (let i = 0; i < 10; i += 1) await attempt(i);
+    expect((await attempt(10)).status).toBe(429);
+  });
+
   test('blocks an IP after 10 signups in an hour', async () => {
     const signup = (i) =>
       request(app)

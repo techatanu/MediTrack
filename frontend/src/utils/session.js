@@ -1,39 +1,38 @@
-// The only module that touches localStorage. Stores the JWT and the first name shown
-// in the UI — nothing else from the user's profile.
-const TOKEN_KEY = "token";
-const FIRST_NAME_KEY = "firstName";
-const LEGACY_KEYS = ["username"];
+// The access token lives only in this variable, so a script injected into the page can't
+// find it in storage and it is gone when the tab closes. The httpOnly refresh cookie,
+// which page scripts can't read at all, is what keeps a user signed in across reloads.
+let accessToken = null;
+
+export const getToken = () => accessToken;
+export const setToken = (token) => {
+  accessToken = token;
+};
+
+// Not a credential: just "this browser has logged in", so that visitors who never did
+// don't trigger a refresh request on every page load.
+const HINT_KEY = "hasSession";
 
 // Storage can throw (private mode, blocked site data); treat that as "no session".
-const read = (key) => {
+const withStorage = (action) => {
   try {
-    return localStorage.getItem(key);
+    return action(localStorage);
   } catch {
     return null;
   }
 };
 
-const write = (key, value) => {
-  try {
-    if (value) localStorage.setItem(key, value);
-    else localStorage.removeItem(key);
-  } catch {
-    // Session just won't survive a reload.
-  }
-};
+export const mayHaveSession = () => withStorage((s) => s.getItem(HINT_KEY)) === "1";
 
-export const getToken = () => read(TOKEN_KEY);
-
-export const loadSession = () => {
-  const token = read(TOKEN_KEY);
-  return token ? { token, firstName: read(FIRST_NAME_KEY) || "" } : null;
-};
-
-export const saveSession = ({ token, firstName }) => {
-  write(TOKEN_KEY, token);
-  write(FIRST_NAME_KEY, firstName);
+export const startSession = (token) => {
+  setToken(token);
+  withStorage((s) => s.setItem(HINT_KEY, "1"));
 };
 
 export const clearSession = () => {
-  [TOKEN_KEY, FIRST_NAME_KEY, ...LEGACY_KEYS].forEach((key) => write(key, null));
+  setToken(null);
+  withStorage((s) => s.removeItem(HINT_KEY));
 };
+
+// Older versions kept a 24-hour token and the user's name here.
+export const removeLegacySession = () =>
+  withStorage((s) => ["token", "firstName", "username"].forEach((key) => s.removeItem(key)));

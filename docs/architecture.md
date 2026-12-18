@@ -2,7 +2,7 @@
 
 ## Current application
 
-MediTrack is the existing MERN application in this repository. The React/Vite client talks to the Express API under `/api`; the API uses JWT authentication, Mongoose/MongoDB, and Cloudinary for private report files. The report controller filters all report reads and writes by the authenticated owner. Cloudinary assets use authenticated delivery, and the API issues short-lived signed download URLs after an ownership check.
+MediTrack is the existing MERN application in this repository. The React/Vite client talks to the Express API under `/api`; the API uses 15-minute JWT access tokens with rotating refresh tokens, Mongoose/MongoDB, and Cloudinary for private report files. The report controller filters all report reads and writes by the authenticated owner. Cloudinary assets use authenticated delivery, and the API issues short-lived signed download URLs after an ownership check.
 
 The current records workflow supports report metadata and files, with the existing categories `Lab` and `Prescription`. It does not extract text from uploaded files or create structured medical data. The public landing page's assistant example is fictional UI content and is not wired to the backend.
 
@@ -31,4 +31,4 @@ No OCR, embedding, vector-index, RAG, conversation, or AI-provider credentials a
 
 ## Deployment
 
-The README records the existing Vercel frontend and Render backend arrangement. Before deployment, configure the Vercel build root as `frontend`, set its API URL, set the Render service root as `backend`, configure the backend environment variables from `backend/.env.example`, and restrict CORS to the real frontend origin. Confirm Cloudinary authenticated delivery and database access in the target environment. No production deployment was made as part of this work.
+The README records the existing Vercel frontend and Render backend arrangement. Before deployment, configure the Vercel build root as `frontend`, set the Render service root as `backend`, configure the backend environment variables from `backend/.env.example`, and restrict CORS to the real frontend origin. The browser calls the API at `/api` on the frontend's own domain, and `frontend/vercel.json` forwards it to Render; without that, browsers would block the refresh cookie as cross-site. Keep `TRUST_PROXY` at 1: the Render URL is also public, and a higher value would let callers forge their IP address and dodge the rate limits. The cost is that users arriving through Vercel can share an IP address for those limits. Confirm Cloudinary authenticated delivery and database access in the target environment. No production deployment was made as part of this work.
