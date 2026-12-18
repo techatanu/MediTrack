@@ -1,4 +1,5 @@
 import Doctor from '../models/Doctor.js';
+import Report from '../models/Report.js';
 import HttpError from '../utils/httpError.js';
 import definedOnly from '../utils/definedOnly.js';
 
@@ -26,8 +27,12 @@ export const updateDoctor = async (req, res) => {
 };
 
 export const deleteDoctor = async (req, res) => {
-  const doctor = await Doctor.findOneAndDelete({ _id: req.valid.params.id, user: req.user.id });
+  const doctor = await Doctor.findOne({ _id: req.valid.params.id, user: req.user.id });
   if (!doctor) throw notFound();
+
+  // Unlink first: if the delete then fails, no report points at a missing doctor.
+  await Report.updateMany({ user: req.user.id, doctor: doctor._id }, { $unset: { doctor: 1 } });
+  await doctor.deleteOne();
 
   res.status(204).end();
 };

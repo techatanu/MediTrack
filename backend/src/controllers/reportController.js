@@ -36,8 +36,10 @@ export const getReports = async (req, res) => {
   }
 
   const sortField = sort.replace(/^-/, '');
-  // _id tie-breaker keeps pagination stable when sort values are equal.
-  const sortOptions = { [sortField]: sort.startsWith('-') ? -1 : 1, _id: -1 };
+  const direction = sort.startsWith('-') ? -1 : 1;
+  // _id tie-breaker keeps pagination stable when sort values are equal. It runs in the same
+  // direction so an index can serve the sort both ways.
+  const sortOptions = { [sortField]: direction, _id: direction };
 
   const [reports, total] = await Promise.all([
     Report.find(query)

@@ -59,6 +59,13 @@ const reportSchema = new mongoose.Schema({
     }
 });
 
+// One per list query in the API: owner first, then the filter, then the sort order.
+// tests/indexes.test.js checks that the real requests use them.
+reportSchema.index({ user: 1, createdAt: -1, _id: -1 });
+reportSchema.index({ user: 1, reportDate: -1, _id: -1 });
+reportSchema.index({ user: 1, category: 1, createdAt: -1, _id: -1 });
+reportSchema.index({ user: 1, doctor: 1 });
+
 const Report = mongoose.model('Report', reportSchema);
 
 export default Report;

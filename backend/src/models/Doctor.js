@@ -23,6 +23,8 @@ const doctorSchema = new mongoose.Schema({
     }
 });
 
+doctorSchema.index({ user: 1 });
+
 const Doctor = mongoose.model('Doctor', doctorSchema);
 
 export default Doctor;
