@@ -125,7 +125,7 @@ test('reads a lab value from a PDF, and charts it only after the user checks it'
       await expect(page.getByRole('link', { name: 'Check them' })).toBeVisible({ timeout: 2000 });
     }).toPass({ timeout: 20_000 });
     await page.getByRole('link', { name: 'Check them' }).click();
-    await expect(page.getByLabel('Result')).toHaveValue(value);
+    await expect(page.getByLabel('Result', { exact: true })).toHaveValue(value);
     await expectAccessible(page);
     await noSidewaysScroll(page);
     await page.getByRole('button', { name: /I have checked this/ }).click();
