@@ -47,6 +47,8 @@ api.interceptors.response.use(
   async (error) => {
     const { config, response } = error;
     if (response?.status !== 401 || SESSION_ENDPOINTS.includes(config?.url)) throw error;
+    // Logged out while this request was on its way: nothing to refresh, nowhere to send them.
+    if (!getToken()) throw error;
 
     if (!config.isRetry) {
       try {

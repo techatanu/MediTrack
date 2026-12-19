@@ -43,7 +43,7 @@ flowchart LR
   B -->|opens the link| C
 ```
 
-More detail: [docs/architecture.md](docs/architecture.md).
+More detail: [docs/architecture.md](docs/architecture.md), and why things are the way they are: [file storage](docs/decisions/0001-file-storage.md), [sessions](docs/decisions/0002-sessions.md), [background jobs](docs/decisions/0003-background-jobs.md). Also [speed measurements](docs/performance.md).
 
 ## Security
 

@@ -169,3 +169,15 @@ describe("services", () => {
     expect(String(requests[0].headers["Content-Type"] ?? "")).not.toMatch(/json/);
   });
 });
+
+test("a request that fails after logging out neither signs back in nor moves the user", async () => {
+  const onUnauthorized = vi.fn();
+  setUnauthorizedHandler(onUnauthorized);
+  respond = () => {
+    setToken(null); // the user logs out while the request is on its way
+    return { status: 401, data: {} };
+  };
+  await expect(api.get("/reports")).rejects.toThrow();
+  expect(requests.map((r) => r.url)).toEqual(["/reports"]); // no attempt to refresh
+  expect(onUnauthorized).not.toHaveBeenCalled();
+});
