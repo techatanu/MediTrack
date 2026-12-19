@@ -77,14 +77,14 @@
 }
 
 .form-control::placeholder {
-  color: #a0aec0;
+  color: #64748b;
 }
 
 .d-grid {
   margin-top: 2rem;
 }
 
-.btn {
+.auth-inner .btn {
   width: 100%;
   padding: 1rem 1.5rem;
   font-size: 1.05rem;
@@ -96,8 +96,8 @@
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-.btn-primary {
-  background: #0652DD;
+.auth-inner .btn-primary {
+  background: var(--color-accent);
   color: white;
   box-shadow: 0 4px 14px rgba(71, 218, 209, 0.3), 0 2px 6px rgba(115, 129, 255, 0.2);
 }
@@ -110,7 +110,7 @@
 }
 
 .forgot-password a {
-  color: #7381FF;
+  color: var(--color-accent);
   text-decoration: none;
   font-weight: 600;
   transition: all 0.2s ease;
@@ -118,8 +118,7 @@
 }
 
 .forgot-password a:hover {
-  color: #47DAD1;
-  border-bottom-color: #47DAD1;
+  border-bottom-color: currentcolor;
 }
 
 @media (max-width: 600px) {
@@ -143,7 +142,7 @@
     font-size: 0.95rem;
   }
 
-  .btn {
+  .auth-inner .btn {
     padding: 0.875rem 1.25rem;
     font-size: 1rem;
   }
@@ -160,4 +159,27 @@
   .auth-i h3 {
     font-size: 1.625rem;
   }
+}
+.consent {
+  display: flex;
+  gap: 0.75rem;
+  align-items: flex-start;
+  font-size: 0.925rem;
+}
+
+.consent input {
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
+  margin-top: 0.15rem;
+  accent-color: var(--color-accent);
+}
+
+.consent a,
+.link-button {
+  color: var(--color-accent);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  background: none;
 }

@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { NavLink, Link } from 'react-router-dom';
-import { FileText, LayoutDashboard, Stethoscope, User, Users, X } from 'lucide-react';
+import { FileText, LayoutDashboard, Share2, Stethoscope, User, Users, X } from 'lucide-react';
 import { useFamily } from '../contexts/FamilyContext';
 import './Sidebar.css';
 
@@ -10,6 +10,7 @@ const Sidebar = ({ open, onClose }) => {
     { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
     { to: '/reports', label: 'Records', icon: FileText },
     ...(enabled ? [{ to: '/family', label: 'Family', icon: Users }] : []),
+    ...(enabled ? [{ to: '/share', label: 'Share', icon: Share2 }] : []),
     { to: '/doctors', label: 'Doctors', icon: Stethoscope },
     { to: '/profile', label: 'Account', icon: User },
   ];

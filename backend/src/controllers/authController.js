@@ -9,6 +9,8 @@ import {
   sendFailedLoginsEmail,
   sendVerificationEmail,
 } from '../services/accountEmails.js';
+import { audit } from '../services/audit.js';
+import { recordConsent } from '../services/consent.js';
 import { clearAttempts, reserveAttempt } from '../services/loginThrottle.js';
 import { keepOnlySession, startSession } from '../services/sessions.js';
 import { useTwoFactorCode } from '../services/twoFactor.js';
@@ -18,16 +20,18 @@ const DUMMY_HASH = bcrypt.hashSync('timing-equalizer', 10);
 
 // Starts a session: the refresh token goes in a cookie, the short-lived access token in the body.
 const signIn = async (req, res, user) => {
+  await audit(req, 'login', { user: user._id });
   const { session, refreshToken } = await startSession(user, req.get('User-Agent'));
   setRefreshCookie(res, refreshToken, session.expiresAt);
   return { user: user.toProfile(), token: signToken(user, session), features };
 };
 
 export const signup = async (req, res) => {
-  const { email, firstName, lastName, password } = req.valid.body;
+  const { email, firstName, lastName, password, privacyVersion } = req.valid.body;
 
   // A duplicate email surfaces as a duplicate-key error -> 409 in the error handler.
-  const user = await User.create({ email, firstName, lastName, password });
+  const user = await User.create({ email, firstName, lastName, password, privacyVersion });
+  await recordConsent(user._id, { purpose: 'privacy', granted: true });
   inBackground(sendVerificationEmail(user), 'a verification email');
 
   res.status(201).json({ data: await signIn(req, res, user) });

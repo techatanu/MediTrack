@@ -8,6 +8,12 @@ import Field from './Field';
 const toLines = (list) => (list ?? []).join('\n');
 const fromLines = (text) => text.split('\n').map((line) => line.trim()).filter(Boolean);
 
+const isChild = (birthday) => {
+  if (!birthday) return false;
+  const [year, ...rest] = birthday.split('-');
+  return toDateInput() < [Number(year) + 18, ...rest].join('-');
+};
+
 /** Adds or edits a person and their health card. `profile` is null for a new person. */
 const ProfileForm = ({ profile, onSave, onCancel }) => {
   const isSelf = profile?.relationship === 'self';
@@ -22,6 +28,9 @@ const ProfileForm = ({ profile, onSave, onCancel }) => {
     contactName: profile?.emergencyContact?.name ?? '',
     contactPhone: profile?.emergencyContact?.phone ?? '',
   });
+  const [guardian, setGuardian] = useState(false);
+  const child = !isSelf && isChild(form.dateOfBirth);
+  const askGuardian = child && !isChild(storedDateInput(profile?.dateOfBirth)); // asked once
   const [errors, setErrors] = useState({});
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
@@ -32,6 +41,7 @@ const ProfileForm = ({ profile, onSave, onCancel }) => {
     const halfContact = Boolean(form.contactName.trim()) !== Boolean(form.contactPhone.trim());
     const found = {
       ...(!isSelf && !form.name.trim() && { name: 'Enter a name' }),
+      ...(askGuardian && !guardian && { guardian: 'Please confirm this' }),
       ...(halfContact && { contact: 'Enter both a name and a phone number' }),
     };
     setErrors(found);
@@ -40,6 +50,7 @@ const ProfileForm = ({ profile, onSave, onCancel }) => {
     try {
       await onSave({
         ...(!isSelf && { name: form.name.trim(), relationship: form.relationship }),
+        ...(askGuardian && { guardianConsent: guardian }),
         dateOfBirth: form.dateOfBirth || null,
         bloodGroup: form.bloodGroup || null,
         allergies: fromLines(form.allergies),
@@ -86,6 +97,13 @@ const ProfileForm = ({ profile, onSave, onCancel }) => {
         <Field label="Emergency contact name" error={errors.contact}>{(p) => <input type="text" maxLength={100} {...p} {...input('contactName')} />}</Field>
         <Field label="Emergency contact phone">{(p) => <input type="tel" maxLength={30} {...p} {...input('contactPhone')} />}</Field>
       </div>
+      {askGuardian && (
+        <label className="check">
+          <input type="checkbox" checked={guardian} onChange={(e) => setGuardian(e.target.checked)} aria-invalid={errors.guardian ? true : undefined} />
+          <span>I am this child’s parent or guardian, and I agree to MediTrack keeping their health records.</span>
+        </label>
+      )}
+      {errors.guardian && <p className="field-error">{errors.guardian}</p>}
       {error && <p className="notice-error" role="alert">{error}</p>}
       <div className="form-actions">
         <Button type="submit" disabled={saving}>{saving ? 'Saving…' : 'Save'}</Button>

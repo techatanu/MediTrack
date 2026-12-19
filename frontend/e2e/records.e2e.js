@@ -38,7 +38,7 @@ test('on a phone: photograph three pages, view, edit, find and delete the record
   const shown = page.getByAltText('Page 1 of 3');
   await expect.poll(() => shown.evaluate((img) => img.naturalWidth)).toBeGreaterThan(0);
   expect(await shown.evaluate((img) => Math.max(img.naturalWidth, img.naturalHeight))).toBeLessThanOrEqual(2200);
-  await expect(page.locator('iframe[title="Page 2 of 3"]')).toHaveAttribute('src', /^blob:/);
+  await expect(page.getByRole('img', { name: 'Page 2 of 3, PDF page 1 of 1' })).toBeVisible();
   await expectAccessible(page);
 
   await page.getByRole('link', { name: 'Edit' }).click();

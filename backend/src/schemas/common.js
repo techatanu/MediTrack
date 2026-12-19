@@ -17,3 +17,7 @@ export const pastDate = (what) =>
 export const objectId = (message = 'Invalid id') => z.string().regex(/^[a-f\d]{24}$/i, message);
 
 export const idParams = z.object({ id: objectId() });
+
+export const pageQuery = z.object({
+  page: z.coerce.number().int().min(1).max(10000).default(1),
+});

@@ -1,18 +1,7 @@
 import { expect, test } from '@playwright/test';
+import { newEmail, password, signUp } from './helpers';
 
 // Real browser, API and database: the parts of login that mocked tests can't prove.
-const password = 'correct-horse-battery';
-const newEmail = () => `e2e-${Date.now()}-${Math.random().toString(36).slice(2)}@example.com`;
-
-const signUp = async (page, email) => {
-  await page.goto('/signup');
-  await page.getByPlaceholder('Enter first name').fill('Asha');
-  await page.getByPlaceholder('Enter email').fill(email);
-  await page.getByPlaceholder('Enter password').fill(password);
-  await page.getByRole('button', { name: 'Sign Up' }).click();
-  await expect(page).toHaveURL(/\/complete-profile$/);
-};
-
 const logIn = async (page, email) => {
   await page.goto('/login');
   await page.getByPlaceholder('Enter email').fill(email);
@@ -22,7 +11,7 @@ const logIn = async (page, email) => {
 };
 
 const refreshCookie = async (context) =>
-  (await context.cookies('http://localhost:5050/api/users/refresh')).find(
+  (await context.cookies('http://localhost:5173/api/users/refresh')).find(
     (c) => c.name === 'refreshToken'
   );
 

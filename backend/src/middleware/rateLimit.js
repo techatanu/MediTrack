@@ -40,3 +40,41 @@ export const resendEmailLimiter = rateLimit({
   limit: 3,
   keyGenerator: (req) => req.user.id,
 });
+
+// Far more than anyone does by hand, but it stops a script or a stolen session from copying
+// everything quickly. Applied in auth.js, to every route that needs a login.
+export const userLimiter = rateLimit({
+  ...common,
+  windowMs: 15 * 60 * 1000,
+  limit: 1000,
+  keyGenerator: (req) => req.user.id,
+});
+
+export const uploadLimiter = rateLimit({
+  ...common,
+  windowMs: 60 * 60 * 1000,
+  limit: 300,
+  keyGenerator: (req) => req.user.id,
+});
+
+export const fileLinkLimiter = rateLimit({
+  ...common,
+  windowMs: 15 * 60 * 1000,
+  limit: 300,
+  keyGenerator: (req) => req.user.id,
+});
+
+export const exportLimiter = rateLimit({
+  ...common,
+  windowMs: 60 * 60 * 1000,
+  limit: 5,
+  keyGenerator: (req) => req.user.id,
+});
+
+// Share links have 256 random bits, so this is about load, not guessing. Per IP, and one
+// clinic or Vercel can be many people behind one IP.
+export const sharedLimiter = rateLimit({
+  ...common,
+  windowMs: 15 * 60 * 1000,
+  limit: 600,
+});

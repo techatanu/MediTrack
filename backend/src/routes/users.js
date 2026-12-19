@@ -5,6 +5,7 @@ import validate from '../middleware/validate.js';
 import {
   loginLimiter,
   signupLimiter,
+  exportLimiter,
   passwordCheckLimiter,
   forgotPasswordLimiter,
   resendEmailLimiter,
@@ -23,11 +24,14 @@ import {
   forgotPassword,
   resetPassword,
 } from '../controllers/emailController.js';
+import * as account from '../controllers/accountController.js';
 import * as twoFactor from '../controllers/twoFactorController.js';
 import { getProfile, updateProfile } from '../controllers/profileController.js';
-import { idParams } from '../schemas/common.js';
+import { idParams, pageQuery } from '../schemas/common.js';
 import {
   signupSchema,
+  consentSchema,
+  confirmIdentitySchema,
   loginSchema,
   updateProfileSchema,
   changePasswordSchema,
@@ -74,6 +78,26 @@ router.put(
   passwordCheckLimiter,
   validate({ body: changePasswordSchema }),
   changePassword
+);
+
+router.get('/consents', auth, account.getConsents);
+router.post('/consents', auth, validate({ body: consentSchema }), account.acceptPrivacy);
+router.get('/storage', auth, account.getStorageUse);
+router.get('/access-history', auth, validate({ query: pageQuery }), account.getAccessHistory);
+router.post(
+  '/export',
+  auth,
+  passwordCheckLimiter,
+  exportLimiter,
+  validate({ body: confirmIdentitySchema }),
+  account.exportData
+);
+router.post(
+  '/delete-account',
+  auth,
+  passwordCheckLimiter,
+  validate({ body: confirmIdentitySchema }),
+  account.deleteEverything
 );
 
 export default router;

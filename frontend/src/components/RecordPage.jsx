@@ -2,83 +2,57 @@ import { useEffect, useState } from 'react';
 import { Download } from 'lucide-react';
 import { useToast } from '../contexts/ToastContext';
 import { getErrorMessage } from '../utils/api';
+import { saveBlob } from '../utils/files';
 import Button from './Button';
+import PdfPages from './PdfPages';
 
 const EXTENSIONS = { 'application/pdf': 'pdf', 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' };
 
-/** One page of a record: preview and download. `getLink` returns a fresh short-lived link. */
-const RecordPage = ({ heading, fileName, getLink }) => {
+/** One file of a record: preview and download. `getFile` returns its contents as a Blob. */
+const RecordPage = ({ heading, fileName, getFile }) => {
   const toast = useToast();
-  const [link, setLink] = useState(null);
+  const [file, setFile] = useState(null);
   const [error, setError] = useState('');
-  const [busy, setBusy] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
-    let objectUrl;
-    (async () => {
-      const found = await getLink();
-      let src = found.url;
-      if (found.mimeType === 'application/pdf') {
-        // Storage may send PDFs as downloads; from memory they always open in the page.
-        try {
-          const blob = await (await fetch(found.url)).blob();
-          objectUrl = URL.createObjectURL(new Blob([blob], { type: 'application/pdf' }));
-          src = objectUrl;
-        } catch {
-          // fall back to the link itself
-        }
-      }
-      if (cancelled) URL.revokeObjectURL(objectUrl);
-      else setLink({ ...found, src });
-    })().catch((err) => !cancelled && setError(getErrorMessage(err, 'Could not load this file.')));
+    let url;
+    getFile()
+      .then((blob) => {
+        if (cancelled) return;
+        url = URL.createObjectURL(blob);
+        setFile({ blob, url });
+      })
+      .catch((err) => !cancelled && setError(getErrorMessage(err, 'Could not load this file.')));
     return () => {
       cancelled = true;
-      if (objectUrl) URL.revokeObjectURL(objectUrl);
+      if (url) URL.revokeObjectURL(url);
     };
-    // getLink is a new function on every render but always means the same page.
+    // getFile is a new function on every render but always means the same file.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const download = async () => {
-    setBusy(true);
-    try {
-      const { url, mimeType } = await getLink(); // the first link may have expired by now
-      try {
-        const response = await fetch(url);
-        if (!response.ok) throw new Error(`status ${response.status}`);
-        const href = URL.createObjectURL(await response.blob());
-        const anchor = document.createElement('a');
-        anchor.href = href;
-        anchor.download = `${fileName}.${EXTENSIONS[mimeType] ?? 'bin'}`;
-        anchor.click();
-        setTimeout(() => URL.revokeObjectURL(href), 10_000);
-      } catch {
-        window.open(url, '_blank', 'noopener');
-      }
-    } catch (err) {
-      toast.error(getErrorMessage(err, 'Could not download this file.'));
-    } finally {
-      setBusy(false);
-    }
+  const download = () => {
+    saveBlob(file.blob, `${fileName}.${EXTENSIONS[file.blob.type] ?? 'bin'}`);
+    toast.success('Download started');
   };
 
   return (
     <div className="sheet">
       <div className="sheet-head">
         <h3>{heading}</h3>
-        <Button variant="outline" onClick={download} disabled={busy} aria-label={`Download ${heading.toLowerCase()}`}>
-          <Download size={18} aria-hidden /> {busy ? 'Downloading…' : 'Download'}
+        <Button variant="outline" onClick={download} disabled={!file} aria-label={`Download ${heading.toLowerCase()}`}>
+          <Download size={18} aria-hidden /> Download
         </Button>
       </div>
       {error ? (
         <p className="notice-error" role="alert">{error}</p>
-      ) : !link ? (
+      ) : !file ? (
         <p className="state">Loading…</p>
-      ) : link.mimeType === 'application/pdf' ? (
-        <iframe src={link.src} title={heading} />
+      ) : file.blob.type === 'application/pdf' ? (
+        <PdfPages blob={file.blob} name={heading} />
       ) : (
-        <img src={link.src} alt={heading} />
+        <img src={file.url} alt={heading} />
       )}
     </div>
   );

@@ -1,5 +1,6 @@
 import mongoose from 'mongoose';
 import User from '../models/User.js';
+import { userLimiter } from './rateLimit.js';
 import HttpError from '../utils/httpError.js';
 import { verifyToken } from '../utils/token.js';
 import { isSessionActive } from '../services/sessions.js';
@@ -32,7 +33,7 @@ const auth = async (req, res, next) => {
   }
 
   req.user = { id: String(user._id), sessionId: sid };
-  next();
+  return userLimiter(req, res, next);
 };
 
 export default auth;

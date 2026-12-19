@@ -73,6 +73,13 @@ export const sendFailedLoginsEmail = (user) =>
     text: "Someone entered a wrong password or login code for your MediTrack account several times, so logins are paused for a short time.\n\nIf this was you, wait a minute and try again. If it wasn't, your account is still protected. Make sure your password isn't used on any other site, and consider turning on two-step login in your profile.",
   });
 
+export const sendAccountDeletedEmail = (email) =>
+  sendEmail({
+    to: email,
+    subject: 'Your MediTrack account was deleted',
+    text: 'Your MediTrack account was deleted, with all of its records and files.\n\nBackup copies, if any exist, are overwritten within 30 days. Thank you for using MediTrack.',
+  });
+
 /** For emails the request shouldn't wait for or fail over. Logs no address or message text. */
 export const inBackground = (promise, description) => {
   promise.catch((err) => {

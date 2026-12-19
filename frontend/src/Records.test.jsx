@@ -235,11 +235,14 @@ describe('one record', () => {
     'get /reports/r1/files/f1': (c) => reply(c, 200, { data: { url: 'https://files.example/1', mimeType: 'image/png' } }),
     'get /reports/r1/files/f2': (c) => reply(c, 200, { data: { url: 'https://files.example/2', mimeType: 'image/png' } }),
   };
+  beforeEach(() => vi.stubGlobal('fetch', vi.fn(async () => new Response('image'))));
+  afterEach(() => vi.unstubAllGlobals());
 
   it('shows every page', async () => {
     open('/reports/r1', links);
-    expect((await screen.findByAltText('Page 1 of 2')).src).toBe('https://files.example/1');
-    expect((await screen.findByAltText('Page 2 of 2')).src).toBe('https://files.example/2');
+    expect(await screen.findByAltText('Page 1 of 2')).toBeTruthy();
+    expect(await screen.findByAltText('Page 2 of 2')).toBeTruthy();
+    expect(fetch.mock.calls.map(([url]) => url).sort()).toEqual(['https://files.example/1', 'https://files.example/2']);
   });
 
   it('edits the details', async () => {
@@ -288,6 +291,113 @@ describe('family', () => {
     expect(screen.queryByRole('button', { name: 'Delete Asha Rao' })).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Delete everything' }));
     await waitFor(() => expect(sent('delete /profiles/p-mum')).toHaveLength(1));
+  });
+});
+
+describe('privacy', () => {
+  const withConsent = (needsConsent) => ({
+    'post /users/refresh': (c) =>
+      reply(c, 200, { data: { user: { firstName: 'Asha', emailVerified: true, needsConsent }, token: 't', features: { records: true, privacy: true } } }),
+  });
+
+  it('asks people from before the notice once, and lets them leave without agreeing', async () => {
+    open('/dashboard', { ...withConsent(true), 'post /users/consents': (c) => reply(c, 204, '') });
+    expect(await screen.findByRole('heading', { name: 'Our privacy notice' })).toBeTruthy();
+    expect(sent('get /reports')).toHaveLength(0);
+    expect(screen.getByRole('link', { name: /export or delete/ }).getAttribute('href')).toBe('/profile');
+    click('I have read it and agree');
+    expect(await screen.findByRole('heading', { name: 'Welcome, Asha' })).toBeTruthy();
+    expect(sent('post /users/consents')[0].body).toEqual({ privacyVersion: '2026-12' });
+  });
+
+  it('deletes the account after the password and a warning', async () => {
+    open('/profile', {
+      ...withConsent(false),
+      'get /users/profile': (c) => reply(c, 200, { data: { firstName: 'Asha', twoFactorEnabled: false } }),
+      'get /users/storage': (c) => reply(c, 200, { data: { used: 3 * 1024 * 1024, limit: 500 * 1024 * 1024 } }),
+      'post /users/delete-account': (c) => reply(c, 204, ''),
+      'post /users/logout': (c) => reply(c, 204, ''),
+    });
+    expect(await screen.findByText('You are using 3 MB of 500 MB.')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Delete account' }).disabled).toBe(true);
+    type('Password, to export or delete', 'my-password');
+    click('Delete account');
+    expect(sent('post /users/delete-account')).toHaveLength(0);
+    click('Delete everything');
+    await waitFor(() => expect(window.location.pathname).toBe('/'));
+    expect(sent('post /users/delete-account')[0].body).toEqual({ currentPassword: 'my-password' });
+  });
+
+  it('shows why an export was refused, though the reply is a file', async () => {
+    open('/profile', {
+      ...withConsent(false),
+      'get /users/profile': (c) => reply(c, 200, { data: { firstName: 'Asha' } }),
+      'post /users/export': (c) => reply(c, 403, new Blob([JSON.stringify({ error: { message: 'Current password is incorrect' } })])),
+    });
+    fireEvent.change(await screen.findByLabelText('Password, to export or delete'), { target: { value: 'x' } });
+    click('Export your data');
+    expect(await screen.findByText('Current password is incorrect')).toBeTruthy();
+  });
+
+  it('shows who opened the records', async () => {
+    const events = [
+      { id: '1', action: 'share.file', via: 'share', at: '2026-12-19T10:00:00Z', userAgent: null, record: 'r1', title: 'Blood test' },
+      { id: '2', action: 'record.view', via: 'owner', at: '2026-12-19T09:00:00Z', userAgent: null, record: 'gone', title: null },
+    ];
+    open('/access-history', { 'get /users/access-history': (c) => reply(c, 200, { data: events, pagination: { page: 1, pages: 1, total: 2 } }) });
+    expect(await screen.findByText(/Someone with your share link opened a file of/)).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'Blood test' }).getAttribute('href')).toBe('/reports/r1');
+    expect(screen.getByText(/a record that was deleted/)).toBeTruthy();
+  });
+});
+
+describe('sharing with a doctor', () => {
+  const share = { id: 's1', label: 'Dr. Sen', records: 1, healthCard: false, hasPin: true, expiresAt: '2030-01-01T00:00:00Z', active: true };
+
+  it('creates a link with a QR code, then turns it off', async () => {
+    let shares = [];
+    open('/share?record=r1', {
+      'get /shares': (c) => reply(c, 200, { data: shares }),
+      'post /shares': (c) => { shares = [share]; return reply(c, 201, { data: { ...share, token: 'T'.repeat(43) } }); },
+      'delete /shares/s1': (c) => reply(c, 204, ''),
+    });
+    expect((await screen.findByLabelText(/Blood test/)).checked).toBe(true);
+    type('The link works for', '1');
+    type('PIN (optional)', '12');
+    click('Create link');
+    expect(await screen.findByText('Use a PIN of 4 to 8 digits')).toBeTruthy();
+    type('PIN (optional)', '4821');
+    click('Create link');
+    expect((await screen.findByLabelText('Or send them the link')).value).toBe(`${window.location.origin}/shared#${'T'.repeat(43)}`);
+    expect(await screen.findByAltText('QR code of the share link')).toBeTruthy();
+    expect(sent('post /shares')[0].body).toEqual({ records: ['r1'], hours: 1, pin: '4821' });
+    fireEvent.click(await screen.findByRole('button', { name: 'Turn off Dr. Sen' }));
+    await waitFor(() => expect(screen.queryByText('Links that still work')).toBeNull());
+  });
+
+  it('shows a doctor the records after the PIN, without an account', async () => {
+    const data = {
+      expiresAt: '2030-01-01T00:00:00Z', healthCard: null,
+      records: [{ id: 'r1', person: 'Asha', title: 'Blood test', category: 'Lab', reportDate: '2026-03-05', description: '', doctor: null, files: [] }],
+    };
+    store.mockImplementation(async (url, body) => {
+      if (body.pin === '4821') return { data: { data } };
+      throw Object.assign(new Error('no'), { isAxiosError: true, response: { status: 401, data: { error: { message: body.pin ? 'That PIN is not right' : 'Enter the PIN' } } } });
+    });
+    window.history.pushState({}, '', '/');
+    const token = 'T'.repeat(43);
+    api.defaults.adapter = vi.fn(() => new Promise(() => {}));
+    window.history.pushState({}, '', `/shared#${token}`);
+    render(<BrowserRouter><AuthProvider><FamilyProvider><ToastProvider><App /></ToastProvider></FamilyProvider></AuthProvider></BrowserRouter>);
+    await screen.findByRole('heading', { name: 'Enter the PIN' });
+    type('PIN', '0000');
+    click('Open');
+    expect(await screen.findByText('That PIN is not right')).toBeTruthy();
+    type('PIN', '4821');
+    click('Open');
+    expect(await screen.findByRole('heading', { name: 'Blood test' })).toBeTruthy();
+    expect(store.mock.calls.every(([url]) => !url.includes(token))).toBe(true);
+    expect(api.defaults.adapter).not.toHaveBeenCalled();
   });
 });
 

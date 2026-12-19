@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { PRIVACY_VERSION } from '../constants/privacy.js';
 import { optionalField } from './common.js';
 
 export const BLOOD_GROUPS = ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'];
@@ -25,11 +26,23 @@ const twoFactorCode = z.string().trim().min(1, 'Enter a code').max(60);
 const firstName = z.string().trim().min(1, 'First name is required').max(50);
 const lastName = z.string().trim().max(50);
 
+// Agreeing to an older notice than the current one doesn't count.
+const privacyVersion = z.literal(PRIVACY_VERSION, 'Please read and accept the privacy notice');
+
 export const signupSchema = z.object({
   email,
   password: newPassword,
   firstName,
   lastName: optionalField(lastName),
+  privacyVersion,
+});
+
+export const consentSchema = z.object({ privacyVersion });
+
+// For exporting or deleting everything: proves it is still the owner at the keyboard.
+export const confirmIdentitySchema = z.object({
+  currentPassword: existingPassword,
+  code: optionalField(twoFactorCode), // needed with two-step login on
 });
 
 export const loginSchema = z.object({

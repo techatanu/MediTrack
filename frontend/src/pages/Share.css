@@ -1,0 +1,36 @@
+.share-records {
+  max-height: 24rem;
+  overflow-y: auto;
+  margin-bottom: 1rem;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+}
+
+.share-records li + li {
+  border-top: 1px solid var(--color-border);
+}
+
+.share-result {
+  text-align: center;
+}
+
+.share-result img {
+  width: min(100%, 280px);
+}
+
+.share-result .form-actions {
+  justify-content: center;
+}
+
+.share-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.75rem 0;
+}
+
+.share-item + .share-item {
+  border-top: 1px solid var(--color-border);
+}

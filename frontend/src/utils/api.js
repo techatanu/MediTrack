@@ -1,17 +1,13 @@
 import axios from "axios";
 import { getToken, setToken } from "./session";
 
-// In production the API is reached through the /api rewrite in vercel.json. It has to be
-// the same site as the app, or browsers won't send the refresh cookie.
-// Locally this must match the backend's default PORT (5050).
-export const API_BASE_URL = import.meta.env.PROD
-  ? "/api"
-  : import.meta.env.VITE_API_URL || "http://localhost:5050/api";
+// The app's own address, forwarded to the backend by vercel.json, or by vite.config.js on your
+// machine. It has to be the same site as the app, or browsers won't send the refresh cookie.
+export const API_BASE_URL = "/api";
 
 // No default Content-Type: axios picks JSON for objects and multipart for FormData.
 // (Forcing application/json would make axios serialise FormData uploads as JSON.)
-// withCredentials sends the refresh cookie locally, where the API is on another port.
-const api = axios.create({ baseURL: API_BASE_URL, withCredentials: true });
+const api = axios.create({ baseURL: API_BASE_URL });
 
 api.interceptors.request.use((cfg) => {
   const token = getToken();

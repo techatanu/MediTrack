@@ -54,7 +54,7 @@ describe('login and signup', () => {
     const res = await request(app)
       .post('/api/users/signup')
       .set('X-Forwarded-For', freshIp())
-      .send({ firstName: 'Ada', email: 'ada@example.com', password: 'analytical-engine' });
+      .send({ firstName: 'Ada', email: 'ada@example.com', password: 'analytical-engine', privacyVersion: '2026-12' });
     expect((await refresh(cookiePair(res))).status).toBe(200);
   });
 

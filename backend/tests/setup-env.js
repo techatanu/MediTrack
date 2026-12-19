@@ -13,6 +13,8 @@ Object.assign(process.env, {
   MAILPIT_URL: '',
   DATA_MODEL: 'v1',
   STORAGE_DIR: '',
+  CLAMAV_HOST: '',
+  STORAGE_QUOTA_MB: '500',
 });
 
 // The email provider's API is the only thing the app calls with fetch.

@@ -26,11 +26,10 @@ const PNG = Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a
 const sha256 = (data) => createHash('sha256').update(data).digest('hex');
 const meta = (data, mimeType = 'application/pdf') => ({ mimeType, bytes: data.length, sha256: sha256(data) });
 const fields = { title: 'Prescription', category: 'Prescription', reportDate: '2024-03-01' };
-const pathOf = (url) => new URL(url).pathname + new URL(url).search;
 
 const ask = (token, files) => request(app).post('/api/uploads').set(bearer(token)).send({ files });
 const send = (target, data) => {
-  const req = request(app).post(pathOf(target.url));
+  const req = request(app).post(target.url);
   for (const [k, v] of Object.entries(target.fields)) req.field(k, v);
   return req.attach('file', data, { filename: 'f', contentType: 'application/octet-stream' });
 };
@@ -59,7 +58,7 @@ test('a three-page prescription becomes one record with its pages in order', asy
 
   const page = res.body.data.files[0];
   const link = await request(app).get(`/api/reports/${res.body.data._id}/files/${page.id}`).set(bearer(token));
-  const file = await request(app).get(pathOf(link.body.data.url)).buffer(true);
+  const file = await request(app).get(link.body.data.url).buffer(true);
   expect(file.headers['content-type']).toBe('image/png');
   expect(Buffer.compare(file.body, PNG)).toBe(0);
 });
@@ -131,7 +130,7 @@ test('an upload link cannot be used to read, or a read link to upload', async ()
   const { token } = await createUser();
   const [target] = (await ask(token, [meta(PDF)])).body.data;
   await send(target, PDF);
-  expect((await request(app).get(pathOf(target.url))).status).toBe(403);
+  expect((await request(app).get(target.url)).status).toBe(403);
   expect((await request(app).get('/api/local-files/nonsense')).status).toBe(403);
 });
 

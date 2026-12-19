@@ -3,7 +3,7 @@ import File from '../models/File.js';
 import Record from '../models/Record.js';
 import Report from '../models/Report.js';
 import { ownedCollection } from './owned.js';
-import { DOCTOR_FIELDS, listPage } from './listPage.js';
+import { DOCTOR_FIELDS, idIn, listPage, titleMap } from './listPage.js';
 
 const reports = ownedCollection(Report);
 const copiedRecords = ownedCollection(Record);
@@ -20,6 +20,8 @@ export const getStoredFiles = async (user, action, id) => {
   const { file, fileUrl } = report;
   return file || fileUrl ? [{ file, fileUrl }] : [];
 };
+
+export const titlesOf = async (user, ids) => titleMap(await reports.find(user, idIn(ids)).select('title'));
 
 export const create = async (user, { files = [], ...fields }) =>
   (await reports.create(user, { ...fields, file: files[0]?.stored })).populate('doctor', DOCTOR_FIELDS);

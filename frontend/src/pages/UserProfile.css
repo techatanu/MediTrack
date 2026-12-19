@@ -1,7 +1,6 @@
 .profile-container {
     max-width: 56rem;
     margin: 0 auto;
-    padding: 1rem;
 }
 
 .profile-card {
@@ -12,6 +11,8 @@
 }
 
 .profile-header {
+    flex-wrap: wrap;
+    gap: 1rem;
     background-color: var(--color-primary);
     padding: 1.5rem;
     color: white;
@@ -94,7 +95,7 @@
 
 .error-message {
     background-color: #fef2f2;
-    color: #dc2626;
+    color: #991b1b;
     padding: 1rem;
     border-radius: 0.5rem;
     margin-bottom: 1.5rem;
@@ -121,13 +122,15 @@
 }
 
 .info-item {
+    min-width: 0;
+    overflow-wrap: anywhere;
     display: flex;
     align-items: flex-start;
     gap: 0.75rem;
 }
 
 .info-icon {
-    color: #9ca3af;
+    color: var(--color-text-muted);
     margin-top: 0.25rem;
 }
 
@@ -154,7 +157,7 @@
     }
 }
 
-.form-group label {
+.form-group > span {
     display: block;
     font-size: 0.875rem;
     font-weight: 500;
@@ -165,8 +168,10 @@
 .form-group input,
 .form-group select {
     width: 100%;
+    min-height: 44px;
     padding: 0.5rem;
-    border: 1px solid var(--color-border);
+    font: inherit;
+    border: 1px solid #8b93a0;
     border-radius: 0.5rem;
 }
 
@@ -176,8 +181,8 @@
     border-color: transparent;
 }
 
-.form-actions {
-    grid-column: span 2;
+.edit-form .form-actions {
+    grid-column: 1 / -1;
     display: flex;
     gap: 1rem;
     justify-content: flex-end;
@@ -215,11 +220,6 @@
     cursor: not-allowed;
 }
 
-/* Ensure consistent component look */
-.container {
-    padding: 1rem;
-    /* Consistent with other layout */
-}
 .success-message {
     background-color: #f0fdf4;
     color: #15803d;
@@ -266,4 +266,22 @@
     margin: 0 0 1.5rem;
     display: grid;
     gap: 0.5rem;
+}
+
+.two-factor-text a {
+    color: var(--color-accent);
+    text-decoration: underline;
+}
+
+.privacy-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 1rem;
+}
+
+@media (max-width: 600px) {
+    .profile-content {
+        padding: 1.25rem;
+    }
 }

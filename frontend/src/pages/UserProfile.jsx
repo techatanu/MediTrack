@@ -1,6 +1,8 @@
-import { useState, useEffect } from 'react';
+import { startTransition, useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
+import AppLayout from '../components/AppLayout';
+import PrivacySettings from '../components/PrivacySettings';
 import SessionList from '../components/SessionList';
 import TwoFactorSettings from '../components/TwoFactorSettings';
 import { getErrorMessage } from '../utils/api';
@@ -9,7 +11,7 @@ import { User, Mail, Calendar, Activity, Ruler, Weight, LogOut, Save, Edit2, Loc
 import './UserProfile.css';
 
 const UserProfile = () => {
-    const { updateSession, logout } = useAuth();
+    const { updateSession, logout, features } = useAuth();
     const navigate = useNavigate();
     const [user, setUser] = useState(null);
     const [loading, setLoading] = useState(true);
@@ -51,8 +53,10 @@ const UserProfile = () => {
     }, []);
 
     const handleLogout = () => {
-        logout();
-        navigate('/');
+        startTransition(() => {
+            logout();
+            navigate('/');
+        });
     };
 
     const handleSubmit = async (e) => {
@@ -79,9 +83,10 @@ const UserProfile = () => {
         }
     };
 
-    if (loading && !user) return <div className="p-8 text-center">Loading profile...</div>;
+    if (loading && !user) return <AppLayout><p className="state">Loading…</p></AppLayout>;
 
     return (
+        <AppLayout>
         <div className="profile-container">
             <div className="profile-card">
                 <div className="profile-header">
@@ -127,7 +132,7 @@ const UserProfile = () => {
                     {!isEditing ? (
                         <div className="info-grid">
                             <div className="info-column">
-                                <InfoItem icon={<User />} label="Full Name" value={`${user?.firstName} ${user?.lastName}`} />
+                                <InfoItem icon={<User />} label="Full Name" value={[user?.firstName, user?.lastName].filter(Boolean).join(' ')} />
                                 <InfoItem icon={<Mail />} label="Email" value={user?.email} />
                                 <InfoItem icon={<Calendar />} label="Date of Birth" value={user?.dateOfBirth ? new Date(user.dateOfBirth).toLocaleDateString() : 'Not set'} />
                             </div>
@@ -140,32 +145,32 @@ const UserProfile = () => {
                         </div>
                     ) : (
                         <form onSubmit={handleSubmit} className="edit-form">
-                            <div className="form-group">
-                                <label>First Name</label>
+                            <label className="form-group">
+                                    <span>First Name</span>
                                 <input
                                     type="text"
                                     value={formData.firstName}
                                     onChange={e => setFormData({ ...formData, firstName: e.target.value })}
                                 />
-                            </div>
-                            <div className="form-group">
-                                <label>Last Name</label>
+                            </label>
+                            <label className="form-group">
+                                    <span>Last Name</span>
                                 <input
                                     type="text"
                                     value={formData.lastName}
                                     onChange={e => setFormData({ ...formData, lastName: e.target.value })}
                                 />
-                            </div>
-                            <div className="form-group">
-                                <label>Date of Birth</label>
+                            </label>
+                            <label className="form-group">
+                                    <span>Date of Birth</span>
                                 <input
                                     type="date"
                                     value={formData.dateOfBirth}
                                     onChange={e => setFormData({ ...formData, dateOfBirth: e.target.value })}
                                 />
-                            </div>
-                            <div className="form-group">
-                                <label>Gender</label>
+                            </label>
+                            <label className="form-group">
+                                    <span>Gender</span>
                                 <select
                                     value={formData.gender}
                                     onChange={e => setFormData({ ...formData, gender: e.target.value })}
@@ -175,9 +180,9 @@ const UserProfile = () => {
                                     <option value="Female">Female</option>
                                     <option value="Other">Other</option>
                                 </select>
-                            </div>
-                            <div className="form-group">
-                                <label>Blood Group</label>
+                            </label>
+                            <label className="form-group">
+                                    <span>Blood Group</span>
                                 <select
                                     value={formData.bloodGroup}
                                     onChange={e => setFormData({ ...formData, bloodGroup: e.target.value })}
@@ -192,23 +197,23 @@ const UserProfile = () => {
                                     <option value="O+">O+</option>
                                     <option value="O-">O-</option>
                                 </select>
-                            </div>
-                            <div className="form-group">
-                                <label>Height (cm)</label>
+                            </label>
+                            <label className="form-group">
+                                    <span>Height (cm)</span>
                                 <input
                                     type="number"
                                     value={formData.height}
                                     onChange={e => setFormData({ ...formData, height: e.target.value })}
                                 />
-                            </div>
-                            <div className="form-group">
-                                <label>Weight (kg)</label>
+                            </label>
+                            <label className="form-group">
+                                    <span>Weight (kg)</span>
                                 <input
                                     type="number"
                                     value={formData.weight}
                                     onChange={e => setFormData({ ...formData, weight: e.target.value })}
                                 />
-                            </div>
+                            </label>
 
                             <div className="form-actions">
                                 <button
@@ -237,9 +242,12 @@ const UserProfile = () => {
                     {user && <TwoFactorSettings initiallyEnabled={user.twoFactorEnabled} />}
 
                     <SessionList />
+
+                    {features.privacy && user && <PrivacySettings twoFactorEnabled={user.twoFactorEnabled} />}
                 </div>
             </div>
         </div>
+        </AppLayout>
     );
 };
 
@@ -295,8 +303,8 @@ const ChangePasswordForm = ({ onPasswordChanged }) => {
             )}
 
             <form onSubmit={handleSubmit} className="edit-form">
-                <div className="form-group">
-                    <label>Current Password</label>
+                <label className="form-group">
+                                    <span>Current Password</span>
                     <input
                         type="password"
                         name="currentPassword"
@@ -305,9 +313,9 @@ const ChangePasswordForm = ({ onPasswordChanged }) => {
                         value={form.currentPassword}
                         onChange={handleChange}
                     />
-                </div>
-                <div className="form-group">
-                    <label>New Password</label>
+                </label>
+                <label className="form-group">
+                                    <span>New Password</span>
                     <input
                         type="password"
                         name="newPassword"
@@ -317,9 +325,9 @@ const ChangePasswordForm = ({ onPasswordChanged }) => {
                         value={form.newPassword}
                         onChange={handleChange}
                     />
-                </div>
-                <div className="form-group">
-                    <label>Confirm New Password</label>
+                </label>
+                <label className="form-group">
+                                    <span>Confirm New Password</span>
                     <input
                         type="password"
                         name="confirmPassword"
@@ -329,7 +337,7 @@ const ChangePasswordForm = ({ onPasswordChanged }) => {
                         value={form.confirmPassword}
                         onChange={handleChange}
                     />
-                </div>
+                </label>
 
                 <div className="form-actions">
                     <button type="submit" disabled={saving} className="btn-save">

@@ -47,7 +47,7 @@ describe('rate limiting', () => {
       request(app)
         .post('/api/users/signup')
         .set('X-Forwarded-For', '203.0.113.5')
-        .send({ firstName: 'S', email: `s${i}@example.com`, password: 'password-123' });
+        .send({ firstName: 'S', email: `s${i}@example.com`, password: 'password-123', privacyVersion: '2026-12' });
 
     for (let i = 0; i < 30; i += 1) expect((await signup(i)).status).toBe(201);
     expect((await signup(30)).status).toBe(429);

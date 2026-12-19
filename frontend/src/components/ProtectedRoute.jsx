@@ -1,8 +1,10 @@
 import { Navigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import Button from './Button';
+import ConsentGate from './ConsentGate';
 
-const ProtectedRoute = ({ children }) => {
+/** `beforeConsent`: also open to people who haven't accepted the privacy notice. */
+const ProtectedRoute = ({ children, beforeConsent = false }) => {
   const { status, retry } = useAuth();
 
   if (status === 'restoring') {
@@ -22,7 +24,7 @@ const ProtectedRoute = ({ children }) => {
     return <Navigate to="/login" replace />;
   }
 
-  return children;
+  return beforeConsent ? children : <ConsentGate>{children}</ConsentGate>;
 };
 
 export default ProtectedRoute;

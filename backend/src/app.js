@@ -9,6 +9,8 @@ import userRoutes from './routes/users.js';
 import reportRoutes from './routes/reports.js';
 import localFileRoutes from './routes/localFiles.js';
 import profileRoutes from './routes/profiles.js';
+import shareRoutes from './routes/shares.js';
+import sharedRoutes from './routes/shared.js';
 import uploadRoutes from './routes/uploads.js';
 import doctorRoutes from './routes/doctors.js';
 import { errorHandler, notFoundHandler } from './middleware/errorHandler.js';
@@ -46,6 +48,8 @@ app.use('/api/doctors', doctorRoutes);
 if (env.DATA_MODEL === 'v2') {
   app.use('/api/profiles', profileRoutes);
   app.use('/api/uploads', uploadRoutes);
+  app.use('/api/shares', shareRoutes);
+  app.use('/api/shared', sharedRoutes);
 }
 if (env.STORAGE_DIR) app.use('/api/local-files', localFileRoutes);
 

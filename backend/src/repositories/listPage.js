@@ -39,3 +39,7 @@ export const listPage = async (collection, user, query) => {
   ]);
   return { reports: found, total };
 };
+
+export const idIn = (ids) => ({ _id: mongoose.trusted({ $in: ids }) });
+/** Map of id to title. Ids the user doesn't own are missing from it. */
+export const titleMap = (found) => new Map(found.map((r) => [String(r._id), r.title]));

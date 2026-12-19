@@ -7,13 +7,16 @@ import { findByHash } from '../repositories/reportsV2.js';
 import { detectFileType, formatForMimeType, UNSUPPORTED_FILE_MESSAGE } from '../utils/fileType.js';
 import HttpError from '../utils/httpError.js';
 import * as storage from './fileStorage.js';
+import { isClean, isScanConfigured } from './malwareScan.js';
+import { assertRoomFor } from './quota.js';
 
 const STALE_AFTER_MS = 24 * 60 * 60 * 1000;
 const trusted = mongoose.trusted;
 
 /** Permission for a browser to send files straight to storage. */
-export const startUploads = async (user, files) =>
-  Promise.all(
+export const startUploads = async (user, files) => {
+  await assertRoomFor(user.id, files.reduce((total, file) => total + file.bytes, 0));
+  return Promise.all(
     files.map(async ({ mimeType, bytes, sha256 }) => {
       const publicId = storage.newPublicId();
       const upload = await Upload.create({ user: user.id, publicId, bytes, format: formatForMimeType(mimeType) });
@@ -24,6 +27,7 @@ export const startUploads = async (user, files) =>
       };
     })
   );
+};
 
 // Reads a file once, without holding it in memory, to learn what it really is.
 const inspect = async (stream) => {
@@ -44,21 +48,48 @@ const forget = async (upload) => {
   await upload.deleteOne();
 };
 
+/** Refuses a file with a known virus. Does nothing if no scanner is set up. */
+export const assertClean = async (stream) => {
+  if (!isScanConfigured) return;
+  let clean;
+  try {
+    clean = await isClean(stream);
+  } catch (err) {
+    storage.logStorageError('virus scan', err);
+    throw new HttpError(502, 'Could not check the file for viruses. Please try again.');
+  }
+  if (!clean) throw new HttpError(422, 'This file contains a virus, so it was not saved');
+};
+
 const toPage = async (upload) => {
   // The format only matters for building a download link; the real one is detected below.
-  let stream;
-  try {
-    stream = await storage.openFile(storage.describeUpload(upload.publicId, { format: upload.format }));
-  } catch (err) {
-    storage.logStorageError('check', err);
-    throw new HttpError(502, 'Could not check the file. Please try again.');
-  }
+  const open = async () => {
+    try {
+      return await storage.openFile(storage.describeUpload(upload.publicId, { format: upload.format }));
+    } catch (err) {
+      storage.logStorageError('check', err);
+      throw new HttpError(502, 'Could not check the file. Please try again.');
+    }
+  };
+  const stream = await open();
   if (!stream) throw new HttpError(400, 'A file did not finish uploading. Please try it again.');
 
   const { bytes, sha256, type } = await inspect(stream);
-  if (!type || bytes > MAX_FILE_BYTES) {
+  const refuse = async (error) => {
     await forget(upload).catch((err) => storage.logStorageError('cleanup', err));
-    throw type ? new HttpError(413, 'File is too large (max 10 MB)') : new HttpError(400, UNSUPPORTED_FILE_MESSAGE);
+    throw error;
+  };
+  if (!type) await refuse(new HttpError(400, UNSUPPORTED_FILE_MESSAGE));
+  if (bytes > MAX_FILE_BYTES) await refuse(new HttpError(413, 'File is too large (max 10 MB)'));
+  // The quota was checked against the declared size.
+  if (bytes !== upload.bytes) await refuse(new HttpError(400, 'The file changed while uploading. Please try it again.'));
+  if (isScanConfigured) {
+    try {
+      await assertClean(await open());
+    } catch (err) {
+      if (err.status === 422) await refuse(err);
+      throw err;
+    }
   }
   return { stored: storage.describeUpload(upload.publicId, { ...type, bytes }), sha256 };
 };

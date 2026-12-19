@@ -25,6 +25,8 @@ const routers = {
   ...(isV2 && {
     '/api/profiles': (await import('../src/routes/profiles.js')).default,
     '/api/uploads': (await import('../src/routes/uploads.js')).default,
+    '/api/shares': (await import('../src/routes/shares.js')).default,
+    '/api/shared': (await import('../src/routes/shared.js')).default,
   }),
 };
 
@@ -52,6 +54,9 @@ const BY_ID = [
         { route: 'GET /api/reports/:id/files/:fileId', id: 'report', status: 404, owner: 200 },
         { route: 'PUT /api/profiles/:id', id: 'profile', body: { allergies: ['x'] }, status: 404, owner: 200 },
         { route: 'DELETE /api/profiles/:id', id: 'profile', status: 404, owner: 204 },
+        { route: 'DELETE /api/shares/:id', id: 'share', status: 404, owner: 204 },
+        { route: 'POST /api/shares', body: (a) => ({ records: [a.report], hours: 1 }), status: 400, owner: 201 },
+        { route: 'POST /api/shares', body: (a) => ({ healthCard: a.profile, hours: 1 }), status: 400, owner: 201 },
         { route: 'POST /api/reports', body: (a) => ({ ...newReport, profile: a.profile }), status: 400, owner: 201 },
       ]
     : []),
@@ -66,6 +71,7 @@ const OWN_DATA = [
     ? [
         { route: 'GET /api/reports', query: (a) => `?profile=${a.profile}`, status: 200 },
         { route: 'GET /api/profiles', status: 200 },
+        { route: 'GET /api/shares', status: 200 },
         { route: 'POST /api/profiles', body: { name: 'New', relationship: 'child' }, status: 201 },
         {
           route: 'POST /api/uploads',
@@ -77,6 +83,12 @@ const OWN_DATA = [
     : []),
   { route: 'GET /api/doctors', status: 200 },
   { route: 'POST /api/doctors', body: newDoctor, status: 201 },
+  { route: 'GET /api/users/consents', status: 200 },
+  { route: 'POST /api/users/consents', body: { privacyVersion: '2026-12' }, status: 204 },
+  { route: 'GET /api/users/storage', status: 200 },
+  { route: 'GET /api/users/access-history', status: 200 },
+  { route: 'POST /api/users/export', body: { currentPassword: 'correct-horse-battery' }, status: 200 },
+  { route: 'POST /api/users/delete-account', body: { currentPassword: 'correct-horse-battery' }, status: 204 },
   { route: 'GET /api/users/profile', status: 200 },
   { route: 'PUT /api/users/profile', body: { firstName: 'Changed' }, status: 200 },
   {
@@ -106,6 +118,8 @@ const PUBLIC = [
   'POST /api/users/verify-email',
   'POST /api/users/forgot-password',
   'POST /api/users/reset-password',
+  // The holder of a share link; see shares.test.js.
+  ...(isV2 ? ['POST /api/shared', 'POST /api/shared/file'] : []),
 ];
 
 const allRoutes = () =>
@@ -120,8 +134,8 @@ const allRoutes = () =>
   );
 
 const setup = async () => {
-  const a = await createUser({ firstName: 'Aparna', email: 'aparna@example.com' });
-  const b = await createUser();
+  const a = await createUser({ firstName: 'Aparna', email: 'aparna@example.com', emailVerified: true });
+  const b = await createUser({ emailVerified: true });
   const doctor = await Doctor.create({ ...newDoctor, name: 'Dr. Aparna', user: a.user._id });
   const report = await seedReport({
     ...newReport,
@@ -148,7 +162,12 @@ const setup = async () => {
     const { default: Profile } = await import('../src/models/Profile.js');
     const file = await File.findOneAndUpdate({ record: report._id }, { sha256: 'a'.repeat(64) });
     const profile = await Profile.create({ user: a.user._id, name: 'Aparna’s son', relationship: 'child', slot: 1 });
-    Object.assign(ids, { file: String(file._id), profile: String(profile._id) });
+    const { default: Share } = await import('../src/models/Share.js');
+    const share = await Share.create({
+      user: a.user._id, tokenHash: 'x', label: 'Dr. of Aparna', records: [report._id], expiresAt: new Date(Date.now() + 1e6),
+    });
+    Object.assign(ids, {
+      share: String(share._id), file: String(file._id), profile: String(profile._id) });
   }
   return { a, b, ids };
 };

@@ -7,6 +7,10 @@ import Dashboard from './pages/Dashboard'
 import UploadReport from './pages/UploadReport'
 import ViewReport from './pages/ViewReport'
 import Reports from './pages/Reports'
+import AccessHistory from './pages/AccessHistory'
+import Privacy from './pages/Privacy'
+import Share from './pages/Share'
+import Shared from './pages/Shared'
 import EditReport from './pages/EditReport'
 import Family from './pages/Family'
 import Doctors from './pages/Doctors'
@@ -42,8 +46,21 @@ function App() {
           <CompleteProfile />
         </ProtectedRoute>
       } />
-      <Route path="/profile" element={
+      <Route path="/access-history" element={
         <ProtectedRoute>
+          <AccessHistory />
+        </ProtectedRoute>
+      } />
+      <Route path="/share" element={
+        <ProtectedRoute>
+          <Share />
+        </ProtectedRoute>
+      } />
+      <Route path="/shared" element={<Shared />} />
+      <Route path="/privacy" element={<Privacy />} />
+      {/* Open without accepting the privacy notice, so people can always leave with their data. */}
+      <Route path="/profile" element={
+        <ProtectedRoute beforeConsent>
           <UserProfile />
         </ProtectedRoute>
       } />

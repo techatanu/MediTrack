@@ -9,9 +9,23 @@ export const signUp = async (page, email = newEmail()) => {
   await page.getByPlaceholder('Enter first name').fill('Asha');
   await page.getByPlaceholder('Enter email').fill(email);
   await page.getByPlaceholder('Enter password').fill(password);
+  await page.getByRole('checkbox').check();
   await page.getByRole('button', { name: 'Sign Up' }).click();
   await expect(page).toHaveURL(/\/complete-profile$/);
   return email;
+};
+
+// Reads the fake inbox that docker-compose.yml runs.
+export const linkSentTo = async (request, email, subject) => {
+  let id;
+  await expect(async () => {
+    const query = encodeURIComponent(`to:${email} subject:"${subject}"`);
+    const res = await request.get(`http://localhost:8025/api/v1/search?query=${query}`);
+    id = (await res.json()).messages[0]?.ID;
+    expect(id).toBeTruthy();
+  }).toPass({ timeout: 10_000 });
+  const { Text } = await (await request.get(`http://localhost:8025/api/v1/message/${id}`)).json();
+  return /http:\S+#token=\S+/.exec(Text)[0];
 };
 
 /** Fails on WCAG 2.1 A and AA problems that axe can detect. */

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { Plus } from 'lucide-react';
 import AppLayout from '../components/AppLayout';
 import Button from '../components/Button';
@@ -74,6 +74,7 @@ const Family = () => {
               <HealthCard profile={profile} />
               <div className="form-actions">
                 <Button variant="outline" onClick={() => { select(profile._id); navigate('/reports'); }}>Records</Button>
+                <Link to={`/share?card=${profile._id}`} className="btn btn-outline btn-medium" aria-label={`Share ${profile.name}’s health card`}>Share</Link>
                 <Button variant="outline" aria-label={`Edit ${profile.name}`} onClick={() => setEditing(profile)}>Edit</Button>
                 {profile.relationship !== 'self' && (
                   <Button variant="outline" aria-label={`Delete ${profile.name}`} onClick={() => setDeleting(profile)}>Delete</Button>

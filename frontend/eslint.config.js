@@ -5,7 +5,7 @@ import reactRefresh from 'eslint-plugin-react-refresh';
 import prettier from 'eslint-config-prettier';
 
 export default [
-  { ignores: ['dist'] },
+  { ignores: ['dist', 'public/pdfjs'] },
   js.configs.recommended,
   {
     files: ['**/*.{js,jsx}'],
@@ -26,7 +26,7 @@ export default [
     },
   },
   {
-    files: ['**/*.test.{js,jsx}', 'e2e/**', '*.config.js'],
+    files: ['**/*.test.{js,jsx}', 'e2e/**', 'scripts/**', '*.config.js'],
     languageOptions: { globals: globals.node },
   },
   // Last, so formatting is left entirely to Prettier.

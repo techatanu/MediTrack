@@ -1,3 +1,4 @@
+import { PRIVACY_VERSION } from "../constants/privacy";
 import api from "../utils/api";
 
 // Each function resolves to the response's `data` payload and rejects with the axios
@@ -5,7 +6,13 @@ import api from "../utils/api";
 
 /** @returns {Promise<{ user: object, token: string }>} */
 export const signup = async ({ firstName, lastName, email, password }) =>
-  (await api.post("/users/signup", { firstName, lastName, email, password })).data.data;
+  (await api.post("/users/signup", {
+    firstName,
+    lastName,
+    email,
+    password,
+    privacyVersion: PRIVACY_VERSION, // the form only submits once it is accepted
+  })).data.data;
 
 /**
  * Without a code, an account with two-step login on answers { twoFactorRequired: true }.

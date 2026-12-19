@@ -55,3 +55,13 @@ export const titleFromName = (name) => {
   const title = name.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ').trim();
   return title.slice(0, 200) || 'Untitled';
 };
+
+/** Offers a Blob to the user as a download. */
+export const saveBlob = (blob, name) => {
+  const url = URL.createObjectURL(blob);
+  const anchor = document.createElement('a');
+  anchor.href = url;
+  anchor.download = name;
+  anchor.click();
+  setTimeout(() => URL.revokeObjectURL(url), 10_000);
+};

@@ -1,26 +1,9 @@
 import { expect, test } from '@playwright/test';
-
-// Reads the fake inbox that docker-compose.yml runs.
-const linkSentTo = async (request, email, subject) => {
-  let id;
-  await expect(async () => {
-    const query = encodeURIComponent(`to:${email} subject:"${subject}"`);
-    const res = await request.get(`http://localhost:8025/api/v1/search?query=${query}`);
-    id = (await res.json()).messages[0]?.ID;
-    expect(id).toBeTruthy();
-  }).toPass({ timeout: 10_000 });
-  const { Text } = await (await request.get(`http://localhost:8025/api/v1/message/${id}`)).json();
-  return /http:\S+#token=\S+/.exec(Text)[0];
-};
+import { linkSentTo, newEmail, signUp } from './helpers';
 
 test('confirms an email address, then resets a forgotten password', async ({ page, request }) => {
-  const email = `e2e-${Date.now()}@example.com`;
-  await page.goto('/signup');
-  await page.getByPlaceholder('Enter first name').fill('Asha');
-  await page.getByPlaceholder('Enter email').fill(email);
-  await page.getByPlaceholder('Enter password').fill('correct-horse-battery');
-  await page.getByRole('button', { name: 'Sign Up' }).click();
-  await expect(page).toHaveURL(/\/complete-profile$/);
+  const email = newEmail();
+  await signUp(page, email);
 
   await page.goto('/dashboard');
   await expect(page.getByText('Please confirm your email address')).toBeVisible();

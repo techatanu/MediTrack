@@ -48,8 +48,9 @@ function CompleteProfile() {
                     </p>
 
                     <div className="structure">
-                        <label>Date of Birth</label>
+                        <label htmlFor="field-1">Date of Birth</label>
                         <input
+                            id="field-1"
                             type="date"
                             className="form-control"
                             value={dateOfBirth}
@@ -58,8 +59,9 @@ function CompleteProfile() {
                     </div>
 
                     <div className="structure">
-                        <label>Gender</label>
+                        <label htmlFor="field-2">Gender</label>
                         <select
+                            id="field-2"
                             className="form-control"
                             value={gender}
                             onChange={(e) => setGender(e.target.value)}
@@ -73,8 +75,9 @@ function CompleteProfile() {
                     </div>
 
                     <div className="structure">
-                        <label>Blood Group</label>
+                        <label htmlFor="field-3">Blood Group</label>
                         <select
+                            id="field-3"
                             className="form-control"
                             value={bloodGroup}
                             onChange={(e) => setBloodGroup(e.target.value)}
@@ -94,8 +97,9 @@ function CompleteProfile() {
 
                     <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
                         <div className="structure">
-                            <label>Height (cm)</label>
+                            <label htmlFor="field-4">Height (cm)</label>
                             <input
+                            id="field-4"
                                 type="number"
                                 className="form-control"
                                 placeholder="170"
@@ -107,8 +111,9 @@ function CompleteProfile() {
                         </div>
 
                         <div className="structure">
-                            <label>Weight (kg)</label>
+                            <label htmlFor="field-5">Weight (kg)</label>
                             <input
+                            id="field-5"
                                 type="number"
                                 className="form-control"
                                 placeholder="70"

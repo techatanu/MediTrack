@@ -1,5 +1,6 @@
 import mongoose from 'mongoose';
 import bcrypt from 'bcryptjs';
+import { PRIVACY_VERSION } from '../constants/privacy.js';
 
 const userSchema = new mongoose.Schema({
     firstName: {
@@ -25,6 +26,7 @@ const userSchema = new mongoose.Schema({
         required: true,
         select: false // only loaded explicitly via .select('+password')
     },
+    privacyVersion: String, // of the privacy notice they last agreed to; see models/Consent.js
     // Embedded in every JWT; bumping it (e.g. on password change) invalidates existing tokens.
     tokenVersion: {
         type: Number,
@@ -81,6 +83,7 @@ userSchema.methods.toProfile = function () {
         id: this._id,
         email: this.email,
         emailVerified: this.emailVerified,
+        needsConsent: this.privacyVersion !== PRIVACY_VERSION,
         firstName: this.firstName,
         lastName: this.lastName,
         dateOfBirth: this.dateOfBirth,

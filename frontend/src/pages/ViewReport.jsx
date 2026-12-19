@@ -1,14 +1,15 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { Pencil, Trash2 } from 'lucide-react';
+import { Pencil, Share2, Trash2 } from 'lucide-react';
 import AppLayout from '../components/AppLayout';
 import Button from '../components/Button';
 import ConfirmDialog from '../components/ConfirmDialog';
 import RecordPage from '../components/RecordPage';
 import { recordType } from '../constants/records';
+import { useAuth } from '../contexts/AuthContext';
 import { useFamily } from '../contexts/FamilyContext';
 import { useToast } from '../contexts/ToastContext';
-import { deleteReport, getReport, getReportFileLink, getReportPageLink } from '../services/reportsService';
+import { deleteReport, downloadReportFile, getReport } from '../services/reportsService';
 import { getErrorMessage } from '../utils/api';
 import { formatDate } from '../utils/dates';
 import './ViewReport.css';
@@ -17,6 +18,7 @@ const ViewReport = () => {
   const { id } = useParams();
   const navigate = useNavigate();
   const toast = useToast();
+  const { features } = useAuth();
   const { profiles, nameOf } = useFamily();
   const [record, setRecord] = useState(null);
   const [error, setError] = useState('');
@@ -69,6 +71,9 @@ const ViewReport = () => {
       actions={
         <>
           <Link to={`/reports/${id}/edit`} className="btn btn-outline btn-medium"><Pencil size={18} aria-hidden /> Edit</Link>
+          {features.records && (
+            <Link to={`/share?record=${id}`} className="btn btn-outline btn-medium"><Share2 size={18} aria-hidden /> Share</Link>
+          )}
           <Button variant="danger" onClick={() => setConfirming(true)}><Trash2 size={18} aria-hidden /> Delete</Button>
         </>
       }
@@ -91,7 +96,7 @@ const ViewReport = () => {
               key={page.id ?? i}
               heading={pages.length > 1 ? `Page ${i + 1} of ${pages.length}` : 'File'}
               fileName={`${record.title}${pages.length > 1 ? ` ${i + 1}` : ''}`}
-              getLink={() => (page.id ? getReportPageLink(id, page.id) : getReportFileLink(id))}
+              getFile={() => downloadReportFile(id, page.id)}
             />
           ))}
         </section>

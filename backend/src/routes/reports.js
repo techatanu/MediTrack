@@ -1,5 +1,6 @@
 import express from 'express';
 import auth from '../middleware/auth.js';
+import { fileLinkLimiter, uploadLimiter } from '../middleware/rateLimit.js';
 import validate from '../middleware/validate.js';
 import { uploadReportFile } from '../middleware/upload.js';
 import { env } from '../config/env.js';
@@ -26,11 +27,11 @@ const router = express.Router();
 router.use(auth); // Apply auth middleware to all routes below
 
 router.get('/', validate({ query: listReportsQuery }), getReports);
-router.post('/', uploadReportFile, validate({ body: createReportSchema }), createReport);
+router.post('/', uploadLimiter, uploadReportFile, validate({ body: createReportSchema }), createReport);
 router.get('/:id', validate({ params: idParams }), getReportById);
-router.get('/:id/file', validate({ params: idParams }), getReportFile);
+router.get('/:id/file', fileLinkLimiter, validate({ params: idParams }), getReportFile);
 if (env.DATA_MODEL === 'v2') {
-  router.get('/:id/files/:fileId', validate({ params: pageParams }), getReportPage);
+  router.get('/:id/files/:fileId', fileLinkLimiter, validate({ params: pageParams }), getReportPage);
 }
 router.put('/:id', validate({ params: idParams, body: updateReportSchema }), updateReport);
 router.delete('/:id', validate({ params: idParams }), deleteReport);

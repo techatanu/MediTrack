@@ -4,7 +4,7 @@ import File from '../models/File.js';
 import Record from '../models/Record.js';
 import Report from '../models/Report.js';
 import { parseLegacyFileUrl } from '../utils/legacyFileUrl.js';
-import { DOCTOR_FIELDS, listPage } from './listPage.js';
+import { DOCTOR_FIELDS, idIn, listPage, titleMap } from './listPage.js';
 import { ownedCollection } from './owned.js';
 import { ensureSelfProfile } from './profiles.js';
 
@@ -61,6 +61,15 @@ export const getStoredFiles = async (user, action, id) => {
   if (!record) return null;
   const found = (await filesOf(user, [record._id])).get(String(record._id)) ?? [];
   return found.map(({ stored, legacyUrl }) => ({ file: stored, fileUrl: legacyUrl }));
+};
+
+export const titlesOf = async (user, ids) => titleMap(await records.find(user, idIn(ids)).select('title'));
+
+/** Everything a share link shows, newest first. `viewer` is { id, share }; see policies/access.js. */
+export const listShared = async (viewer) => {
+  const found = await records.find(viewer).populate('doctor', DOCTOR_FIELDS).sort({ reportDate: -1, _id: -1 });
+  const byRecord = await filesOf(viewer, found.map((r) => r._id));
+  return found.map((r) => toReport(r, byRecord.get(String(r._id))));
 };
 
 export const getStoredPage = async (user, id, fileId) => {

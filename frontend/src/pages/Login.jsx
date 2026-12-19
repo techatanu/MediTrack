@@ -62,8 +62,9 @@ function Login() {
                     ) : (
                     <>
                     <div className="structure">
-                        <label>Email address</label>
+                        <label htmlFor="field-1">Email address</label>
                         <input
+                            id="field-1"
                             type="email"
                             className="form-control"
                             placeholder="Enter email"
@@ -72,8 +73,9 @@ function Login() {
                         />
                     </div>
                     <div className="structure">
-                        <label>Password</label>
+                        <label htmlFor="field-2">Password</label>
                         <input
+                            id="field-2"
                             type="password"
                             className="form-control"
                             placeholder="Enter Password"

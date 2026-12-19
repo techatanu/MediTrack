@@ -81,7 +81,6 @@ In a second terminal:
 ```bash
 cd frontend
 npm ci
-cp .env.example .env
 npm run dev
 ```
 

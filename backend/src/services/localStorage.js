@@ -12,7 +12,7 @@ const pathOf = (publicId) => path.join(env.STORAGE_DIR, path.basename(publicId))
 // The audience keeps these links apart from each other and from login tokens.
 const link = (purpose, data, seconds) => {
   const token = jwt.sign(data, env.JWT_SECRET, { audience: `file:${purpose}`, expiresIn: seconds });
-  return `http://localhost:${env.PORT}/api/local-files/${token}`;
+  return `/api/local-files/${token}`; // the dev server forwards /api, as Vercel does
 };
 export const readLink = (purpose, token) =>
   jwt.verify(token, env.JWT_SECRET, { audience: `file:${purpose}`, algorithms: ['HS256'] });

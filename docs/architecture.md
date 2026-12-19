@@ -4,16 +4,18 @@
 
 MediTrack is the existing MERN application in this repository. The React/Vite client talks to the Express API under `/api`; the API uses 15-minute JWT access tokens with rotating refresh tokens, Mongoose/MongoDB, and Cloudinary for private report files. Controllers reach reports and doctors only through `src/repositories`, which adds the access rule from `src/policies/access.js` to every query; ESLint blocks importing those models in a controller. `tests/access.test.js` checks on every route that one user cannot touch another's data, and fails if a route is added without a check. Cloudinary assets use authenticated delivery, and the API issues short-lived signed download URLs after an ownership check.
 
-The current records workflow supports report metadata and files, with the existing categories `Lab` and `Prescription`. It does not extract text from uploaded files or create structured medical data. The public landing page's assistant example is fictional UI content and is not wired to the backend.
+The current records workflow supports record details and files. Browsers send files straight to storage with a short-lived signature; the API then checks each file's contents, size and hash before it becomes part of a record. It does not extract text from uploaded files or create structured medical data. The public landing page's assistant example is fictional UI content and is not wired to the backend.
 
 ## Local setup
 
 1. Install Node.js compatible with the package lockfiles.
 2. In `backend`, run `npm ci`, copy `.env.example` to `.env`, and configure MongoDB, JWT, Cloudinary, and the frontend origin.
-3. In `frontend`, run `npm ci` and copy `.env.example` to `.env`. Set `VITE_API_URL` to the backend API URL.
+3. In `frontend`, run `npm ci`. Vite forwards `/api` to the backend on port 5050; set `API_URL` if it runs elsewhere.
 4. Start the backend with `npm run dev` in `backend`, then start Vite with `npm run dev` in `frontend`.
 
 Never commit populated `.env` files or use real patient data for demos or tests. Current `.env.example` files document the existing backend and frontend settings.
+
+See also the [threat model](threat-model.md) and the [incident runbook](incident-runbook.md).
 
 ## Data model
 

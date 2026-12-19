@@ -14,7 +14,7 @@ const signup = (body) =>
 const login = (body) =>
   request(app).post('/api/users/login').set('X-Forwarded-For', freshIp()).send(body);
 
-const newUser = { firstName: 'Ada', lastName: 'Lovelace', email: 'Ada@Example.com ', password: 'analytical-engine' };
+const newUser = { firstName: 'Ada', lastName: 'Lovelace', email: 'Ada@Example.com ', password: 'analytical-engine', privacyVersion: '2026-12' };
 
 describe('POST /api/users/signup', () => {
   test('creates a user with a normalised email and returns a token', async () => {

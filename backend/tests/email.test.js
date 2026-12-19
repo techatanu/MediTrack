@@ -26,7 +26,7 @@ const profile = (token) => request(app).get('/api/users/profile').set(bearer(tok
 const expireTokens = () => EmailToken.updateMany({}, { expiresAt: new Date(Date.now() - 1000) });
 
 const signUp = async (email = 'ada@example.com') => {
-  const res = await post('signup', { firstName: 'Ada', email, password: 'analytical-engine' });
+  const res = await post('signup', { firstName: 'Ada', email, password: 'analytical-engine', privacyVersion: '2026-12' });
   const [message] = await waitForEmails(1);
   return { res, token: res.body.data.token, message };
 };
@@ -62,7 +62,7 @@ describe('verifying an email address', () => {
   test('signup still works when the email provider is down, and logs no address', async () => {
     const log = jest.spyOn(console, 'error').mockImplementation(() => {});
     jest.spyOn(globalThis, 'fetch').mockRejectedValue(new Error('down: ada@example.com'));
-    const res = await post('signup', { firstName: 'Ada', email: 'ada@example.com', password: 'analytical-engine' });
+    const res = await post('signup', { firstName: 'Ada', email: 'ada@example.com', password: 'analytical-engine', privacyVersion: '2026-12' });
     expect(res.status).toBe(201);
     await settle();
     expect(log).toHaveBeenCalled();

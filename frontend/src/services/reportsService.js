@@ -11,12 +11,18 @@ export const listReports = async (params = {}) => {
 
 export const getReport = async (id) => (await api.get(`/reports/${id}`)).data.data;
 
-/** Short-lived signed link to the report's file. @returns {Promise<{ url: string, expiresAt: string|null, mimeType: string }>} */
-export const getReportFileLink = async (id) => (await api.get(`/reports/${id}/file`)).data.data;
-
-/** A link to one page of a record that has several. */
-export const getReportPageLink = async (id, fileId) =>
-  (await api.get(`/reports/${id}/files/${fileId}`)).data.data;
+/**
+ * A file's contents. Files are private: the API checks who is asking and gives a link that
+ * expires in minutes, so it is fetched straight away rather than kept.
+ * @param {string} [fileId] one page of a record that has several
+ */
+export const downloadReportFile = async (id, fileId) => {
+  const path = fileId ? `/reports/${id}/files/${fileId}` : `/reports/${id}/file`;
+  const { url, mimeType } = (await api.get(path)).data.data;
+  const response = await fetch(url);
+  if (!response.ok) throw new Error(`Storage answered ${response.status}`);
+  return new Blob([await response.blob()], { type: mimeType });
+};
 
 /** `uploads`: ids from uploadsService, in page order. */
 export const createReport = async (fields) => (await api.post("/reports", fields)).data.data;

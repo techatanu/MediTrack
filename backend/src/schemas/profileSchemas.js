@@ -25,9 +25,12 @@ const healthCard = {
   medicines: items.optional(),
 };
 
+const guardianConsent = z.boolean().optional(); // needed for anyone under 18
+
 export const createProfileSchema = z.object({
   name,
   relationship,
+  guardianConsent,
   dateOfBirth: optionalField(dateOfBirth),
   gender: optionalField(gender),
   bloodGroup: optionalField(bloodGroup),
@@ -39,6 +42,7 @@ export const createProfileSchema = z.object({
 export const updateProfileSchema = z.object({
   name: name.optional(),
   relationship: relationship.optional(),
+  guardianConsent,
   dateOfBirth: dateOfBirth.nullable().optional(),
   gender: gender.nullable().optional(),
   bloodGroup: bloodGroup.nullable().optional(),

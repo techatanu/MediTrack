@@ -25,6 +25,23 @@ describe('can', () => {
   });
 });
 
+describe('someone with a share link', () => {
+  const visitor = { ...me, share: { records: ['65a0000000000000000000aa'] } };
+  const shared = { ...mine, _id: '65a0000000000000000000aa' };
+
+  test('may read the shared records and their files, and nothing else', () => {
+    expect(can(visitor, 'read', shared)).toBe(true);
+    expect(can(visitor, 'read', { ...mine, _id: 'f1', record: shared._id })).toBe(true);
+    expect(can(visitor, 'read', { ...mine, _id: '65a0000000000000000000bb' })).toBe(false);
+    expect(can(visitor, 'read', { ...theirs, _id: shared._id })).toBe(false);
+  });
+
+  test.each(['update', 'delete', 'link'])('may not %s', (action) => {
+    expect(can(visitor, action, shared)).toBe(false);
+    expect(() => scopeFor(visitor, action)).toThrow();
+  });
+});
+
 describe('scopeFor', () => {
   test('limits a query to the user', () => {
     expect(scopeFor(me, 'read')).toEqual({ user: me.id });

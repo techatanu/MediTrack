@@ -67,6 +67,8 @@ describe('routing', () => {
     '/reports/abc123',
     '/reports/abc123/edit',
     '/family',
+    '/share',
+    '/access-history',
     '/doctors',
     '/profile',
     '/complete-profile',
@@ -122,6 +124,9 @@ describe('signup', () => {
     fireEvent.change(screen.getByPlaceholderText('Enter first name'), { target: { value: 'Asha' } });
     fireEvent.change(screen.getByPlaceholderText('Enter email'), { target: { value: 'asha@example.com' } });
     fireEvent.change(screen.getByPlaceholderText('Enter password'), { target: { value: 'a-long-password' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Sign Up' }));
+    expect(requestsTo('/users/signup')).toHaveLength(0); // not before accepting the privacy notice
+    fireEvent.click(screen.getByRole('checkbox'));
     fireEvent.click(screen.getByRole('button', { name: 'Sign Up' }));
     await waitFor(() => expect(getToken()).toBe('new-token'));
     // Let any competing redirect finish before checking where we ended up.

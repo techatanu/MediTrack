@@ -21,6 +21,10 @@ const envSchema = z.object({
   DATA_MODEL: z.enum(['v1', 'v2']).default('v1'),
   // Development and tests only: keep files in this folder instead of Cloudinary.
   STORAGE_DIR: z.string().optional(),
+  STORAGE_QUOTA_MB: z.coerce.number().positive().default(500), // per account
+  // A ClamAV server that checks every file before it can be opened. Off if not set.
+  CLAMAV_HOST: z.string().trim().optional(),
+  CLAMAV_PORT: z.coerce.number().int().positive().default(3310),
   FRONTEND_URL: z.url().optional(),
   // Email. Without these the app runs, but can't verify addresses or reset passwords.
   BREVO_API_KEY: z.string().trim().optional(),
