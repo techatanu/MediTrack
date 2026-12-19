@@ -30,10 +30,13 @@ export const photo = async (page, name) => {
     canvas.width = 3000;
     canvas.height = 2000;
     const context = canvas.getContext('2d');
-    for (let i = 0; i < 6000; i += 1) {
-      context.fillStyle = `hsl(${Math.random() * 360} 50% 50%)`;
-      context.fillRect(Math.random() * 3000, Math.random() * 2000, 60, 60);
+    // Grain like a real camera's, which PNG can't compress and JPEG can.
+    const image = context.createImageData(3000, 2000);
+    for (let i = 0; i < image.data.length; i += 4) {
+      const shade = 190 + Math.random() * 12;
+      image.data.set([shade, shade, shade, 255], i);
     }
+    context.putImageData(image, 0, 0);
     return canvas.toDataURL('image/png').split(',')[1];
   });
   return { name, mimeType: 'image/png', buffer: Buffer.from(base64, 'base64') };
