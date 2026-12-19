@@ -12,6 +12,7 @@ import {
 
 const AuthContext = createContext();
 
+const NO_FEATURES = {};
 const SIGNED_OUT = { status: 'signedOut', firstName: '' };
 
 // Co-locating the hook with its provider is the usual React pattern; fast refresh just
@@ -37,13 +38,15 @@ export const AuthProvider = ({ children }) => {
     setAuth(SIGNED_OUT);
   }, []);
 
-  // Takes the { user, token } returned by authService.login / signup.
-  const login = useCallback(({ user, token }) => {
+  // Takes the { user, token } (and features) returned by authService.login / signup.
+  const login = useCallback(({ user, token, features }) => {
     startSession(token);
     setAuth({
       status: 'signedIn',
       firstName: user?.firstName || '',
-      emailVerified: user?.emailVerified
+      emailVerified: user?.emailVerified,
+      // Older servers don't send this; the app then hides what they can't do.
+      features: features ?? {}
     });
   }, []);
 
@@ -93,6 +96,7 @@ export const AuthProvider = ({ children }) => {
   const value = useMemo(() => ({
     user: auth.status === 'signedIn' ? { firstName: auth.firstName, emailVerified: auth.emailVerified } : null,
     status: auth.status,
+    features: auth.features ?? NO_FEATURES,
     isAuthenticated: auth.status === 'signedIn',
     login,
     updateSession,

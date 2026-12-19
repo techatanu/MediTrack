@@ -1,0 +1,101 @@
+import { devices, expect, test } from '@playwright/test';
+import { expectAccessible, pdf, photo, signUp } from './helpers';
+
+test.use({ ...devices['Pixel 7'] });
+
+const noSidewaysScroll = async (page) =>
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
+
+test('on a phone: photograph three pages, view, edit, find and delete the record', async ({ page }) => {
+  await signUp(page);
+  await page.goto('/dashboard');
+  await expect(page.getByRole('heading', { name: 'Get started' })).toBeVisible();
+  await expectAccessible(page);
+  await noSidewaysScroll(page);
+  await page.getByRole('link', { name: 'Add a record', exact: true }).click();
+
+  const camera = page.getByLabel('Take a photo');
+  await expect(camera).toHaveAttribute('capture', 'environment');
+  const first = await photo(page, 'page-1.png');
+  await camera.setInputFiles(first);
+  await page.getByLabel('Photo of next page').setInputFiles(await photo(page, 'page-2.png'));
+  await page.getByLabel('Add pages').setInputFiles(pdf('page-3.pdf'));
+  await page.getByRole('button', { name: 'Move page 3 earlier' }).click();
+  await page.getByLabel('Title').fill('Fever prescription');
+  await page.getByLabel('Tags (optional)').fill('Fever, 2026');
+  await expectAccessible(page);
+  await noSidewaysScroll(page);
+
+  let sentBytes = 0;
+  page.on('request', (r) => {
+    if (r.url().includes('/local-files/') && r.method() === 'POST') sentBytes ||= Number(r.headers()['content-length'] ?? 0) || r.postDataBuffer()?.length || 0;
+  });
+  await page.getByRole('button', { name: 'Save record' }).click();
+  await expect(page.getByRole('heading', { name: 'Fever prescription' })).toBeVisible({ timeout: 20_000 });
+  if (sentBytes) expect(sentBytes).toBeLessThan(first.buffer.length); // compressed on the device
+
+  // Page 2 is the PDF that was moved earlier. naturalWidth proves the photo really loaded.
+  const shown = page.getByAltText('Page 1 of 3');
+  await expect.poll(() => shown.evaluate((img) => img.naturalWidth)).toBeGreaterThan(0);
+  expect(await shown.evaluate((img) => Math.max(img.naturalWidth, img.naturalHeight))).toBeLessThanOrEqual(2200);
+  await expect(page.locator('iframe[title="Page 2 of 3"]')).toHaveAttribute('src', /^blob:/);
+  await expectAccessible(page);
+
+  await page.getByRole('link', { name: 'Edit' }).click();
+  await page.getByLabel('Type').selectOption('Consultation');
+  await page.getByLabel('Notes (optional)').fill('Drink more water');
+  await page.getByRole('button', { name: 'Save changes' }).click();
+  await expect(page.getByText('Consultation note')).toBeVisible();
+
+  await page.goto('/reports');
+  await page.getByLabel('Search records').fill('water');
+  await expect(page.getByText('1 record', { exact: true })).toBeVisible();
+  await expectAccessible(page);
+  await page.getByRole('link', { name: /Fever prescription/ }).click();
+
+  await page.getByRole('button', { name: 'Delete' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Delete' }).click();
+  await expect(page.getByRole('heading', { name: 'No records yet' })).toBeVisible();
+});
+
+test('uploads 20 files at once', async ({ page }) => {
+  await signUp(page);
+  await page.goto('/upload');
+  await page.getByLabel('Choose files').setInputFiles(Array.from({ length: 20 }, (_, i) => pdf(`scan ${i + 1}.pdf`)));
+  await page.getByRole('button', { name: 'Save 20 records' }).click();
+  await expect(page.getByText('20 records', { exact: true })).toBeVisible({ timeout: 25_000 });
+});
+
+test('keeps a parent’s records apart, and deletes them with the profile', async ({ page }) => {
+  await signUp(page);
+  await page.goto('/dashboard');
+  await page.getByRole('button', { name: 'Open menu' }).click();
+  await page.getByRole('link', { name: 'Family', exact: true }).click();
+  await page.getByRole('button', { name: 'Add a family member' }).click();
+  await page.getByLabel('Name', { exact: true }).fill('Meena');
+  await page.getByLabel('Allergies').fill('Penicillin');
+  await expectAccessible(page);
+  await page.getByRole('button', { name: 'Save' }).click();
+  await expect(page.getByText('Penicillin')).toBeVisible();
+  await expectAccessible(page);
+
+  await page.getByLabel('Show records for').selectOption({ label: 'Meena' });
+  await page.goto('/upload');
+  await page.getByLabel('Choose files').setInputFiles(pdf('mum.pdf'));
+  await expect(page.getByLabel('Who is it for?').locator('option:checked')).toHaveText('Meena');
+  await page.getByRole('button', { name: 'Save record' }).click();
+  await expect(page.getByRole('heading', { name: 'mum' })).toBeVisible();
+
+  await page.goto('/reports');
+  await expect(page.getByRole('link', { name: /mum/ })).toBeVisible();
+  await page.getByLabel('Show records for').selectOption({ label: 'Asha' });
+  await expect(page.getByRole('heading', { name: 'No records yet' })).toBeVisible();
+
+  await page.goto('/family');
+  await page.getByRole('button', { name: 'Delete Meena' }).click();
+  await expectAccessible(page);
+  await page.getByRole('button', { name: 'Delete everything' }).click();
+  await expect(page.getByRole('button', { name: 'Delete Meena' })).toHaveCount(0);
+  await page.goto('/reports');
+  await expect(page.getByRole('heading', { name: 'No records yet' })).toBeVisible();
+});

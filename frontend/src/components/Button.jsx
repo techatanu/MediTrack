@@ -1,8 +1,8 @@
 import './Button.css';
 
-const Button = ({ children, variant = 'primary', size = 'medium', className = '', ...props }) => {
+const Button = ({ children, variant = 'primary', size = 'medium', className = '', type = 'button', ...props }) => {
     return (
-        <button className={`btn btn-${variant} btn-${size} ${className}`} {...props}>
+        <button type={type} className={`btn btn-${variant} btn-${size} ${className}`} {...props}>
             {children}
         </button>
     );

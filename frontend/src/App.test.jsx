@@ -4,6 +4,8 @@ import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/re
 import { BrowserRouter } from 'react-router-dom';
 import App from './App';
 import { AuthProvider } from './contexts/AuthContext';
+import { FamilyProvider } from './contexts/FamilyContext';
+import { ToastProvider } from './contexts/ToastContext';
 import api from './utils/api';
 import { clearSession, getToken } from './utils/session';
 
@@ -16,7 +18,11 @@ const renderAt = (path) => {
   return render(
     <BrowserRouter>
       <AuthProvider>
-        <App />
+        <FamilyProvider>
+          <ToastProvider>
+            <App />
+          </ToastProvider>
+        </FamilyProvider>
       </AuthProvider>
     </BrowserRouter>
   );
@@ -59,6 +65,8 @@ describe('routing', () => {
     '/upload',
     '/reports',
     '/reports/abc123',
+    '/reports/abc123/edit',
+    '/family',
     '/doctors',
     '/profile',
     '/complete-profile',

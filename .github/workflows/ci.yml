@@ -50,6 +50,8 @@ jobs:
       - run: npm run lint
       - run: npm test
       - run: npm run build
+      # Mobile Lighthouse scores for the public pages; limits are in lighthouserc.json.
+      - run: npx --yes @lhci/cli@0.15.1 autorun
 
   # Proves the README's one-command setup works on a clean machine, then tests it in a real browser.
   docker-compose:

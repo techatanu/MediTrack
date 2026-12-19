@@ -1,188 +1,97 @@
-import { useState, useEffect } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import { Search, User, FlaskConical, FileText, ChevronRight, Plus, Stethoscope } from 'lucide-react';
-import { listReports } from '../services/reportsService';
-import { listDoctors } from '../services/doctorsService';
-import { useAuth } from '../contexts/AuthContext';
-import Sidebar from '../components/Sidebar';
-import VerifyEmailBanner from '../components/VerifyEmailBanner';
+import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { FileText, Stethoscope, Users } from 'lucide-react';
+import AppLayout from '../components/AppLayout';
 import Button from '../components/Button';
+import RecordList from '../components/RecordList';
+import VerifyEmailBanner from '../components/VerifyEmailBanner';
+import { useAuth } from '../contexts/AuthContext';
+import { useFamily } from '../contexts/FamilyContext';
+import { useDoctors } from '../hooks/useDoctors';
+import { listReports } from '../services/reportsService';
 import './Dashboard.css';
+
+const FirstSteps = ({ family }) => (
+  <section className="card">
+    <h2>Get started</h2>
+    <ol className="steps">
+      <li>
+        <strong>Add your first prescription</strong>
+        <p className="muted">Take a photo or choose a file. It takes about 30 seconds.</p>
+        <Link to="/upload" className="btn btn-primary btn-medium">Add a record</Link>
+      </li>
+      {family && (
+        <li>
+          <strong>Add your family</strong>
+          <p className="muted">Keep records for your parents, partner or children in the same account.</p>
+          <Link to="/family" className="btn btn-outline btn-medium">Add family members</Link>
+        </li>
+      )}
+      <li>
+        <strong>Save papers from WhatsApp</strong>
+        <p className="muted">On Android, install MediTrack from your browser menu. Then open a file in WhatsApp, tap Share and choose MediTrack.</p>
+      </li>
+    </ol>
+  </section>
+);
 
 const Dashboard = () => {
   const { user, logout } = useAuth();
-  const [reports, setReports] = useState([]);
-  const [reportsTotal, setReportsTotal] = useState(0);
-  const [doctorsCount, setDoctorsCount] = useState(0);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
-  const [searchTerm, setSearchTerm] = useState('');
-  const navigate = useNavigate();
+  const { enabled, profiles, selected, selectedId } = useFamily();
+  const doctors = useDoctors();
+  const [result, setResult] = useState(null);
 
   useEffect(() => {
-    const fetchData = async () => {
-      try {
-        const [{ reports: recentReports, pagination }, doctors] = await Promise.all([
-          listReports(),
-          listDoctors()
-        ]);
-
-        setReports(recentReports);
-        setReportsTotal(pagination.total);
-        setDoctorsCount(doctors.length);
-        setLoading(false);
-      } catch {
-        setError('Failed to load dashboard data.');
-        setLoading(false);
-      }
+    let cancelled = false;
+    listReports({ limit: 5, ...(selectedId && { profile: selectedId }) })
+      .then((found) => !cancelled && setResult(found))
+      .catch(() => !cancelled && setResult({ error: true }));
+    return () => {
+      cancelled = true;
     };
+  }, [selectedId]);
 
-    fetchData();
-  }, []);
-
-  const formatDate = (dateString) => {
-    return new Date(dateString).toLocaleDateString('en-US', {
-      year: 'numeric',
-      month: 'short',
-      day: 'numeric'
-    });
-  };
-
-  const handleSearch = () => {
-    if (searchTerm.trim()) {
-      navigate(`/reports?search=${encodeURIComponent(searchTerm)}`);
-    } else {
-      navigate('/reports');
-    }
-  };
-
-  const handleKeyDown = (e) => {
-    if (e.key === 'Enter') {
-      handleSearch();
-    }
-  };
+  const counts = [
+    { to: '/reports', icon: FileText, count: result?.pagination?.total, label: 'Records' },
+    ...(enabled ? [{ to: '/family', icon: Users, count: profiles.length || undefined, label: 'Family profiles' }] : []),
+    { to: '/doctors', icon: Stethoscope, count: doctors.length, label: 'Doctors' },
+  ];
 
   return (
-    <div className="dashboard-layout">
-      <Sidebar />
+    <AppLayout
+      title={`Welcome, ${user?.firstName || 'User'}`}
+      actions={<Button variant="outline" onClick={logout}>Logout</Button>}
+    >
+      <VerifyEmailBanner />
+      <div className="dash-links">
+        {counts.map(({ to, icon: Icon, count, label }) => (
+          <Link key={to} to={to} className="dash-link">
+            <span className="record-icon"><Icon size={22} aria-hidden /></span>
+            <span><strong>{count ?? '–'}</strong> {label}</span>
+          </Link>
+        ))}
+      </div>
 
-      <main className="dashboard-main">
-        <header className="dashboard-header">
-          <div className="header-search">
-            <Search size={20} />
-            <input
-              type="text"
-              placeholder="Search reports..."
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              onKeyDown={handleKeyDown}
-            />
+      {!result ? (
+        <p className="state">Loading…</p>
+      ) : result.error ? (
+        <p className="notice-error" role="alert">Could not load your records. Please try again.</p>
+      ) : result.pagination.total === 0 && !selected ? (
+        <FirstSteps family={enabled} />
+      ) : (
+        <section className="card">
+          <div className="card-head">
+            <h2>Recently added</h2>
+            <Link to="/reports">View all</Link>
           </div>
-          <div className="header-actions">
-            <div className="icon-btn" onClick={handleSearch} style={{ cursor: 'pointer' }}>
-              <Search size={20} />
-            </div>
-            <div className="user-profile">
-              <img src="/demo user.png" alt="User" className="avatar" />
-            </div>
-          </div>
-        </header>
-
-        <div className="dashboard-content">
-          <VerifyEmailBanner />
-          <div className="welcome-section">
-            <div className="welcome-info">
-              <img src="/demo user.png" alt="User" className="welcome-avatar" />
-              <div>
-                <h1>Welcome, {user?.firstName || 'User'}</h1>
-                <p>Your professional medical application</p>
-              </div>
-            </div>
-            <div className="welcome-actions">
-              <Button variant="outline" className="profile-btn">
-                <User size={16} /> User profile
-              </Button>
-              <Button variant="outline" onClick={logout}>
-                Logout
-              </Button>
-            </div>
-          </div>
-
-          <div className="stats-grid">
-            <div className="stat-card">
-              <div className="stat-header">
-                <h3>Total Reports</h3>
-                <FileText size={20} className="stat-icon" />
-              </div>
-              <div className="stat-value">
-                <span className="value-icon"><FileText size={20} /></span>
-                <span className="number">{reportsTotal}</span>
-              </div>
-            </div>
-
-            <div className="stat-card">
-              <div className="stat-header">
-                <h3>My Doctors</h3>
-                <Stethoscope size={20} className="stat-icon" />
-              </div>
-              <div className="stat-value">
-                <span className="value-icon"><Stethoscope size={20} /></span>
-                <span className="number">{doctorsCount}</span>
-              </div>
-            </div>
-          </div>
-
-          <div className="reports-section">
-            <div className="section-header">
-              <h2>Recent Reports</h2>
-              <Link to="/reports" className="view-all">View all</Link>
-            </div>
-
-            <div className="reports-grid">
-              {loading ? (
-                <div className="loading-state">Loading reports...</div>
-              ) : error ? (
-                <div className="error-state">{error}</div>
-              ) : reports.length === 0 ? (
-                <div className="empty-state">No reports found. Upload your first report!</div>
-              ) : (
-                <div className="reports-list">
-                  {reports.map((report) => (
-                    <div key={report._id} className="report-item">
-                      <div className={`report-icon ${report.category === 'Lab' ? 'bg-blue' : 'bg-green'}`}>
-                        {report.category === 'Lab' ? <FlaskConical size={24} /> : <FileText size={24} />}
-                      </div>
-                      <div className="report-info">
-                        <h4>{report.category}</h4>
-                        <p>{report.title}</p>
-                        {report.doctor && (
-                          <span className="doctor-name">Dr. {report.doctor.name || 'Unknown'}</span>
-                        )}
-                      </div>
-                      <span className="report-date">{formatDate(report.reportDate)}</span>
-                      <ChevronRight
-                        size={20}
-                        className="arrow-icon"
-                        style={{ cursor: 'pointer' }}
-                        onClick={() => navigate(`/reports/${report._id}`)}
-                      />
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
-
-            <div className="upload-action">
-              <Link to="/upload">
-                <Button variant="primary" size="large" className="upload-btn">
-                  <Plus size={20} /> Upload New Report
-                </Button>
-              </Link>
-            </div>
-          </div>
-        </div>
-      </main>
-    </div>
+          {result.reports.length ? (
+            <RecordList records={result.reports} />
+          ) : (
+            <p className="state">No records for {selected.name} yet.</p>
+          )}
+        </section>
+      )}
+    </AppLayout>
   );
 };
 

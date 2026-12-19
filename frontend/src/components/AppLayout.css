@@ -1,0 +1,323 @@
+.app {
+  min-height: 100vh;
+  background: #f3f4f6;
+}
+
+.app-main {
+  margin-left: 240px;
+}
+
+.skip-link {
+  position: absolute;
+  left: -999px;
+  z-index: 200;
+  padding: 0.75rem 1rem;
+  background: white;
+  color: var(--color-primary);
+}
+
+.skip-link:focus {
+  left: 0.5rem;
+  top: 0.5rem;
+}
+
+.app-header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  height: 64px;
+  padding: 0 1.5rem;
+  background: var(--color-primary);
+  color: white;
+}
+
+.menu-button {
+  display: none;
+  padding: 0.5rem;
+  background: none;
+  color: inherit;
+}
+
+.profile-switcher {
+  min-width: 0;
+  max-width: 14rem;
+  min-height: 44px;
+  padding: 0 0.75rem;
+  border: 1px solid rgb(255 255 255 / 50%);
+  border-radius: 8px;
+  background: white;
+  color: var(--color-text-main);
+  font: inherit;
+  font-weight: 600;
+}
+
+.app-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-left: auto;
+}
+
+.header-add {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 44px;
+  padding: 0 1rem;
+  border-radius: 8px;
+  background: white;
+  color: var(--color-primary);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.header-account {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid rgb(255 255 255 / 50%);
+  border-radius: 50%;
+}
+
+.app-content {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 1.5rem;
+  outline: none;
+}
+
+.page-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.page-head h1 {
+  font-size: 1.5rem;
+  overflow-wrap: anywhere;
+}
+
+.page-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+@media (max-width: 900px) {
+  .app-main {
+    margin-left: 0;
+  }
+
+  .menu-button {
+    display: block;
+  }
+
+  .app-header,
+  .app-content {
+    padding-inline: 1rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .header-add {
+    padding: 0 0.75rem;
+  }
+
+  .header-account {
+    display: none; /* it's in the menu */
+  }
+}
+
+/* Cards, forms and states shared by the signed-in screens */
+
+.card {
+  padding: 1.25rem;
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  background: white;
+}
+
+.card + .card,
+.card-stack > * + * {
+  margin-top: 1rem;
+}
+
+.card h2 {
+  font-size: 1.1rem;
+  margin-bottom: 1rem;
+}
+
+.muted {
+  color: var(--color-text-muted);
+}
+
+.field {
+  min-width: 0;
+}
+
+.field label {
+  display: block;
+  margin-bottom: 0.35rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.form-input {
+  width: 100%;
+  min-height: 44px;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid #8b93a0;
+  border-radius: 8px;
+  background: white;
+  color: inherit;
+  font: inherit;
+  font-size: 1rem; /* smaller makes iPhones zoom in */
+}
+
+textarea.form-input {
+  resize: vertical;
+}
+
+.form-input[aria-invalid] {
+  border-color: #b91c1c;
+}
+
+.field-error {
+  margin-top: 0.3rem;
+  font-size: 0.875rem;
+  color: #b91c1c;
+}
+
+.field-hint {
+  margin-top: 0.3rem;
+  font-size: 0.875rem;
+  color: var(--color-text-muted);
+}
+
+.field-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: 1rem;
+}
+
+.field-grid .wide {
+  grid-column: 1 / -1;
+}
+
+.form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1.25rem;
+}
+
+.state {
+  padding: 2.5rem 1rem;
+  text-align: center;
+  color: var(--color-text-muted);
+}
+
+.state h2 {
+  margin-bottom: 0.5rem;
+  color: var(--color-text-main);
+}
+
+.state .btn,
+.state a.btn {
+  margin-top: 1rem;
+}
+
+.notice-error {
+  padding: 0.75rem 1rem;
+  border-radius: 8px;
+  background: #fef2f2;
+  color: #991b1b;
+}
+
+.tag {
+  display: inline-block;
+  padding: 0.15rem 0.6rem;
+  border-radius: 99px;
+  background: var(--color-secondary);
+  color: var(--color-primary);
+  font-size: 0.8rem;
+  font-weight: 500;
+}
+
+.toasts {
+  position: fixed;
+  inset: auto 1rem 1rem;
+  z-index: 300;
+  display: grid;
+  justify-items: center;
+  gap: 0.5rem;
+  pointer-events: none;
+}
+
+.toast {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  max-width: 32rem;
+  padding: 0.75rem 1rem;
+  border-radius: 10px;
+  background: #064e3b;
+  color: white;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 20%);
+  pointer-events: auto;
+}
+
+.toast-error {
+  background: #991b1b;
+}
+
+.toast svg {
+  flex: none;
+}
+
+.toast button {
+  padding: 0.25rem;
+  background: none;
+  color: inherit;
+}
+
+.dialog {
+  width: min(28rem, calc(100vw - 2rem));
+  margin: auto;
+  padding: 1.5rem;
+  border: none;
+  border-radius: 12px;
+  color: inherit;
+}
+
+.dialog::backdrop {
+  background: rgb(0 0 0 / 45%);
+}
+
+.dialog h2 {
+  font-size: 1.2rem;
+  margin-bottom: 0.5rem;
+}
+
+.dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  margin-top: 1.5rem;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

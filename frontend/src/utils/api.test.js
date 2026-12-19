@@ -91,7 +91,7 @@ describe("expired access token", () => {
   test("retries a file upload with its form data intact", async () => {
     respond = backend(refreshed);
     const file = new Blob(["%PDF-1.4"], { type: "application/pdf" });
-    await reports.createReport({ title: "CBC", category: "Lab", reportDate: "2024-01-01", file });
+    await reports.createReportWithFile({ title: "CBC", category: "Lab", reportDate: "2024-01-01", file });
     expect(requests.at(-1).data.get("title")).toBe("CBC");
     expect(requests.at(-1).data.get("image")).toBeInstanceOf(Blob);
   });
@@ -155,11 +155,11 @@ describe("services", () => {
     expect(result).toEqual({ reports: [{ _id: "1" }], pagination: { total: 1 } });
   });
 
-  test("createReport sends multipart form data, not JSON", async () => {
+  test("createReportWithFile sends multipart form data, not JSON", async () => {
     respond = () => ({ status: 201, data: { data: { _id: "r1" } } });
     const file = new Blob(["%PDF-1.4"], { type: "application/pdf" });
 
-    await reports.createReport({ title: "CBC", category: "Lab", reportDate: "2024-01-01", doctor: "", file });
+    await reports.createReportWithFile({ title: "CBC", category: "Lab", reportDate: "2024-01-01", doctor: "", file });
 
     const sent = requests[0].data;
     expect(sent).toBeInstanceOf(FormData);

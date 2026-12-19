@@ -1,0 +1,63 @@
+.record-month {
+  margin: 1.5rem 0 0.5rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--color-text-muted);
+}
+
+.record-month:first-child {
+  margin-top: 0;
+}
+
+.record-row {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  min-height: 64px;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  background: white;
+}
+
+.record-row:hover {
+  border-color: var(--color-primary);
+}
+
+li + li > .record-row {
+  margin-top: 0.5rem;
+}
+
+.record-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
+  background: var(--color-secondary);
+  color: var(--color-primary);
+}
+
+.record-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.record-text strong {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.record-text span {
+  font-size: 0.875rem;
+  color: var(--color-text-muted);
+}
+
+.record-row time {
+  flex: none;
+  font-size: 0.875rem;
+  color: var(--color-text-muted);
+}

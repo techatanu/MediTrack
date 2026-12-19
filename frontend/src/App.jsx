@@ -7,6 +7,8 @@ import Dashboard from './pages/Dashboard'
 import UploadReport from './pages/UploadReport'
 import ViewReport from './pages/ViewReport'
 import Reports from './pages/Reports'
+import EditReport from './pages/EditReport'
+import Family from './pages/Family'
 import Doctors from './pages/Doctors'
 import Login from './pages/Login'
 import ForgotPassword from './pages/ForgotPassword'
@@ -59,6 +61,16 @@ function App() {
       <Route path="/reports/:id" element={
         <ProtectedRoute>
           <ViewReport />
+        </ProtectedRoute>
+      } />
+      <Route path="/reports/:id/edit" element={
+        <ProtectedRoute>
+          <EditReport />
+        </ProtectedRoute>
+      } />
+      <Route path="/family" element={
+        <ProtectedRoute>
+          <Family />
         </ProtectedRoute>
       } />
       <Route path="/reports" element={

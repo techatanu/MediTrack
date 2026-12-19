@@ -1,0 +1,298 @@
+// @vitest-environment jsdom
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import axios from 'axios';
+import { BrowserRouter } from 'react-router-dom';
+import App from './App';
+import { AuthProvider } from './contexts/AuthContext';
+import { FamilyProvider } from './contexts/FamilyContext';
+import { ToastProvider } from './contexts/ToastContext';
+import api from './utils/api';
+import { clearSession } from './utils/session';
+
+const originalAdapter = api.defaults.adapter;
+const reply = (config, status, data) => {
+  const response = { status, data, statusText: '', headers: {}, config };
+  if (status < 400) return Promise.resolve(response);
+  return Promise.reject(Object.assign(new Error(`status ${status}`), { response, config, isAxiosError: true }));
+};
+const self = { _id: 'p-self', name: 'Asha Rao', relationship: 'self', bloodGroup: 'O+' };
+const mother = { _id: 'p-mum', name: 'Meena', relationship: 'parent', allergies: ['Penicillin'] };
+const record = {
+  _id: 'r1', title: 'Blood test', category: 'Lab', reportDate: '2026-03-05T00:00:00.000Z', profile: 'p-mum',
+  tags: ['sugar'], description: 'Fasting', doctor: null, files: [{ id: 'f1', mimeType: 'image/png' }, { id: 'f2', mimeType: 'image/png' }],
+};
+const page = (reports, extra) => ({ data: reports, pagination: { total: reports.length, page: 1, pages: 1, limit: 20, ...extra } });
+
+let calls;
+// Opens a page as a signed-in user. `handlers` maps "method url" to a reply.
+const open = (path, handlers = {}, features = { records: true }) => {
+  localStorage.setItem('hasSession', '1');
+  const defaults = {
+    'post /users/refresh': (c) => reply(c, 200, { data: { user: { firstName: 'Asha', emailVerified: true }, token: 't', features } }),
+    'get /profiles': (c) => reply(c, 200, { data: [self, mother] }),
+    'get /doctors': (c) => reply(c, 200, { data: [{ _id: 'd1', name: 'Dr. Sen', specialization: 'GP', hospital: 'City' }] }),
+    'get /reports': (c) => reply(c, 200, page([record])),
+    'get /reports/r1': (c) => reply(c, 200, { data: record }),
+  };
+  api.defaults.adapter = vi.fn((c) => {
+    const key = `${c.method} ${c.url}`;
+    calls.push({ key, params: c.params, body: typeof c.data === 'string' ? JSON.parse(c.data) : c.data });
+    return (handlers[key] ?? defaults[key] ?? (() => new Promise(() => {})))(c);
+  });
+  window.history.pushState({}, '', path);
+  render(
+    <BrowserRouter><AuthProvider><FamilyProvider><ToastProvider><App /></ToastProvider></FamilyProvider></AuthProvider></BrowserRouter>
+  );
+};
+const sent = (key) => calls.filter((c) => c.key === key);
+const type = (label, value) => fireEvent.change(screen.getByLabelText(label), { target: { value } });
+const click = (name) => fireEvent.click(screen.getByRole('button', { name }));
+const file = (name, type_ = 'application/pdf') => new File(['%PDF-1.4 test'], name, { type: type_ });
+
+let store;
+beforeEach(() => {
+  calls = [];
+  localStorage.clear();
+  clearSession();
+  store = vi.spyOn(axios, 'post').mockResolvedValue({});
+  URL.createObjectURL = vi.fn(() => 'blob:preview');
+  URL.revokeObjectURL = vi.fn();
+  HTMLDialogElement.prototype.showModal ??= function showModal() { this.open = true; };
+  HTMLDialogElement.prototype.close ??= function close() { this.open = false; };
+});
+afterEach(() => {
+  cleanup();
+  vi.restoreAllMocks();
+  api.defaults.adapter = originalAdapter;
+});
+
+describe('adding records', () => {
+  let nextId;
+  const target = (c) => {
+    nextId += 1;
+    return reply(c, 201, { data: [{ id: `u${nextId}`, url: 'https://storage.example/up', fields: { signature: 's' }, duplicateOf: null }] });
+  };
+  const uploads = (more) => ({
+    'post /uploads': target,
+    'post /reports': (c) => reply(c, 201, { data: { ...record, _id: 'new' } }),
+    ...more,
+  });
+  const choose = async (files, label = /Choose files/) =>
+    fireEvent.change(await screen.findByLabelText(label), { target: { files } });
+  beforeEach(() => { nextId = 0; });
+
+  it('makes one draft per file, with a title and today’s date', async () => {
+    open('/upload', uploads());
+    await choose([file('blood_test-march.pdf'), file('x.pdf')]);
+    const titles = screen.getAllByLabelText('Title').map((i) => i.value);
+    expect(titles).toEqual(['blood test march', 'x']);
+    expect(screen.getAllByLabelText('Date on the document')[0].value).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    expect(sent('post /uploads')).toHaveLength(0);
+  });
+
+  it('joins files into one record and sends the pages in the chosen order', async () => {
+    open('/upload', uploads());
+    await choose([file('one.pdf'), file('two.pdf'), file('three.pdf')]);
+    click('Join with record 2');
+    click('Join with record 1');
+    click('Move page 3 earlier');
+    click('Save record');
+    await waitFor(() => expect(sent('post /reports')).toHaveLength(1));
+    expect(store.mock.calls.map(([, form]) => form.get('file').name)).toEqual(['one.pdf', 'three.pdf', 'two.pdf']);
+    expect(sent('post /reports')[0].body).toMatchObject({ title: 'one', uploads: ['u1', 'u2', 'u3'], profile: 'p-self' });
+    await waitFor(() => expect(window.location.pathname).toBe('/reports/new'));
+  });
+
+  it('never sends our access token to storage', async () => {
+    open('/upload', uploads());
+    await choose([file('a.pdf')]);
+    click('Save record');
+    await waitFor(() => expect(store).toHaveBeenCalled());
+    const [url, form, config] = store.mock.calls[0];
+    expect(url).toBe('https://storage.example/up');
+    expect([...form.keys()]).toEqual(['signature', 'file']);
+    expect(config.headers).toBeUndefined();
+  });
+
+  it('shows a failure on its own file, saves the rest, and sends only what is missing on retry', async () => {
+    open('/upload', uploads());
+    const refused = Object.assign(new Error('no'), { isAxiosError: true, response: { status: 400, data: {} } });
+    store.mockImplementation(async (_, form) => {
+      if (form.get('file').name === 'bad.pdf') throw refused;
+      return {};
+    });
+    await choose([file('good.pdf'), file('bad.pdf')]);
+    click('Save 2 records');
+    expect(await screen.findByText(/Some records were not saved/)).toBeTruthy();
+    expect(sent('post /reports')).toHaveLength(1);
+    expect(screen.getAllByLabelText('Title').map((i) => i.value)).toEqual(['bad']);
+
+    store.mockResolvedValue({});
+    click('Save record');
+    await waitFor(() => expect(sent('post /reports')).toHaveLength(2));
+    expect(store.mock.calls.filter(([, f]) => f.get('file').name === 'good.pdf')).toHaveLength(1);
+  });
+
+  it('retries when the connection drops', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true, advanceTimeDelta: 200 });
+    try {
+      open('/upload', uploads());
+      store.mockRejectedValueOnce(Object.assign(new Error('Network Error'), { isAxiosError: true }));
+      await choose([file('a.pdf')]);
+      click('Save record');
+      await waitFor(() => expect(sent('post /reports')).toHaveLength(1), { timeout: 4000 });
+      expect(store).toHaveBeenCalledTimes(2);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('treats "already saved" as saved, after a lost reply', async () => {
+    open('/upload', uploads({ 'post /reports': (c) => reply(c, 409, { error: { message: 'already saved' } }) }));
+    await choose([file('a.pdf')]);
+    click('Save record');
+    await waitFor(() => expect(window.location.pathname).toBe('/reports'));
+  });
+
+  it('checks the details before uploading anything', async () => {
+    open('/upload', uploads());
+    await choose([file('a.pdf')]);
+    type('Title', ' ');
+    type('Date on the document', '2999-01-01');
+    click('Save record');
+    expect(await screen.findByText('Enter a title')).toBeTruthy();
+    expect(screen.getByText('This date is in the future')).toBeTruthy();
+    expect(screen.getByLabelText('Title').getAttribute('aria-invalid')).toBe('true');
+    expect(sent('post /uploads')).toHaveLength(0);
+  });
+
+  it('refuses a file type on the device', async () => {
+    open('/upload', uploads());
+    await choose([file('notes.docx', 'application/msword')]);
+    click('Save record');
+    expect(await screen.findByText(/Only PDF, JPG, PNG or WEBP/)).toBeTruthy();
+    expect(sent('post /uploads')).toHaveLength(0);
+  });
+
+  it('on an older server, sends one file with the form and hides what it can’t do', async () => {
+    open('/upload', { 'post /reports': (c) => reply(c, 201, { data: { _id: 'new' } }) }, null);
+    await choose([file('a.pdf'), file('b.pdf')]);
+    expect(screen.queryByText(/Add pages/)).toBeNull();
+    expect(screen.queryByLabelText(/Tags/)).toBeNull();
+    expect(within(screen.getAllByLabelText('Type')[0]).getAllByRole('option')).toHaveLength(2);
+    click('Save 2 records');
+    await waitFor(() => expect(sent('post /reports')).toHaveLength(2));
+    expect(sent('post /reports')[0].body.get('image')).toBeInstanceOf(File);
+    expect(sent('get /profiles')).toHaveLength(0);
+  });
+});
+
+describe('finding records', () => {
+  it('groups by month and filters through the address', async () => {
+    open('/reports');
+    expect(await screen.findByRole('heading', { name: 'March 2026' })).toBeTruthy();
+    expect(screen.getByText(/Lab report · Meena · 2 pages/)).toBeTruthy();
+    click(/Filters/);
+    type('Type', 'Lab');
+    type('From', '2026-01-01');
+    fireEvent.change(screen.getByLabelText('Search records'), { target: { value: 'blood' } });
+    await waitFor(() =>
+      expect(sent('get /reports').at(-1).params).toMatchObject({ category: 'Lab', from: '2026-01-01', search: 'blood', sort: '-reportDate' })
+    );
+    expect(window.location.search).toContain('category=Lab');
+  });
+
+  it('loads more without losing what is shown', async () => {
+    const second = { ...record, _id: 'r2', title: 'Older test' };
+    open('/reports', {
+      'get /reports': (c) =>
+        reply(c, 200, c.params.page === 2 ? page([second], { total: 2, page: 2, pages: 2 }) : page([record], { total: 2, pages: 2 })),
+    });
+    fireEvent.click(await screen.findByRole('button', { name: 'Show more' }));
+    expect(await screen.findByText('Older test')).toBeTruthy();
+    expect(screen.getByText('Blood test')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Show more' })).toBeNull();
+  });
+
+  it('switching person filters the screen and is remembered by id only', async () => {
+    open('/reports');
+    fireEvent.change(await screen.findByLabelText('Show records for'), { target: { value: 'p-mum' } });
+    expect(await screen.findByRole('heading', { name: 'Meena’s records' })).toBeTruthy();
+    await waitFor(() => expect(sent('get /reports').at(-1).params.profile).toBe('p-mum'));
+    expect(JSON.stringify({ ...localStorage })).not.toContain('Meena');
+  });
+
+  it('offers a way out when nothing matches', async () => {
+    open('/reports?search=zzz', { 'get /reports': (c) => reply(c, 200, page(c.params.search ? [] : [record])) });
+    fireEvent.click(await screen.findByRole('button', { name: 'Clear search and filters' }));
+    expect(await screen.findByText('Blood test')).toBeTruthy();
+  });
+});
+
+describe('one record', () => {
+  const links = {
+    'get /reports/r1/files/f1': (c) => reply(c, 200, { data: { url: 'https://files.example/1', mimeType: 'image/png' } }),
+    'get /reports/r1/files/f2': (c) => reply(c, 200, { data: { url: 'https://files.example/2', mimeType: 'image/png' } }),
+  };
+
+  it('shows every page', async () => {
+    open('/reports/r1', links);
+    expect((await screen.findByAltText('Page 1 of 2')).src).toBe('https://files.example/1');
+    expect((await screen.findByAltText('Page 2 of 2')).src).toBe('https://files.example/2');
+  });
+
+  it('edits the details', async () => {
+    open('/reports/r1/edit', { ...links, 'put /reports/r1': (c) => reply(c, 200, { data: record }) });
+    expect((await screen.findByLabelText('Title')).value).toBe('Blood test');
+    expect(screen.getByLabelText('Date on the document').value).toBe('2026-03-05');
+    type('Tags (optional)', 'Sugar, yearly, sugar');
+    type('Notes (optional)', '');
+    click('Save changes');
+    await waitFor(() => expect(window.location.pathname).toBe('/reports/r1'));
+    expect(sent('put /reports/r1')[0].body).toMatchObject({
+      title: 'Blood test', tags: ['sugar', 'yearly'], description: '', profile: 'p-mum', followUpDate: null, doctor: '',
+    });
+  });
+
+  it('asks before deleting', async () => {
+    open('/reports/r1', { ...links, 'delete /reports/r1': (c) => reply(c, 204, '') });
+    fireEvent.click(await screen.findByRole('button', { name: 'Delete' }));
+    const dialog = screen.getByRole('dialog', { name: 'Delete this record?' });
+    expect(sent('delete /reports/r1')).toHaveLength(0);
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Delete' }));
+    await waitFor(() => expect(window.location.pathname).toBe('/reports'));
+    expect(await screen.findByText('Record deleted')).toBeTruthy();
+  });
+});
+
+describe('family', () => {
+  it('adds a person, sending only what was filled in', async () => {
+    open('/family', { 'post /profiles': (c) => reply(c, 201, { data: mother }) });
+    expect(await screen.findByText('Penicillin')).toBeTruthy();
+    click('Add a family member');
+    click('Save');
+    expect(await screen.findByText('Enter a name')).toBeTruthy();
+    type('Name', 'Ravi');
+    type('Allergies', 'Dust\n\n Nuts ');
+    click('Save');
+    await waitFor(() => expect(sent('post /profiles')).toHaveLength(1));
+    const { body } = sent('post /profiles')[0];
+    expect(body).toMatchObject({ name: 'Ravi', relationship: 'parent', allergies: ['Dust', 'Nuts'] });
+    expect(body).not.toHaveProperty('emergencyContact');
+  });
+
+  it('asks before deleting a person, and never offers to delete you', async () => {
+    open('/family', { 'delete /profiles/p-mum': (c) => reply(c, 204, '') });
+    fireEvent.click(await screen.findByRole('button', { name: 'Delete Meena' }));
+    expect(screen.queryByRole('button', { name: 'Delete Asha Rao' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Delete everything' }));
+    await waitFor(() => expect(sent('delete /profiles/p-mum')).toHaveLength(1));
+  });
+});
+
+it('a new user is shown how to start', async () => {
+  open('/dashboard', { 'get /reports': (c) => reply(c, 200, page([])) });
+  expect(await screen.findByRole('heading', { name: 'Get started' })).toBeTruthy();
+  expect(screen.getByRole('link', { name: 'Add family members' })).toBeTruthy();
+});

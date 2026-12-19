@@ -1,279 +1,146 @@
-import { useState, useEffect } from 'react';
-import { Search, Plus, MapPin, Phone, Stethoscope, Edit2, Trash2, X, ArrowLeft } from 'lucide-react';
-import { getErrorMessage } from '../utils/api';
-import * as doctorsService from '../services/doctorsService';
-import { useNavigate } from 'react-router-dom';
-import Sidebar from '../components/Sidebar';
+import { useEffect, useState } from 'react';
+import { Plus } from 'lucide-react';
+import AppLayout from '../components/AppLayout';
 import Button from '../components/Button';
-import './Dashboard.css'; 
+import ConfirmDialog from '../components/ConfirmDialog';
+import Field from '../components/Field';
+import { useToast } from '../contexts/ToastContext';
+import { createDoctor, deleteDoctor, listDoctors, updateDoctor } from '../services/doctorsService';
+import { getErrorMessage } from '../utils/api';
+import './Doctors.css';
+
+const FIELDS = [
+  { name: 'name', label: 'Name', required: true },
+  { name: 'specialization', label: 'Specialization', required: true },
+  { name: 'hospital', label: 'Hospital or clinic', required: true },
+  { name: 'phone', label: 'Phone (optional)', type: 'tel' },
+];
+
+const DoctorForm = ({ doctor, onSave, onCancel }) => {
+  const [form, setForm] = useState(Object.fromEntries(FIELDS.map((f) => [f.name, doctor?.[f.name] ?? ''])));
+  const [errors, setErrors] = useState({});
+  const [error, setError] = useState('');
+  const [saving, setSaving] = useState(false);
+
+  const save = async (e) => {
+    e.preventDefault();
+    const missing = FIELDS.filter((f) => f.required && !form[f.name].trim());
+    setErrors(Object.fromEntries(missing.map((f) => [f.name, `Enter the ${f.label.toLowerCase()}`])));
+    if (missing.length) return;
+    setSaving(true);
+    try {
+      await onSave(form);
+    } catch (err) {
+      setError(getErrorMessage(err, 'Could not save. Please try again.'));
+      setSaving(false);
+    }
+  };
+
+  return (
+    <form className="card" onSubmit={save} noValidate>
+      <h2>{doctor ? 'Edit doctor' : 'Add a doctor'}</h2>
+      <div className="field-grid">
+        {FIELDS.map(({ name, label, type = 'text' }) => (
+          <Field key={name} label={label} error={errors[name]}>
+            {(props) => (
+              <input type={type} {...props} value={form[name]} onChange={(e) => setForm({ ...form, [name]: e.target.value })} />
+            )}
+          </Field>
+        ))}
+      </div>
+      {error && <p className="notice-error" role="alert">{error}</p>}
+      <div className="form-actions">
+        <Button type="submit" disabled={saving}>{saving ? 'Saving…' : 'Save doctor'}</Button>
+        <Button variant="outline" onClick={onCancel} disabled={saving}>Cancel</Button>
+      </div>
+    </form>
+  );
+};
 
 const Doctors = () => {
-    const [doctors, setDoctors] = useState([]);
-    const [loading, setLoading] = useState(true);
-    const [error, setError] = useState(null);
-    const [isModalOpen, setIsModalOpen] = useState(false);
-    const [currentDoctor, setCurrentDoctor] = useState(null); 
-    const [searchTerm, setSearchTerm] = useState('');
-    const navigate = useNavigate();
+  const toast = useToast();
+  const [doctors, setDoctors] = useState(null);
+  const [error, setError] = useState(false);
+  const [search, setSearch] = useState('');
+  const [editing, setEditing] = useState(null); // a doctor, 'new' or null
+  const [deleting, setDeleting] = useState(null);
 
-
-    const [formData, setFormData] = useState({
-        name: '',
-        specialization: '',
-        hospital: '',
-        phone: ''
-    });
-
-
-    useEffect(() => {
-        let cancelled = false;
-        doctorsService.listDoctors()
-            .then((list) => { if (!cancelled) setDoctors(list); })
-            .catch(() => { if (!cancelled) setError('Failed to load doctors.'); })
-            .finally(() => { if (!cancelled) setLoading(false); });
-        return () => { cancelled = true; };
-    }, []);
-
-    const refreshDoctors = async () => setDoctors(await doctorsService.listDoctors());
-
-
-    const handleChange = (e) => {
-        setFormData({ ...formData, [e.target.name]: e.target.value });
+  useEffect(() => {
+    let cancelled = false;
+    listDoctors()
+      .then((list) => !cancelled && setDoctors(list))
+      .catch(() => !cancelled && setError(true));
+    return () => {
+      cancelled = true;
     };
+  }, []);
 
+  const save = async (form) => {
+    if (editing === 'new') await createDoctor(form);
+    else await updateDoctor(editing._id, form);
+    setDoctors(await listDoctors());
+    setEditing(null);
+    toast.success('Doctor saved');
+  };
 
-    const openModal = (doctor = null) => {
-        if (doctor) {
-            setCurrentDoctor(doctor);
-            setFormData({
-                name: doctor.name,
-                specialization: doctor.specialization,
-                hospital: doctor.hospital,
-                phone: doctor.phone || ''
-            });
-        } else {
-            setCurrentDoctor(null);
-            setFormData({ name: '', specialization: '', hospital: '', phone: '' });
-        }
-        setIsModalOpen(true);
-    };
+  const remove = async () => {
+    try {
+      await deleteDoctor(deleting._id);
+      setDoctors((all) => all.filter((d) => d._id !== deleting._id));
+      toast.success('Doctor deleted');
+    } catch (err) {
+      toast.error(getErrorMessage(err, 'Could not delete this doctor.'));
+    }
+    setDeleting(null);
+  };
 
+  const text = search.trim().toLowerCase();
+  const shown = (doctors ?? []).filter((d) =>
+    [d.name, d.specialization, d.hospital].some((value) => value.toLowerCase().includes(text))
+  );
 
-    const closeModal = () => {
-        setIsModalOpen(false);
-        setCurrentDoctor(null);
-    };
-
-
-    const handleSubmit = async (e) => {
-        e.preventDefault();
-        try {
-            if (currentDoctor) {
-                await doctorsService.updateDoctor(currentDoctor._id, formData);
-            } else {
-                await doctorsService.createDoctor(formData);
-            }
-
-            await refreshDoctors();
-            closeModal();
-        } catch (err) {
-            alert(getErrorMessage(err, 'Failed to save doctor. Please try again.'));
-        }
-    };
-
-
-    const handleDelete = async (id) => {
-        if (!window.confirm("Are you sure you want to delete this doctor?")) return;
-
-        try {
-            await doctorsService.deleteDoctor(id);
-            await refreshDoctors();
-        } catch (err) {
-            alert(getErrorMessage(err, 'Failed to delete doctor.'));
-        }
-    };
-
-
-    const filteredDoctors = doctors.filter(doc =>
-        doc.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        doc.specialization.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        doc.hospital.toLowerCase().includes(searchTerm.toLowerCase())
-    );
-
-    return (
-        <div className="dashboard-layout">
-            <Sidebar />
-
-            <main className="dashboard-main">
-                <header className="dashboard-header">
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', flex: 1 }}>
-                        <button
-                            onClick={() => navigate('/dashboard')}
-                            style={{
-                                background: 'none', border: 'none', cursor: 'pointer', color: 'white', display: 'flex', alignItems: 'center'
-                            }}
-                            title="Back to Dashboard"
-                        >
-                            <ArrowLeft size={24} />
-                        </button>
-                        <div className="header-search">
-                            <Search size={20} />
-                            <input
-                                type="text"
-                                placeholder="Search doctors..."
-                                value={searchTerm}
-                                onChange={(e) => setSearchTerm(e.target.value)}
-                            />
-                        </div>
-                    </div>
-                    <div className="header-actions">
-                        <div className="user-profile">
-                            <img src="/demo user.png" alt="User" className="avatar" />
-                        </div>
-                    </div>
-                </header>
-
-                <div className="dashboard-content">
-                    <div className="section-header">
-                        <h2>My Doctors</h2>
-                        <Button variant="primary" onClick={() => openModal()}>
-                            <Plus size={18} /> Add New Doctor
-                        </Button>
-                    </div>
-
-                    {loading ? (
-                        <div className="loading-state">Loading doctors...</div>
-                    ) : error ? (
-                        <div className="error-state">{error}</div>
-                    ) : filteredDoctors.length === 0 ? (
-                        <div className="empty-state">No doctors found matching "{searchTerm}".</div>
-                    ) : (
-                        <div className="reports-grid"> 
-                            {filteredDoctors.map((doctor) => (
-                                <div key={doctor._id} className="stat-card" style={{ position: 'relative' }}>
-                                    
-
-                                    <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '1rem' }}>
-                                        <div className="report-icon bg-blue">
-                                            <Stethoscope size={24} />
-                                        </div>
-                                        <div style={{ display: 'flex', gap: '0.5rem' }}>
-                                            <button
-                                                onClick={() => openModal(doctor)}
-                                                style={{ border: 'none', background: 'transparent', cursor: 'pointer', color: '#6b7280' }}
-                                            >
-                                                <Edit2 size={18} />
-                                            </button>
-                                            <button
-                                                onClick={() => handleDelete(doctor._id)}
-                                                style={{ border: 'none', background: 'transparent', cursor: 'pointer', color: '#ef4444' }}
-                                            >
-                                                <Trash2 size={18} />
-                                            </button>
-                                        </div>
-                                    </div>
-
-                                    <h3 style={{ fontSize: '1.1rem', fontWeight: '600', marginBottom: '0.25rem', color: '#111827' }}>{doctor.name}</h3>
-                                    <p style={{ color: '#6b7280', fontSize: '0.9rem', marginBottom: '1rem' }}>{doctor.specialization}</p>
-
-                                    <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem', fontSize: '0.85rem', color: '#4b5563' }}>
-                                        <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                                            <MapPin size={16} />
-                                            <span>{doctor.hospital}</span>
-                                        </div>
-                                        {doctor.phone && (
-                                            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                                                <Phone size={16} />
-                                                <span>{doctor.phone}</span>
-                                            </div>
-                                        )}
-                                    </div>
-                                </div>
-                            ))}
-                        </div>
-                    )}
-                </div>
-
-
-                {isModalOpen && (
-                    <div className="modal-overlay" style={{
-                        position: 'fixed', top: 0, left: 0, right: 0, bottom: 0,
-                        backgroundColor: 'rgba(0,0,0,0.5)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000
-                    }}>
-                        <div className="modal-content" style={{
-                            backgroundColor: 'white', padding: '2rem', borderRadius: '12px', width: '100%', maxWidth: '500px', position: 'relative'
-                        }}>
-                            <button
-                                onClick={closeModal}
-                                style={{ position: 'absolute', top: '1rem', right: '1rem', background: 'none', border: 'none', cursor: 'pointer' }}
-                            >
-                                <X size={24} />
-                            </button>
-
-                            <h2 style={{ marginBottom: '1.5rem', fontSize: '1.5rem', fontWeight: 'bold' }}>
-                                {currentDoctor ? 'Edit Doctor' : 'Add New Doctor'}
-                            </h2>
-
-                            <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-                                <div>
-                                    <label style={{ display: 'block', marginBottom: '0.5rem', fontWeight: '500' }}>Doctor Name</label>
-                                    <input
-                                        type="text"
-                                        name="name"
-                                        value={formData.name}
-                                        onChange={handleChange}
-                                        required
-                                        style={{ width: '100%', padding: '0.75rem', borderRadius: '8px', border: '1px solid #d1d5db' }}
-                                        placeholder="e.g. Dr. John Doe"
-                                    />
-                                </div>
-                                <div>
-                                    <label style={{ display: 'block', marginBottom: '0.5rem', fontWeight: '500' }}>Specialization</label>
-                                    <input
-                                        type="text"
-                                        name="specialization"
-                                        value={formData.specialization}
-                                        onChange={handleChange}
-                                        required
-                                        style={{ width: '100%', padding: '0.75rem', borderRadius: '8px', border: '1px solid #d1d5db' }}
-                                        placeholder="e.g. Cardiologist"
-                                    />
-                                </div>
-                                <div>
-                                    <label style={{ display: 'block', marginBottom: '0.5rem', fontWeight: '500' }}>Hospital / Clinic</label>
-                                    <input
-                                        type="text"
-                                        name="hospital"
-                                        value={formData.hospital}
-                                        onChange={handleChange}
-                                        required
-                                        style={{ width: '100%', padding: '0.75rem', borderRadius: '8px', border: '1px solid #d1d5db' }}
-                                        placeholder="e.g. City General Hospital"
-                                    />
-                                </div>
-                                <div>
-                                    <label style={{ display: 'block', marginBottom: '0.5rem', fontWeight: '500' }}>Phone (Optional)</label>
-                                    <input
-                                        type="text"
-                                        name="phone"
-                                        value={formData.phone}
-                                        onChange={handleChange}
-                                        style={{ width: '100%', padding: '0.75rem', borderRadius: '8px', border: '1px solid #d1d5db' }}
-                                        placeholder="e.g. 555-0123"
-                                    />
-                                </div>
-
-                                <div style={{ marginTop: '1rem', display: 'flex', gap: '1rem' }}>
-                                    <Button type="button" variant="outline" onClick={closeModal} style={{ flex: 1 }}>Cancel</Button>
-                                    <Button type="submit" variant="primary" style={{ flex: 1 }}>Save Doctor</Button>
-                                </div>
-                            </form>
-                        </div>
-                    </div>
-                )}
-            </main>
+  return (
+    <AppLayout
+      title="Doctors"
+      actions={!editing && <Button onClick={() => setEditing('new')}><Plus size={18} aria-hidden /> Add a doctor</Button>}
+    >
+      {error && <p className="notice-error" role="alert">Could not load your doctors. Please try again.</p>}
+      {!doctors && !error && <p className="state">Loading…</p>}
+      {editing && (
+        <DoctorForm doctor={editing === 'new' ? null : editing} onSave={save} onCancel={() => setEditing(null)} />
+      )}
+      {doctors && !editing && (
+        <div className="card-stack">
+          {doctors.length > 5 && (
+            <input type="search" className="form-input" aria-label="Search doctors" placeholder="Search doctors" value={search} onChange={(e) => setSearch(e.target.value)} />
+          )}
+          {shown.length === 0 ? (
+            <p className="card state">{doctors.length ? 'No doctors match.' : 'No doctors yet. Add one to link them to your records.'}</p>
+          ) : (
+            <ul className="doctor-grid">
+              {shown.map((doctor) => (
+                <li key={doctor._id} className="card">
+                  <h2>{doctor.name}</h2>
+                  <p>{doctor.specialization}</p>
+                  <p className="muted">{doctor.hospital}</p>
+                  {doctor.phone && <p><a href={`tel:${doctor.phone}`}>{doctor.phone}</a></p>}
+                  <div className="form-actions">
+                    <Button variant="outline" aria-label={`Edit ${doctor.name}`} onClick={() => setEditing(doctor)}>Edit</Button>
+                    <Button variant="outline" aria-label={`Delete ${doctor.name}`} onClick={() => setDeleting(doctor)}>Delete</Button>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
-    );
+      )}
+      {deleting && (
+        <ConfirmDialog title={`Delete ${deleting.name}?`} confirmLabel="Delete" onConfirm={remove} onCancel={() => setDeleting(null)}>
+          <p>Records linked to this doctor are kept, without the link.</p>
+        </ConfirmDialog>
+      )}
+    </AppLayout>
+  );
 };
 
 export default Doctors;

@@ -1,10 +1,10 @@
 :root {
   --color-primary: #0f4c5c;
   --color-secondary: #e0f2f1;
-  --color-accent: #10b981;
+  --color-accent: #047857; /* white text on it passes WCAG AA */
   --color-background: #ffffff;
   --color-text-main: #1f2937;
-  --color-text-muted: #6b7280;
+  --color-text-muted: #4b5563;
   --color-border: #e5e7eb;
   --color-card-bg: #ffffff;
   --font-family: 'Inter', sans-serif;
@@ -35,8 +35,24 @@ a {
 button {
   cursor: pointer;
   border: none;
-  outline: none;
   font-family: inherit;
+}
+
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.65;
+}
+
+:focus-visible {
+  outline: 3px solid #f59e0b;
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
 }
 
 ul {

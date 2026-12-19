@@ -5,7 +5,7 @@
 .mt-home h1 em,.mt-home h2 em { font-family:Georgia,serif; font-weight:400; }
 .mt-hero { position:relative; isolation:isolate; min-height:650px; height:min(740px,calc(100vh - 88px)); overflow:hidden; display:flex; align-items:center; color:white; background:#264744; }
 .mt-hero-photo,.mt-hero-shade { position:absolute; inset:0; z-index:-2; }
-.mt-hero-photo { background-image:url('/health-hero.png'); background-size:cover; background-position:center 46%; transform:scale(1.01); }
+.mt-hero-photo { background-image:url('/health-hero.webp'); background-size:cover; background-position:center 46%; transform:scale(1.01); }
 .mt-hero-shade { z-index:-1; background:linear-gradient(90deg,rgba(11,45,43,.89) 0%,rgba(15,50,48,.79) 36%,rgba(21,53,50,.3) 70%,rgba(21,53,50,.04) 100%),linear-gradient(0deg,rgba(12,39,38,.3),transparent 40%); }
 .mt-hero-content { max-width:680px; padding:60px max(7.5vw,32px) 65px; }
 .mt-eyebrow { display:inline-flex; gap:9px; align-items:center; color:#508982; font-size:11px; font-weight:700; letter-spacing:.16em; line-height:1.4; text-transform:uppercase; }

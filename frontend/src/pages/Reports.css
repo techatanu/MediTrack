@@ -1,0 +1,37 @@
+.search-row {
+  display: flex;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.search-box {
+  position: relative;
+  flex: 1;
+}
+
+.search-box svg {
+  position: absolute;
+  top: 50%;
+  left: 0.75rem;
+  transform: translateY(-50%);
+  color: var(--color-text-muted);
+}
+
+.search-box input {
+  padding-left: 2.5rem;
+}
+
+.filters {
+  margin-bottom: 1rem;
+}
+
+.result-count {
+  margin-bottom: 0.75rem;
+  color: var(--color-text-muted);
+}
+
+.load-more {
+  display: flex;
+  justify-content: center;
+  margin-top: 1.25rem;
+}

@@ -1,0 +1,30 @@
+.family-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
+  align-items: start;
+  gap: 1rem;
+}
+
+.family-grid .card + .card {
+  margin-top: 0;
+}
+
+.family-grid h2 {
+  margin-bottom: 0;
+  overflow-wrap: anywhere;
+}
+
+.health-card {
+  margin: 1rem 0;
+}
+
+.health-card dt {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--color-text-muted);
+}
+
+.health-card dd {
+  margin: 0 0 0.6rem;
+  overflow-wrap: anywhere;
+}
