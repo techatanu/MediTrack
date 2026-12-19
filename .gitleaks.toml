@@ -1,0 +1,15 @@
+[extend]
+useDefault = true
+
+# Old commits contain node_modules and saved web pages, which the scanner mistakes for secrets.
+# Test files use made-up passwords and keys. The one .env file ever committed (d9d3333) held
+# placeholders only; checked by hand on 19 December 2026.
+[[allowlists]]
+paths = [
+  '''(^|/)node_modules/''',
+  '''^frontend/public/Fiverr''',
+  '''^backend/tests/''',
+  '''^frontend/e2e/''',
+  '''\.test\.jsx?$''',
+  '''package-lock\.json$''',
+]
