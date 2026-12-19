@@ -2,7 +2,7 @@ import { startTransition, useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import { useToast } from '../contexts/ToastContext';
-import { deleteAccount, exportData, getStorageUse } from '../services/accountService';
+import { deleteAccount, exportData, getStorageUse, setReminders } from '../services/accountService';
 import { getErrorMessage } from '../utils/api';
 import { saveBlob } from '../utils/files';
 import Button from './Button';
@@ -12,7 +12,7 @@ import Field from './Field';
 const megabytes = (bytes) => `${Math.ceil(bytes / 1024 / 1024)} MB`;
 
 /** Export and deletion. Both ask for the password again. */
-const PrivacySettings = ({ twoFactorEnabled }) => {
+const PrivacySettings = ({ twoFactorEnabled, remindersEnabled }) => {
   const { logout } = useAuth();
   const toast = useToast();
   const navigate = useNavigate();
@@ -21,6 +21,7 @@ const PrivacySettings = ({ twoFactorEnabled }) => {
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const [confirming, setConfirming] = useState(false);
+  const [reminders, setRemindersOn] = useState(remindersEnabled);
   const [storage, setStorage] = useState(null);
 
   useEffect(() => {
@@ -30,6 +31,18 @@ const PrivacySettings = ({ twoFactorEnabled }) => {
       cancelled = true;
     };
   }, []);
+
+  const toggleReminders = async (e) => {
+    const enabled = e.target.checked;
+    setRemindersOn(enabled);
+    try {
+      await setReminders(enabled);
+      toast.success(enabled ? 'Reminders are on' : 'Reminders are off');
+    } catch (err) {
+      setRemindersOn(!enabled);
+      toast.error(getErrorMessage(err, 'Could not save. Please try again.'));
+    }
+  };
 
   // An export's error arrives as a file too, so its message has to be read out of it.
   const messageOf = async (err, fallback) => {
@@ -83,6 +96,12 @@ const PrivacySettings = ({ twoFactorEnabled }) => {
       </p>
       {storage && (
         <p className="two-factor-text">You are using {megabytes(storage.used)} of {megabytes(storage.limit)}.</p>
+      )}
+      {reminders !== undefined && (
+        <label className="check">
+          <input type="checkbox" checked={reminders} onChange={toggleReminders} />
+          <span>Email me the day before a follow-up date</span>
+        </label>
       )}
       <div className="field-grid">
         <Field label="Password, to export or delete">

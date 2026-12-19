@@ -31,6 +31,7 @@ import { idParams, pageQuery } from '../schemas/common.js';
 import {
   signupSchema,
   consentSchema,
+  remindersSchema,
   confirmIdentitySchema,
   loginSchema,
   updateProfileSchema,
@@ -82,6 +83,7 @@ router.put(
 
 router.get('/consents', auth, account.getConsents);
 router.post('/consents', auth, validate({ body: consentSchema }), account.acceptPrivacy);
+router.put('/reminders', auth, validate({ body: remindersSchema }), account.setReminders);
 router.get('/storage', auth, account.getStorageUse);
 router.get('/access-history', auth, validate({ query: pageQuery }), account.getAccessHistory);
 router.post(

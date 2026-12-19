@@ -52,6 +52,7 @@ const BY_ID = [
   ...(isV2
     ? [
         { route: 'GET /api/reports/:id/files/:fileId', id: 'report', status: 404, owner: 200 },
+        { route: 'POST /api/reports/:id/files/:fileId/retry', id: 'report', status: 404, owner: 202 },
         { route: 'PUT /api/profiles/:id', id: 'profile', body: { allergies: ['x'] }, status: 404, owner: 200 },
         { route: 'DELETE /api/profiles/:id', id: 'profile', status: 404, owner: 204 },
         { route: 'DELETE /api/shares/:id', id: 'share', status: 404, owner: 204 },
@@ -86,6 +87,7 @@ const OWN_DATA = [
   { route: 'GET /api/users/consents', status: 200 },
   { route: 'POST /api/users/consents', body: { privacyVersion: '2026-12' }, status: 204 },
   { route: 'GET /api/users/storage', status: 200 },
+  { route: 'PUT /api/users/reminders', body: { enabled: false }, status: 200 },
   { route: 'GET /api/users/access-history', status: 200 },
   { route: 'POST /api/users/export', body: { currentPassword: 'correct-horse-battery' }, status: 200 },
   { route: 'POST /api/users/delete-account', body: { currentPassword: 'correct-horse-battery' }, status: 204 },
@@ -160,7 +162,7 @@ const setup = async () => {
   if (isV2) {
     const { default: File } = await import('../src/models/File.js');
     const { default: Profile } = await import('../src/models/Profile.js');
-    const file = await File.findOneAndUpdate({ record: report._id }, { sha256: 'a'.repeat(64) });
+    const file = await File.findOneAndUpdate({ record: report._id }, { sha256: 'a'.repeat(64), status: 'failed' });
     const profile = await Profile.create({ user: a.user._id, name: 'Aparna’s son', relationship: 'child', slot: 1 });
     const { default: Share } = await import('../src/models/Share.js');
     const share = await Share.create({

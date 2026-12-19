@@ -11,6 +11,14 @@ services:
       timeout: 5s
       retries: 12
 
+  redis:
+    image: redis:8-alpine
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
   # Catches every email the app sends. Read them at http://localhost:8025
   mailpit:
     image: axllent/mailpit:v1.35
@@ -21,7 +29,9 @@ services:
     image: node:22-slim
     working_dir: /app
     command: sh -c "npm ci && npm run dev"
-    environment:
+    environment: &api-environment
+      REDIS_URL: redis://redis:6379
+      RUN_JOBS: 'false' # the worker below does them
       MONGO_URI: mongodb://mongo:27017/meditrack
       JWT_SECRET: ${JWT_SECRET:-local-development-only-secret-do-not-deploy}
       CLOUDINARY_CLOUD_NAME: not-used
@@ -44,6 +54,8 @@ services:
     depends_on:
       mongo:
         condition: service_healthy
+      redis:
+        condition: service_healthy
       mailpit:
         condition: service_started
     healthcheck:
@@ -51,6 +63,20 @@ services:
       interval: 5s
       timeout: 5s
       retries: 36
+
+  # Background jobs: reads uploaded PDFs, sends reminders, tidies up.
+  worker:
+    image: node:22-slim
+    working_dir: /app
+    command: npm run worker
+    environment: *api-environment
+    volumes:
+      - ./backend:/app
+      - api-modules:/app/node_modules
+      - api-files:/files
+    depends_on:
+      api:
+        condition: service_healthy # it installs the packages both use
 
   web:
     image: node:22-slim

@@ -37,6 +37,7 @@ export const signupSchema = z.object({
   privacyVersion,
 });
 
+export const remindersSchema = z.object({ enabled: z.boolean() });
 export const consentSchema = z.object({ privacyVersion });
 
 // For exporting or deleting everything: proves it is still the owner at the keyboard.

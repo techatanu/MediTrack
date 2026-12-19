@@ -2,7 +2,8 @@ import { env } from './config/env.js';
 import connectDB from './config/db.js';
 import app from './app.js';
 import { copyReportsToRecords, describeResult } from './migrations/reportsToRecords.js';
-import { removeStaleUploads } from './services/uploads.js';
+import { startJobs } from './jobs/index.js';
+import { handleShutdown } from './shutdown.js';
 import { isEmailConfigured } from './services/emailProvider.js';
 
 await connectDB();
@@ -17,14 +18,7 @@ if (env.DATA_MODEL === 'v2') {
   }
 }
 
-if (env.DATA_MODEL === 'v2') {
-  const cleanUp = () =>
-    removeStaleUploads().catch((err) => console.error(`Upload cleanup failed: ${err.name}`));
-  cleanUp();
-  setInterval(cleanUp, 60 * 60 * 1000).unref();
-}
-
-app.listen(env.PORT, () => {
+const server = app.listen(env.PORT, () => {
   console.log(`Server running on http://localhost:${env.PORT}`);
   console.log(`Environment: ${env.NODE_ENV}`);
   console.log(`CORS enabled for: ${env.FRONTEND_URL || 'http://localhost:5173'}`);
@@ -32,3 +26,6 @@ app.listen(env.PORT, () => {
     console.warn('Email is off: set BREVO_API_KEY, EMAIL_FROM and FRONTEND_URL to turn it on.');
   }
 });
+
+handleShutdown(server);
+if (env.DATA_MODEL === 'v2' && env.RUN_JOBS) await startJobs();

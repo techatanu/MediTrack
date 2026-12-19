@@ -37,6 +37,11 @@ export const createReportWithFile = async ({ file, ...fields }) => {
 
 export const updateReport = async (id, fields) => (await api.put(`/reports/${id}`, fields)).data.data;
 
+/** Tries again to read the text of a file that failed. */
+export const retryReportFile = async (id, fileId) => {
+  await api.post(`/reports/${id}/files/${fileId}/retry`);
+};
+
 export const deleteReport = async (id) => {
   await api.delete(`/reports/${id}`);
 };

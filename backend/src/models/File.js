@@ -11,11 +11,16 @@ const fileSchema = new mongoose.Schema({
   legacyUrl: String,
   sha256: String, // unknown for files uploaded before this was recorded
   pageCount: Number,
+  // Reading the text of a PDF for search; see jobs/readFile.js. The file opens either way.
   status: { type: String, enum: ['processing', 'ready', 'failed'], default: 'ready' },
+  problem: { type: String, enum: ['password', 'damaged', 'unavailable'] }, // why it failed
+  readAt: Date,
   createdAt: { type: Date, default: Date.now },
 });
 
 fileSchema.index({ user: 1, record: 1, position: 1 });
 fileSchema.index({ user: 1, sha256: 1 }); // finding duplicates
+
+fileSchema.index({ readAt: 1, status: 1 }); // finding PDFs still to be read
 
 export default mongoose.model('File', fileSchema);

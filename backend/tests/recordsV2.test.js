@@ -72,7 +72,6 @@ test('deleting a record removes all its files and the old report, for good', asy
 test('no record is left behind if its file cannot be saved', async () => {
   const { token } = await createUser();
   jest.spyOn(File, 'insertMany').mockRejectedValueOnce(new Error('database down'));
-  jest.spyOn(console, 'error').mockImplementation(() => {});
   expect((await upload(token)).status).toBe(500);
   expect(await Record.countDocuments()).toBe(0);
   expect(storage.deleteFile).toHaveBeenCalledWith(expect.objectContaining({ publicId: 'new-file' }));

@@ -65,3 +65,25 @@ ul {
   margin: 0 auto;
   padding: 0;
 }
+.link-button {
+  color: var(--color-accent);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  background: none;
+}
+
+.crash {
+  display: grid;
+  gap: 1rem;
+  place-content: center;
+  min-height: 100vh;
+  padding: 1.5rem;
+  text-align: center;
+}
+
+.crash a {
+  color: var(--color-accent);
+  font-weight: 600;
+  text-decoration: underline;
+}

@@ -245,6 +245,15 @@ describe('one record', () => {
     expect(fetch.mock.calls.map(([url]) => url).sort()).toEqual(['https://files.example/1', 'https://files.example/2']);
   });
 
+  it('shows when a file could not be read, and tries again', async () => {
+    const files = [{ id: 'f1', mimeType: 'application/pdf', status: 'failed', problem: 'damaged' }, { id: 'f2', mimeType: 'application/pdf', status: 'failed', problem: 'password' }];
+    open('/reports/r1', { ...links, 'get /reports/r1': (c) => reply(c, 200, { data: { ...record, files } }), 'post /reports/r1/files/f1/retry': (c) => reply(c, 202, '') });
+    expect(await screen.findByText(/locked with a password/)).toBeTruthy();
+    fireEvent.click(screen.getAllByRole('button', { name: 'Try again' })[0]);
+    expect(await screen.findByText(/Reading the text/)).toBeTruthy();
+    expect(sent('post /reports/r1/files/f1/retry')).toHaveLength(1);
+  });
+
   it('edits the details', async () => {
     open('/reports/r1/edit', { ...links, 'put /reports/r1': (c) => reply(c, 200, { data: record }) });
     expect((await screen.findByLabelText('Title')).value).toBe('Blood test');

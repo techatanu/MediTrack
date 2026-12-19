@@ -3,6 +3,7 @@ import express from 'express';
 import mongoose from 'mongoose';
 import request from 'supertest';
 import { errorHandler, notFoundHandler } from '../src/middleware/errorHandler.js';
+import { logger } from '../src/utils/logger.js';
 import HttpError from '../src/utils/httpError.js';
 
 const Thing = mongoose.model(
@@ -39,11 +40,11 @@ app.use(errorHandler);
 
 let consoleError;
 beforeEach(() => {
-  consoleError = jest.spyOn(console, 'error').mockImplementation(() => {});
+  consoleError = jest.spyOn(logger, 'error').mockImplementation(() => {});
 });
 afterEach(() => consoleError.mockRestore());
 
-const loggedText = () => consoleError.mock.calls.flat().join(' ');
+const loggedText = () => JSON.stringify(consoleError.mock.calls);
 
 describe('errorHandler', () => {
   test('passes HttpError status, message and details through', async () => {
@@ -82,7 +83,7 @@ describe('errorHandler', () => {
     const res = await request(app).get('/crash');
     expect(res.status).toBe(500);
     expect(res.body).toEqual({ error: { message: 'Internal Server Error' } });
-    expect(loggedText()).toContain('GET /crash');
+    expect(loggedText()).toContain('"path":"/crash"');
     expect(loggedText()).not.toContain('hunter2');
     expect(loggedText()).not.toContain('private@example.com');
   });

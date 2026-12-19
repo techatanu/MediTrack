@@ -23,12 +23,13 @@ Medical reports, prescriptions and test results end up scattered across photos, 
 - Edit, tag and search records, and filter them by type, doctor, tag and date
 - Keep up to 6 family profiles, each with a health card for emergencies
 - Share chosen records with a doctor by link or QR code, with an expiry and an optional PIN
+- Find words inside PDFs, and get an email the day before a follow-up
 - See who opened your records, export everything as a ZIP, or delete your account
 - Install it on a phone; on Android it then appears in WhatsApp's share menu
 
 Several pages per record, family profiles, tags and sharing need `DATA_MODEL=v2` on the API. Docker turns it on; see [switching to data model v2](docs/architecture.md#switching-to-data-model-v2).
 
-**Not built yet:** background jobs, follow-up reminders, and all AI features. The assistant on the landing page is a demo that uses fictional data.
+**Not built yet:** reading photos and scans (OCR), and all AI features. The assistant on the landing page is a demo that uses fictional data.
 
 ## Architecture
 
@@ -57,7 +58,7 @@ More detail: [docs/architecture.md](docs/architecture.md).
 
 - Email links work once, expire (24 hours to confirm an address, 30 minutes to reset a password) and are stored hashed. Asking for a reset never reveals whether an account exists.
 
-Known gaps: virus scanning needs a ClamAV server (`CLAMAV_HOST`) and is off without one, and backups have not been tested yet. See the [threat model](docs/threat-model.md) and [incident runbook](docs/incident-runbook.md).
+Known gaps: virus scanning needs a ClamAV server (`CLAMAV_HOST`) and is off without one, and the [backup drill](docs/backups.md) has not been done on production data yet. See the [threat model](docs/threat-model.md) and [incident runbook](docs/incident-runbook.md).
 
 ## Run it locally
 

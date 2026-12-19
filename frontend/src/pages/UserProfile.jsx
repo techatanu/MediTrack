@@ -243,7 +243,7 @@ const UserProfile = () => {
 
                     <SessionList />
 
-                    {features.privacy && user && <PrivacySettings twoFactorEnabled={user.twoFactorEnabled} />}
+                    {features.privacy && user && <PrivacySettings twoFactorEnabled={user.twoFactorEnabled} remindersEnabled={features.records ? user.remindersEnabled : undefined} />}
                 </div>
             </div>
         </div>

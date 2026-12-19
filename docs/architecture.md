@@ -17,6 +17,16 @@ Never commit populated `.env` files or use real patient data for demos or tests.
 
 See also the [threat model](threat-model.md) and the [incident runbook](incident-runbook.md).
 
+## Background jobs
+
+The API's own process runs them by default. With `REDIS_URL` they go through BullMQ and survive restarts, and with `RUN_JOBS=false` a separate worker (`npm run worker`) does them, as in Docker. A job is tried three times, waiting longer each time. The database records what is left to do, and a check every 10 minutes picks up anything that was lost.
+
+- `readFile`: reads the text inside a PDF for search. A file that can't be read shows why on the record, with a "Try again" button.
+- `reminders`: emails people the day before a follow-up, between 9:00 and midnight in India.
+- `tidyUp`: deletes files that were uploaded but never saved, and finds PDFs still to be read.
+
+Render's free server sleeps when nobody uses it, and no jobs run then. A reminder is missed if it sleeps from 9:00 to midnight.
+
 ## Data model
 
 With `DATA_MODEL=v1` (the default), a Report holds its details and at most one file. With `v2`:

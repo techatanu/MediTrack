@@ -3,6 +3,8 @@ import { Readable } from 'node:stream';
 import * as doctors from '../repositories/doctors.js';
 import * as profiles from '../repositories/profiles.js';
 import * as reports from '../repositories/reports.js';
+import { retryFile } from '../repositories/reportsV2.js';
+import { readSoon } from '../jobs/index.js';
 import HttpError from '../utils/httpError.js';
 import definedOnly from '../utils/definedOnly.js';
 import { detectFileType, mimeTypeForFormat, UNSUPPORTED_FILE_MESSAGE } from '../utils/fileType.js';
@@ -65,6 +67,16 @@ export const getReportPage = async (req, res) => {
   res.json({ data: linkTo(page) });
 };
 
+export const retryReportPage = async (req, res) => {
+  const { id, fileId } = req.valid.params;
+  if (!(await retryFile(req.user, id, fileId))) throw new HttpError(404, 'File not found');
+  await readSoon([fileId]);
+  res.status(202).end();
+};
+
+const readNewFiles = ({ files = [] }) =>
+  readSoon(files.filter((f) => f.status === 'processing').map((f) => f.id));
+
 export const createReport = async (req, res) => {
   const { uploads, ...fields } = req.valid.body;
 
@@ -78,6 +90,7 @@ export const createReport = async (req, res) => {
       reports.create(req.user, { ...fields, files })
     );
     await audit(req, 'record.create', { record: report._id });
+    await readNewFiles(report);
     return res.status(201).json({ data: report });
   }
 
@@ -110,6 +123,7 @@ export const createReport = async (req, res) => {
   }
 
   await audit(req, 'record.create', { record: report._id });
+  await readNewFiles(report);
   res.status(201).json({ data: report });
 };
 

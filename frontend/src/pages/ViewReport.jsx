@@ -5,6 +5,7 @@ import AppLayout from '../components/AppLayout';
 import Button from '../components/Button';
 import ConfirmDialog from '../components/ConfirmDialog';
 import RecordPage from '../components/RecordPage';
+import ReadStatus from '../components/ReadStatus';
 import { recordType } from '../constants/records';
 import { useAuth } from '../contexts/AuthContext';
 import { useFamily } from '../contexts/FamilyContext';
@@ -97,6 +98,7 @@ const ViewReport = () => {
               heading={pages.length > 1 ? `Page ${i + 1} of ${pages.length}` : 'File'}
               fileName={`${record.title}${pages.length > 1 ? ` ${i + 1}` : ''}`}
               getFile={() => downloadReportFile(id, page.id)}
+              note={page.id && <ReadStatus recordId={id} file={page} />}
             />
           ))}
         </section>

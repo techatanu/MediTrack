@@ -1,5 +1,6 @@
 // DATA_MODEL=v1: one Report document holds the details and at most one file.
 import File from '../models/File.js';
+import PageText from '../models/PageText.js';
 import Record from '../models/Record.js';
 import Report from '../models/Report.js';
 import { ownedCollection } from './owned.js';
@@ -8,6 +9,7 @@ import { DOCTOR_FIELDS, idIn, listPage, titleMap } from './listPage.js';
 const reports = ownedCollection(Report);
 const copiedRecords = ownedCollection(Record);
 const copiedFiles = ownedCollection(File);
+const copiedTexts = ownedCollection(PageText);
 
 export const list = (user, query) => listPage(reports, user, query);
 
@@ -30,6 +32,7 @@ export const create = async (user, { files = [], ...fields }) =>
 // the next v2 start copies the report again, and never brings back one that was deleted.
 const discardCopy = async (user, id) => {
   await copiedFiles.removeMany(user, { record: id });
+  await copiedTexts.removeMany(user, { record: id });
   await copiedRecords.remove(user, id);
 };
 

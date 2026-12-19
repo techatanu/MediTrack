@@ -13,6 +13,7 @@ const recordSchema = new mongoose.Schema({
   doctor: { type: mongoose.Schema.Types.ObjectId, ref: 'Doctor' },
   tags: { type: [String], default: undefined },
   followUpDate: Date,
+  reminderSentFor: Date, // the follow-up date we last sent a reminder for
   createdAt: { type: Date, default: Date.now },
 });
 
@@ -24,5 +25,7 @@ recordSchema.index({ user: 1, category: 1, createdAt: -1, _id: -1 });
 recordSchema.index({ user: 1, profile: 1, createdAt: -1, _id: -1 });
 recordSchema.index({ user: 1, profile: 1, reportDate: -1, _id: -1 });
 recordSchema.index({ user: 1, doctor: 1 });
+
+recordSchema.index({ followUpDate: 1 }, { sparse: true });
 
 export default mongoose.model('Record', recordSchema);

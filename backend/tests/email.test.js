@@ -1,5 +1,6 @@
 import { jest } from '@jest/globals';
 import request from 'supertest';
+import { logger } from '../src/utils/logger.js';
 import app from '../src/app.js';
 import EmailToken from '../src/models/EmailToken.js';
 import User from '../src/models/User.js';
@@ -60,7 +61,7 @@ describe('verifying an email address', () => {
   });
 
   test('signup still works when the email provider is down, and logs no address', async () => {
-    const log = jest.spyOn(console, 'error').mockImplementation(() => {});
+    const log = jest.spyOn(logger, 'error').mockImplementation(() => {});
     jest.spyOn(globalThis, 'fetch').mockRejectedValue(new Error('down: ada@example.com'));
     const res = await post('signup', { firstName: 'Ada', email: 'ada@example.com', password: 'analytical-engine', privacyVersion: '2026-12' });
     expect(res.status).toBe(201);
@@ -79,7 +80,7 @@ describe('verifying an email address', () => {
   test('resend reports a provider failure and sends nothing once verified', async () => {
     const { token, message } = await signUp();
     const fetch = jest.spyOn(globalThis, 'fetch').mockResolvedValue(new Response('', { status: 500 }));
-    jest.spyOn(console, 'error').mockImplementation(() => {});
+    jest.spyOn(logger, 'error').mockImplementation(() => {});
     expect((await post('verify-email/resend', {}, token)).status).toBe(503);
 
     await post('verify-email', { token: tokenIn(message) });

@@ -40,6 +40,15 @@ export const acceptPrivacy = async (req, res) => {
   res.status(204).end();
 };
 
+export const setReminders = async (req, res) => {
+  const user = await User.findByIdAndUpdate(
+    req.user.id,
+    { remindersOff: !req.valid.body.enabled },
+    { returnDocument: 'after' }
+  );
+  res.json({ data: user.toProfile() });
+};
+
 export const getStorageUse = async (req, res) => {
   res.json({ data: await storageUse(req.user.id) });
 };

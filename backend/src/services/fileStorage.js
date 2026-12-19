@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { Readable } from 'node:stream';
 import cloudinary from '../config/cloudinary.js';
 import { env } from '../config/env.js';
+import { errorInfo, logger } from '../utils/logger.js';
 import * as local from './localStorage.js';
 
 const FOLDER = 'meditrack_reports';
@@ -113,5 +114,5 @@ export const makeFilePrivate = async (file) => {
 
 // Logs only the operation and error class — Cloudinary errors can echo request details.
 export const logStorageError = (operation, err) => {
-  console.error(`[storage] ${operation} failed: ${err?.name || 'Error'}${err?.http_code ? ` (${err.http_code})` : ''}`);
+  logger.error({ operation, ...errorInfo(err) }, 'Storage failed');
 };

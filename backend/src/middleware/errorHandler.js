@@ -1,5 +1,8 @@
 import mongoose from 'mongoose';
+import { reportError } from '../services/errorTracking.js';
 import HttpError from '../utils/httpError.js';
+import { errorInfo, logger } from '../utils/logger.js';
+import { safePath } from './requestLog.js';
 
 // Translates known error types into client-safe HttpErrors. Anything unrecognised
 // becomes a generic 500 so internals never leak to the client.
@@ -41,9 +44,11 @@ export const errorHandler = (err, req, res, next) => {
   const httpError = toHttpError(err);
 
   if (httpError.status >= 500) {
-    // Error type and stack frames only: messages can echo request data, and this is health data.
-    const frames = err?.stack ? `\n${err.stack.split('\n').slice(1, 6).join('\n')}` : '';
-    console.error(`[${req.method} ${req.path}] ${err?.name || 'Error'}${err?.code ? ` (${err.code})` : ''} -> ${httpError.status}${frames}`);
+    logger.error(
+      { requestId: req.id, method: req.method, path: safePath(req.path), status: httpError.status, ...errorInfo(err) },
+      'Request failed'
+    );
+    reportError(err, { requestId: req.id });
   }
 
   if (res.headersSent) return next(err);

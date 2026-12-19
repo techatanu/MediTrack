@@ -1,6 +1,7 @@
 // DATA_MODEL=v2: a Record holds the details and its Files hold the uploads.
 import mongoose from 'mongoose';
 import File from '../models/File.js';
+import PageText from '../models/PageText.js';
 import Record from '../models/Record.js';
 import Report from '../models/Report.js';
 import { parseLegacyFileUrl } from '../utils/legacyFileUrl.js';
@@ -10,6 +11,7 @@ import { ensureSelfProfile } from './profiles.js';
 
 const records = ownedCollection(Record);
 const files = ownedCollection(File);
+const pageTexts = ownedCollection(PageText);
 const oldReports = ownedCollection(Report);
 
 // Type and size only, never where the file is stored.
@@ -18,13 +20,18 @@ const describeFile = ({ mimeType, format, bytes }) => ({ mimeType, format, bytes
 // `file` and `fileUrl` describe the first page, as in v1; `files` lists every page.
 const toReport = (record, pages = []) => {
   const { stored, legacyUrl } = pages[0] ?? {};
+  const details = record.toJSON();
+  delete details.reminderSentFor;
   return {
-    ...record.toJSON(),
+    ...details,
     ...(stored && { file: describeFile(stored) }),
     ...(legacyUrl && { fileUrl: legacyUrl }),
     files: pages.map((page) => ({
       id: String(page._id),
       ...describeFile(page.stored ?? parseLegacyFileUrl(page.legacyUrl) ?? {}),
+      status: page.status,
+      ...(page.problem && { problem: page.problem }),
+      ...(page.pageCount && { pageCount: page.pageCount }),
     })),
   };
 };
@@ -49,7 +56,9 @@ const withFiles = async (user, record) => {
 };
 
 export const list = async (user, query) => {
-  const page = await listPage(records, user, query);
+  const page = await listPage(records, user, query, (filter) =>
+    pageTexts.find(user, filter).distinct('record')
+  );
   const byRecord = await filesOf(user, page.reports.map((r) => r._id));
   return { ...page, reports: page.reports.map((r) => toReport(r, byRecord.get(String(r._id)))) };
 };
@@ -77,6 +86,16 @@ export const getStoredPage = async (user, id, fileId) => {
   return page && { file: page.stored, fileUrl: page.legacyUrl };
 };
 
+/** Puts a file that couldn't be read back in line. @returns {Promise<boolean>} false if not found */
+export const retryFile = async (user, id, fileId) =>
+  (
+    await files.updateMany(
+      user,
+      { _id: fileId, record: id, status: 'failed' },
+      { $set: { status: 'processing' }, $unset: { problem: 1, readAt: 1 } }
+    )
+  ).matchedCount === 1;
+
 /** `files`: [{ stored, sha256 }] in page order. */
 export const create = async (user, { files: pages = [], profile, ...fields }) => {
   const record = await records.create(user, {
@@ -87,7 +106,13 @@ export const create = async (user, { files: pages = [], profile, ...fields }) =>
     try {
       await files.createMany(
         user,
-        pages.map((page, position) => ({ ...page, position, record: record._id }))
+        pages.map((page, position) => ({
+          ...page,
+          position,
+          record: record._id,
+          // Its text is read in the background; see jobs/readFile.js.
+          status: page.stored.mimeType === 'application/pdf' ? 'processing' : 'ready',
+        }))
       );
     } catch (err) {
       await files.removeMany(user, { record: record._id });
@@ -108,6 +133,7 @@ export const remove = async (user, id) => {
   // copied again at the next start. The record goes last, so a failure can be retried.
   await oldReports.remove(user, id);
   await files.removeMany(user, { record: id });
+  await pageTexts.removeMany(user, { record: id }); // after the files; see jobs/readFile.js
   return records.remove(user, id);
 };
 

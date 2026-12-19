@@ -55,8 +55,9 @@ export const photo = async (page, name) => {
   });
   return { name, mimeType: 'image/png', buffer: Buffer.from(base64, 'base64') };
 };
-export const pdf = (name) => ({
+/** A one-page PDF with `text` on it. */
+export const pdf = (name, text = 'Test') => ({
   name,
   mimeType: 'application/pdf',
-  buffer: Buffer.from(`%PDF-1.4\n1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj\n2 0 obj<</Type/Pages/Kids[3 0 R]/Count 1>>endobj\n3 0 obj<</Type/Page/Parent 2 0 R/MediaBox[0 0 200 200]>>endobj\ntrailer<</Root 1 0 R>>\n% ${name} ${Math.random()}`),
+  buffer: Buffer.from(`%PDF-1.4\n1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj\n2 0 obj<</Type/Pages/Kids[3 0 R]/Count 1>>endobj\n3 0 obj<</Type/Page/Parent 2 0 R/MediaBox[0 0 200 200]/Resources<</Font<</F1 4 0 R>>>>/Contents 5 0 R>>endobj\n4 0 obj<</Type/Font/Subtype/Type1/BaseFont/Helvetica>>endobj\n5 0 obj<</Length ${`BT /F1 12 Tf 10 100 Td (${text}) Tj ET`.length}>>\nstream\nBT /F1 12 Tf 10 100 Td (${text}) Tj ET\nendstream endobj\ntrailer<</Root 1 0 R>>\n% ${name} ${Math.random()}`),
 });

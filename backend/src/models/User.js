@@ -46,6 +46,8 @@ const userSchema = new mongoose.Schema({
         select: false
     },
 
+    remindersOff: Boolean, // follow-up emails
+
     dateOfBirth: {
         type: Date,
         required: false
@@ -91,6 +93,7 @@ userSchema.methods.toProfile = function () {
         bloodGroup: this.bloodGroup,
         height: this.height,
         weight: this.weight,
+        remindersEnabled: !this.remindersOff,
         twoFactorEnabled: this.twoFactorEnabled,
         createdAt: this.createdAt
     };

@@ -25,6 +25,11 @@ const envSchema = z.object({
   // A ClamAV server that checks every file before it can be opened. Off if not set.
   CLAMAV_HOST: z.string().trim().optional(),
   CLAMAV_PORT: z.coerce.number().int().positive().default(3310),
+  // Keeps background jobs and rate-limit counters across restarts and servers.
+  REDIS_URL: z.string().trim().optional(),
+  // false: src/worker.js runs the background jobs instead of the API.
+  RUN_JOBS: z.enum(['true', 'false']).default('true').transform((v) => v === 'true'),
+  SENTRY_DSN: z.url().optional(), // error reports, without any user data
   FRONTEND_URL: z.url().optional(),
   // Email. Without these the app runs, but can't verify addresses or reset passwords.
   BREVO_API_KEY: z.string().trim().optional(),

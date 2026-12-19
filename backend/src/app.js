@@ -13,6 +13,9 @@ import shareRoutes from './routes/shares.js';
 import sharedRoutes from './routes/shared.js';
 import uploadRoutes from './routes/uploads.js';
 import doctorRoutes from './routes/doctors.js';
+import requestLog from './middleware/requestLog.js';
+import clientErrorRoutes from './routes/clientErrors.js';
+import { logger } from './utils/logger.js';
 import { errorHandler, notFoundHandler } from './middleware/errorHandler.js';
 
 // Defence in depth against query-operator injection: any `$`-key object reaching a
@@ -22,6 +25,7 @@ mongoose.set('sanitizeFilter', true);
 const app = express();
 app.set('trust proxy', env.TRUST_PROXY);
 
+app.use(requestLog);
 app.use(helmet());
 app.use(cors({
   origin: (origin, callback) => {
@@ -29,7 +33,7 @@ app.use(cors({
     if (!origin || isAllowedOrigin(origin)) {
       return callback(null, true);
     }
-    console.warn('Blocked by CORS:', origin);
+    logger.warn('Blocked a request from another site');
     callback(null, false);
   },
   methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
@@ -45,6 +49,7 @@ app.use(express.urlencoded({ extended: true, limit: '1mb' }));
 app.use('/api/users', userRoutes);
 app.use('/api/reports', reportRoutes);
 app.use('/api/doctors', doctorRoutes);
+app.use('/api/client-errors', clientErrorRoutes);
 if (env.DATA_MODEL === 'v2') {
   app.use('/api/profiles', profileRoutes);
   app.use('/api/uploads', uploadRoutes);
@@ -57,6 +62,7 @@ const health = (req, res) => {
   res.json({
     data: {
       status: 'ok',
+      database: mongoose.connection.readyState === 1 ? 'connected' : 'disconnected',
       commit: process.env.RENDER_GIT_COMMIT, // set by Render
       timestamp: new Date().toISOString(),
     },

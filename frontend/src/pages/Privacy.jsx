@@ -14,7 +14,7 @@ const Privacy = () => (
       <thead><tr><th>What</th><th>Why</th></tr></thead>
       <tbody>
         <tr><td>Your name, email address and password (scrambled, so we can’t read it)</td><td>To let you log in, and to email you about your account</td></tr>
-        <tr><td>The papers you upload, and the details, notes and tags you add</td><td>To store them, search them and show them to you</td></tr>
+        <tr><td>The papers you upload, and the details, notes and tags you add</td><td>To store them, search them and show them to you. Our server reads the text inside PDFs so that search can find it</td></tr>
         <tr><td>Family profiles and health cards you fill in</td><td>To keep each person’s records apart, and for emergencies</td></tr>
         <tr><td>A history of logins, views, downloads and shares, with the time, the browser, and a scrambled form of the internet address</td><td>So you can see who opened your records, and to investigate misuse. Kept for about 13 months</td></tr>
       </tbody>
@@ -22,7 +22,7 @@ const Privacy = () => (
     <p>We don’t sell your data, show ads, or use your records to train AI. No AI reads your records. If we add an AI feature, it will be off until you turn it on, after a separate notice.</p>
 
     <h2>Who else handles it</h2>
-    <p>These companies run the service for us: Vercel (the website), Render (the server), MongoDB Atlas (the database), Cloudinary (the files) and Brevo (emails: your address only, never your records). Their servers may be outside India.</p>
+    <p>These companies run the service for us: Vercel (the website), Render (the server), MongoDB Atlas (the database), Cloudinary (the files) and Brevo (emails: your address, and the date of a follow-up if you want reminders, never what your records say). Their servers may be outside India.</p>
     <p>People you give a share link to can see the records you chose, until the link ends or you turn it off.</p>
 
     <h2>Children</h2>

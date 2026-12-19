@@ -99,3 +99,15 @@ test('keeps a parent’s records apart, and deletes them with the profile', asyn
   await page.goto('/reports');
   await expect(page.getByRole('heading', { name: 'No records yet' })).toBeVisible();
 });
+
+test('finds a record by words inside its PDF, read by the background worker', async ({ page }) => {
+  await signUp(page);
+  await page.goto('/upload');
+  await page.getByLabel('Choose files').setInputFiles(pdf('scan.pdf', 'Haemoglobin low'));
+  await page.getByRole('button', { name: 'Save record' }).click();
+  await expect(page.getByRole('heading', { name: 'scan' })).toBeVisible();
+  await expect(async () => {
+    await page.goto('/reports?search=haemoglobin');
+    await expect(page.getByRole('link', { name: /scan/ })).toBeVisible({ timeout: 1500 });
+  }).toPass({ timeout: 20_000 });
+});

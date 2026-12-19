@@ -9,7 +9,7 @@ import PdfPages from './PdfPages';
 const EXTENSIONS = { 'application/pdf': 'pdf', 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' };
 
 /** One file of a record: preview and download. `getFile` returns its contents as a Blob. */
-const RecordPage = ({ heading, fileName, getFile }) => {
+const RecordPage = ({ heading, fileName, getFile, note }) => {
   const toast = useToast();
   const [file, setFile] = useState(null);
   const [error, setError] = useState('');
@@ -45,6 +45,7 @@ const RecordPage = ({ heading, fileName, getFile }) => {
           <Download size={18} aria-hidden /> Download
         </Button>
       </div>
+      {note}
       {error ? (
         <p className="notice-error" role="alert">{error}</p>
       ) : !file ? (

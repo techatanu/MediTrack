@@ -20,6 +20,10 @@ jobs:
       run:
         working-directory: backend
     services:
+      redis:
+        image: redis:8-alpine
+        ports:
+          - 6379:6379
       clamav:
         image: clamav/clamav:1.4
         ports:
@@ -43,6 +47,7 @@ jobs:
       - run: npm test
         env:
           REAL_CLAMAV_HOST: '' # the stand-in scanner
+          TEST_REDIS_URL: redis://localhost:6379
       # Again with a real ClamAV, which must catch the EICAR test virus.
       - run: npm test -- tests/malwareScan.test.js
         env:
@@ -103,5 +108,17 @@ jobs:
           WEB_SCRIPT: serve
       - run: npm run test:e2e
         working-directory: frontend
+      # A real drill: back up the database the browser tests just filled, restore it, compare.
+      - run: |
+          drill() { docker compose exec -T -e MONGO_URI=mongodb://localhost:27017 -e BACKUP_PASSWORD=ci-only mongo "$@"; }
+          docker compose cp scripts mongo:/scripts
+          drill bash /scripts/backup.sh /tmp/backup.enc
+          drill bash -c '! grep -q "@example.com" /tmp/backup.enc'
+          drill bash /scripts/restore.sh /tmp/backup.enc meditrack restored
+          drill mongosh --quiet --eval '
+            const hash = (name) => db.getSiblingDB(name).runCommand({ dbHash: 1, collections: ["users", "records", "files", "doctors", "profiles"] }).collections;
+            const [before, after] = [hash("meditrack"), hash("restored")];
+            printjson({ users: db.getSiblingDB("restored").users.countDocuments(), same: JSON.stringify(before) === JSON.stringify(after) });
+            if (!Object.keys(before).length || JSON.stringify(before) !== JSON.stringify(after)) quit(1);'
       - if: failure()
         run: docker compose logs

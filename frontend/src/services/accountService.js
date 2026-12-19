@@ -6,6 +6,8 @@ export const acceptPrivacy = async () => {
 };
 export const listConsents = async () => (await api.get('/users/consents')).data.data;
 
+export const setReminders = async (enabled) => (await api.put('/users/reminders', { enabled })).data.data;
+
 /** @returns {Promise<{ used: number, limit: number }>} in bytes */
 export const getStorageUse = async () => (await api.get('/users/storage')).data.data;
 

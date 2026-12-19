@@ -15,6 +15,7 @@ import {
   getReportById,
   getReportFile,
   getReportPage,
+  retryReportPage,
   createReport,
   updateReport,
   deleteReport
@@ -32,6 +33,7 @@ router.get('/:id', validate({ params: idParams }), getReportById);
 router.get('/:id/file', fileLinkLimiter, validate({ params: idParams }), getReportFile);
 if (env.DATA_MODEL === 'v2') {
   router.get('/:id/files/:fileId', fileLinkLimiter, validate({ params: pageParams }), getReportPage);
+  router.post('/:id/files/:fileId/retry', uploadLimiter, validate({ params: pageParams }), retryReportPage);
 }
 router.put('/:id', validate({ params: idParams, body: updateReportSchema }), updateReport);
 router.delete('/:id', validate({ params: idParams }), deleteReport);

@@ -14,6 +14,8 @@ Object.assign(process.env, {
   DATA_MODEL: 'v1',
   STORAGE_DIR: '',
   CLAMAV_HOST: '',
+  REDIS_URL: '',
+  SENTRY_DSN: '',
   STORAGE_QUOTA_MB: '500',
 });
 
