@@ -21,8 +21,8 @@ export const getStoredFiles = async (user, action, id) => {
   return file || fileUrl ? [{ file, fileUrl }] : [];
 };
 
-export const create = async (user, fields) =>
-  (await reports.create(user, fields)).populate('doctor', DOCTOR_FIELDS);
+export const create = async (user, { files = [], ...fields }) =>
+  (await reports.create(user, { ...fields, file: files[0]?.stored })).populate('doctor', DOCTOR_FIELDS);
 
 // If v2 ever started, it copied the reports. A copy that no longer matches is discarded, so
 // the next v2 start copies the report again, and never brings back one that was deleted.

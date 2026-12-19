@@ -16,5 +16,6 @@ const fileSchema = new mongoose.Schema({
 });
 
 fileSchema.index({ user: 1, record: 1, position: 1 });
+fileSchema.index({ user: 1, sha256: 1 }); // finding duplicates
 
 export default mongoose.model('File', fileSchema);

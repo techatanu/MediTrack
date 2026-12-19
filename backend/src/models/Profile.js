@@ -8,7 +8,8 @@ const profileSchema = new mongoose.Schema({
     enum: ['self', 'parent', 'spouse', 'child', 'sibling', 'other'],
     required: true,
   },
-  // For 'self' the name and health details are on User, so they aren't kept in two places.
+  slot: { type: Number, required: true },
+  // For 'self' the name, birth date, gender and blood group are on User, so they aren't kept in two places.
   name: {
     type: String,
     required() {
@@ -18,14 +19,17 @@ const profileSchema = new mongoose.Schema({
   dateOfBirth: Date,
   gender: { type: String, enum: ['Male', 'Female', 'Other'] },
   bloodGroup: String,
+  // The rest of the health card. Filled in by the user, for emergencies.
+  allergies: { type: [String], default: undefined },
+  conditions: { type: [String], default: undefined },
+  medicines: { type: [String], default: undefined },
+  emergencyContact: { type: { name: String, phone: String }, default: undefined, _id: false },
   createdAt: { type: Date, default: Date.now },
 });
 
-// Also the index for listing an account's profiles.
-profileSchema.index({ user: 1, relationship: 1 });
-profileSchema.index(
-  { user: 1 },
-  { name: 'one_self_per_user', unique: true, partialFilterExpression: { relationship: 'self' } }
-);
+// Each account has a fixed number of slots, and 'self' always takes slot 0. The unique index
+// is what enforces both limits when requests arrive together.
+export const MAX_PROFILES = 6;
+profileSchema.index({ user: 1, slot: 1 }, { unique: true });
 
 export default mongoose.model('Profile', profileSchema);

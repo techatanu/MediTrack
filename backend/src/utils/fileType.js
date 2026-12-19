@@ -41,5 +41,8 @@ export const detectFileType = (buffer) => {
   return type ? { format: type.format, mimeType: type.mimeType } : null;
 };
 
+export const formatForMimeType = (mimeType) =>
+  FILE_TYPES.find((t) => t.mimeType === mimeType)?.format;
+
 export const mimeTypeForFormat = (format) =>
   FILE_TYPES.find((t) => t.extensions.includes(String(format).toLowerCase()))?.mimeType;

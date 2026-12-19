@@ -7,6 +7,9 @@ import { env } from './config/env.js';
 import { isAllowedOrigin } from './config/origins.js';
 import userRoutes from './routes/users.js';
 import reportRoutes from './routes/reports.js';
+import localFileRoutes from './routes/localFiles.js';
+import profileRoutes from './routes/profiles.js';
+import uploadRoutes from './routes/uploads.js';
 import doctorRoutes from './routes/doctors.js';
 import { errorHandler, notFoundHandler } from './middleware/errorHandler.js';
 
@@ -40,6 +43,11 @@ app.use(express.urlencoded({ extended: true, limit: '1mb' }));
 app.use('/api/users', userRoutes);
 app.use('/api/reports', reportRoutes);
 app.use('/api/doctors', doctorRoutes);
+if (env.DATA_MODEL === 'v2') {
+  app.use('/api/profiles', profileRoutes);
+  app.use('/api/uploads', uploadRoutes);
+}
+if (env.STORAGE_DIR) app.use('/api/local-files', localFileRoutes);
 
 const health = (req, res) => {
   res.json({

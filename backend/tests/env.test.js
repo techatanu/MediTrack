@@ -51,6 +51,12 @@ describe('parseEnv', () => {
     expect(parseEnv({ ...valid, DATA_MODEL: 'v3' }).ok).toBe(false);
   });
 
+  test('refuses local file storage in production', () => {
+    const config = { ...valid, STORAGE_DIR: './files' };
+    expect(parseEnv(config).ok).toBe(true);
+    expect(parseEnv({ ...config, NODE_ENV: 'production' }).errors[0]).toMatch(/^STORAGE_DIR/);
+  });
+
   test('rejects a short JWT secret without echoing it', () => {
     const result = parseEnv({ ...valid, JWT_SECRET: 'supersecretkey' });
     expect(result.errors).toEqual(['JWT_SECRET must be at least 32 characters']);

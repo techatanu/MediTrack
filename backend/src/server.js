@@ -2,6 +2,7 @@ import { env } from './config/env.js';
 import connectDB from './config/db.js';
 import app from './app.js';
 import { copyReportsToRecords, describeResult } from './migrations/reportsToRecords.js';
+import { removeStaleUploads } from './services/uploads.js';
 import { isEmailConfigured } from './services/emailProvider.js';
 
 await connectDB();
@@ -14,6 +15,13 @@ if (env.DATA_MODEL === 'v2') {
     console.error('Not starting: some reports could not be copied safely. Nothing was deleted.');
     process.exit(1);
   }
+}
+
+if (env.DATA_MODEL === 'v2') {
+  const cleanUp = () =>
+    removeStaleUploads().catch((err) => console.error(`Upload cleanup failed: ${err.name}`));
+  cleanUp();
+  setInterval(cleanUp, 60 * 60 * 1000).unref();
 }
 
 app.listen(env.PORT, () => {

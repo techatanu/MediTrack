@@ -1,6 +1,7 @@
+import { createHash } from 'node:crypto';
 import { detectFileType, isAllowedDeclaredType } from '../src/utils/fileType.js';
 import { parseLegacyFileUrl } from '../src/utils/legacyFileUrl.js';
-import { getSignedUrl, SIGNED_URL_TTL_SECONDS } from '../src/services/fileStorage.js';
+import { createUploadTarget, getSignedUrl, SIGNED_URL_TTL_SECONDS } from '../src/services/fileStorage.js';
 
 describe('detectFileType', () => {
   test.each([
@@ -82,4 +83,16 @@ describe('getSignedUrl (real Cloudinary SDK, no network)', () => {
     expect(expires - before).toBeLessThanOrEqual(SIGNED_URL_TTL_SECONDS + 2);
     expect(expiresAt.getTime()).toBe(expires * 1000);
   });
+});
+
+test('createUploadTarget signs the file id, privacy and types', () => {
+  const { url, fields } = createUploadTarget('meditrack_reports/new');
+  expect(url).toBe('https://api.cloudinary.com/v1_1/test-cloud/image/upload');
+  const { signature, api_key: apiKey, ...signed } = fields;
+  expect(signed).toMatchObject({ public_id: 'meditrack_reports/new', type: 'authenticated', allowed_formats: 'pdf,jpg,png,webp' });
+  expect(apiKey).toBe('test-key');
+  // Cloudinary's documented scheme: sorted key=value pairs, then the secret.
+  const text = Object.keys(signed).sort().map((k) => `${k}=${signed[k]}`).join('&');
+  expect(signature).toBe(createHash('sha1').update(`${text}test-secret`).digest('hex'));
+  expect(JSON.stringify(fields)).not.toContain('test-secret');
 });

@@ -1,6 +1,5 @@
 # Local development only: docker compose up
-# Accounts, doctors and record lists work with no setup. File upload needs real
-# Cloudinary keys: docker compose --env-file backend/.env up
+# Everything works with no accounts or keys: files are kept in a volume, emails in Mailpit.
 services:
   mongo:
     image: mongo:8.0
@@ -25,9 +24,11 @@ services:
     environment:
       MONGO_URI: mongodb://mongo:27017/meditrack
       JWT_SECRET: ${JWT_SECRET:-local-development-only-secret-do-not-deploy}
-      CLOUDINARY_CLOUD_NAME: ${CLOUDINARY_CLOUD_NAME:-not-configured}
-      CLOUDINARY_API_KEY: ${CLOUDINARY_API_KEY:-not-configured}
-      CLOUDINARY_API_SECRET: ${CLOUDINARY_API_SECRET:-not-configured}
+      CLOUDINARY_CLOUD_NAME: not-used
+      CLOUDINARY_API_KEY: not-used
+      CLOUDINARY_API_SECRET: not-used
+      STORAGE_DIR: /files
+      DATA_MODEL: v2
       FRONTEND_URL: http://localhost:5173
       MAILPIT_URL: http://mailpit:8025
       PORT: 5050
@@ -37,6 +38,7 @@ services:
     volumes:
       - ./backend:/app
       - api-modules:/app/node_modules
+      - api-files:/files
     ports:
       - 127.0.0.1:5050:5050
     depends_on:
@@ -74,4 +76,5 @@ services:
 volumes:
   mongo-data:
   api-modules:
+  api-files:
   web-modules:

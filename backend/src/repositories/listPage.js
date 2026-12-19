@@ -1,17 +1,28 @@
 import mongoose from 'mongoose';
 import escapeRegex from '../utils/escapeRegex.js';
 
+const ONE_DAY_MS = 24 * 60 * 60 * 1000;
 export const DOCTOR_FIELDS = 'name specialization hospital';
 
 /** One page of a user's reports, from either data model. `query` is a parsed listReportsQuery. */
 export const listPage = async (collection, user, query) => {
-  const { category, doctor, search, sort, page, limit } = query;
+  const { category, doctor, profile, tag, from, to, search, sort, page, limit } = query;
   const filter = {};
   if (category) filter.category = category;
   if (doctor) filter.doctor = doctor;
+  if (profile) filter.profile = profile;
+  if (tag) filter.tags = tag;
+  // trusted(): sanitizeFilter would otherwise neutralise these operators.
+  if (from || to) {
+    filter.reportDate = mongoose.trusted({
+      ...(from && { $gte: from }),
+      ...(to && { $lt: new Date(to.getTime() + ONE_DAY_MS) }), // the whole last day
+    });
+  }
   if (search) {
-    // trusted(): sanitizeFilter would otherwise neutralise this operator.
-    filter.title = mongoose.trusted({ $regex: escapeRegex(search), $options: 'i' });
+    // Matches part of a word, which a text index can't, and only reads this user's records.
+    const contains = () => mongoose.trusted({ $regex: escapeRegex(search), $options: 'i' });
+    filter.$or = [{ title: contains() }, { description: contains() }, { tags: contains() }];
   }
 
   const direction = sort.startsWith('-') ? -1 : 1;

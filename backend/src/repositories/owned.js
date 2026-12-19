@@ -12,6 +12,8 @@ export const ownedCollection = (Model) => {
   return {
     find: (user, filter) => Model.find(filterFor(user, 'read', filter)),
 
+    findOne: (user, filter) => Model.findOne(filterFor(user, 'read', filter)),
+
     count: (user, filter) => Model.countDocuments(filterFor(user, 'read', filter)),
 
     findById: async (user, action, id) => {
@@ -20,6 +22,9 @@ export const ownedCollection = (Model) => {
     },
 
     create: (user, fields) => Model.create({ ...fields, user: user.id }),
+
+    createMany: (user, list) =>
+      Model.insertMany(list.map((fields) => ({ ...fields, user: user.id }))),
 
     update: (user, id, fields) =>
       Model.findOneAndUpdate(

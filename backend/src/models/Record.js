@@ -1,4 +1,5 @@
 import mongoose from 'mongoose';
+import { RECORD_TYPES } from '../constants/records.js';
 
 // One visit or document of one person. Its pages and attachments are Files.
 const recordSchema = new mongoose.Schema({
@@ -7,7 +8,7 @@ const recordSchema = new mongoose.Schema({
   profile: { type: mongoose.Schema.Types.ObjectId, ref: 'Profile', required: true },
   title: { type: String, required: true },
   description: String,
-  category: { type: String, enum: ['Lab', 'Prescription'], required: true },
+  category: { type: String, enum: RECORD_TYPES, required: true },
   reportDate: { type: Date, required: true },
   doctor: { type: mongoose.Schema.Types.ObjectId, ref: 'Doctor' },
   tags: { type: [String], default: undefined },
@@ -20,6 +21,8 @@ const recordSchema = new mongoose.Schema({
 recordSchema.index({ user: 1, createdAt: -1, _id: -1 });
 recordSchema.index({ user: 1, reportDate: -1, _id: -1 });
 recordSchema.index({ user: 1, category: 1, createdAt: -1, _id: -1 });
+recordSchema.index({ user: 1, profile: 1, createdAt: -1, _id: -1 });
+recordSchema.index({ user: 1, profile: 1, reportDate: -1, _id: -1 });
 recordSchema.index({ user: 1, doctor: 1 });
 
 export default mongoose.model('Record', recordSchema);

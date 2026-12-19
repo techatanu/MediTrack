@@ -3,6 +3,7 @@ import mongoose from 'mongoose';
 import File from '../models/File.js';
 import Record from '../models/Record.js';
 import Report from '../models/Report.js';
+import { parseLegacyFileUrl } from '../utils/legacyFileUrl.js';
 import { DOCTOR_FIELDS, listPage } from './listPage.js';
 import { ownedCollection } from './owned.js';
 import { ensureSelfProfile } from './profiles.js';
@@ -11,13 +12,20 @@ const records = ownedCollection(Record);
 const files = ownedCollection(File);
 const oldReports = ownedCollection(Report);
 
-// The JSON clients already know: the first file's type and size, never where it is stored.
-const toReport = (record, [first] = []) => {
-  const { stored, legacyUrl } = first ?? {};
+// Type and size only, never where the file is stored.
+const describeFile = ({ mimeType, format, bytes }) => ({ mimeType, format, bytes });
+
+// `file` and `fileUrl` describe the first page, as in v1; `files` lists every page.
+const toReport = (record, pages = []) => {
+  const { stored, legacyUrl } = pages[0] ?? {};
   return {
     ...record.toJSON(),
-    ...(stored && { file: { mimeType: stored.mimeType, format: stored.format, bytes: stored.bytes } }),
+    ...(stored && { file: describeFile(stored) }),
     ...(legacyUrl && { fileUrl: legacyUrl }),
+    files: pages.map((page) => ({
+      id: String(page._id),
+      ...describeFile(page.stored ?? parseLegacyFileUrl(page.legacyUrl) ?? {}),
+    })),
   };
 };
 
@@ -55,13 +63,25 @@ export const getStoredFiles = async (user, action, id) => {
   return found.map(({ stored, legacyUrl }) => ({ file: stored, fileUrl: legacyUrl }));
 };
 
-export const create = async (user, { file, sha256, ...fields }) => {
-  const profile = await ensureSelfProfile(user.id);
-  const record = await records.create(user, { ...fields, profile: profile._id });
-  if (file) {
+export const getStoredPage = async (user, id, fileId) => {
+  const page = await files.findOne(user, { _id: fileId, record: id });
+  return page && { file: page.stored, fileUrl: page.legacyUrl };
+};
+
+/** `files`: [{ stored, sha256 }] in page order. */
+export const create = async (user, { files: pages = [], profile, ...fields }) => {
+  const record = await records.create(user, {
+    ...fields,
+    profile: profile ?? (await ensureSelfProfile(user.id))._id,
+  });
+  if (pages.length) {
     try {
-      await files.create(user, { record: record._id, stored: file, sha256 });
+      await files.createMany(
+        user,
+        pages.map((page, position) => ({ ...page, position, record: record._id }))
+      );
     } catch (err) {
+      await files.removeMany(user, { record: record._id });
       await records.remove(user, record._id);
       throw err;
     }
@@ -80,6 +100,17 @@ export const remove = async (user, id) => {
   await oldReports.remove(user, id);
   await files.removeMany(user, { record: id });
   return records.remove(user, id);
+};
+
+/** Ids of every record of one profile. */
+export const idsOfProfile = async (user, profileId) =>
+  (await records.find(user, { profile: profileId }).select('_id').lean()).map((r) => r._id);
+
+/** A record that already has exactly this file, or null. */
+export const findByHash = async (user, sha256) => {
+  const file = await files.findOne(user, { sha256 });
+  const record = file && (await records.findById(user, 'read', file.record));
+  return record && { id: String(record._id), title: record.title };
 };
 
 export const unlinkDoctor = (user, doctorId) =>

@@ -1,3 +1,4 @@
+import { features } from '../config/features.js';
 import HttpError from '../utils/httpError.js';
 import { signToken } from '../utils/token.js';
 import { REFRESH_COOKIE, clearRefreshCookie, setRefreshCookie } from '../utils/refreshCookie.js';
@@ -12,7 +13,7 @@ export const refresh = async (req, res) => {
 
   const { user, session, refreshToken } = result;
   if (refreshToken) setRefreshCookie(res, refreshToken, session.expiresAt);
-  res.json({ data: { user: user.toProfile(), token: signToken(user, session) } });
+  res.json({ data: { user: user.toProfile(), token: signToken(user, session), features } });
 };
 
 // Needs only the cookie, so it works after the access token has expired.

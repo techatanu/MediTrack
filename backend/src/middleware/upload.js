@@ -1,14 +1,14 @@
 import multer from 'multer';
+import { MAX_FILE_BYTES } from '../constants/records.js';
 import HttpError from '../utils/httpError.js';
 import { isAllowedDeclaredType, UNSUPPORTED_FILE_MESSAGE } from '../utils/fileType.js';
 
-export const MAX_UPLOAD_BYTES = 10 * 1024 * 1024;
 
 // Memory storage: the file is only sent to Cloudinary after the body and the file's
 // real type have been validated, so rejected requests never leave orphaned uploads.
 const upload = multer({
   storage: multer.memoryStorage(),
-  limits: { fileSize: MAX_UPLOAD_BYTES, files: 1, fields: 10, fieldSize: 20 * 1024 },
+  limits: { fileSize: MAX_FILE_BYTES, files: 1, fields: 10, fieldSize: 20 * 1024 },
   fileFilter: (req, file, cb) => {
     if (isAllowedDeclaredType(file.originalname, file.mimetype)) return cb(null, true);
     cb(new HttpError(400, UNSUPPORTED_FILE_MESSAGE));

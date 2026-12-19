@@ -12,6 +12,7 @@ Object.assign(process.env, {
   EMAIL_FROM: 'hello@meditrack.example',
   MAILPIT_URL: '',
   DATA_MODEL: 'v1',
+  STORAGE_DIR: '',
 });
 
 // The email provider's API is the only thing the app calls with fetch.

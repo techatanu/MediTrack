@@ -1,5 +1,6 @@
 import bcrypt from 'bcryptjs';
 import User from '../models/User.js';
+import { features } from '../config/features.js';
 import HttpError from '../utils/httpError.js';
 import { signToken } from '../utils/token.js';
 import { setRefreshCookie } from '../utils/refreshCookie.js';
@@ -19,7 +20,7 @@ const DUMMY_HASH = bcrypt.hashSync('timing-equalizer', 10);
 const signIn = async (req, res, user) => {
   const { session, refreshToken } = await startSession(user, req.get('User-Agent'));
   setRefreshCookie(res, refreshToken, session.expiresAt);
-  return { user: user.toProfile(), token: signToken(user, session) };
+  return { user: user.toProfile(), token: signToken(user, session), features };
 };
 
 export const signup = async (req, res) => {

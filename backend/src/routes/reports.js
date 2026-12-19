@@ -2,7 +2,8 @@ import express from 'express';
 import auth from '../middleware/auth.js';
 import validate from '../middleware/validate.js';
 import { uploadReportFile } from '../middleware/upload.js';
-import { idParams } from '../schemas/common.js';
+import { env } from '../config/env.js';
+import { idParams, objectId } from '../schemas/common.js';
 import {
   createReportSchema,
   updateReportSchema,
@@ -12,10 +13,13 @@ import {
   getReports,
   getReportById,
   getReportFile,
+  getReportPage,
   createReport,
   updateReport,
   deleteReport
 } from '../controllers/reportController.js';
+
+const pageParams = idParams.extend({ fileId: objectId() });
 
 const router = express.Router();
 
@@ -25,6 +29,9 @@ router.get('/', validate({ query: listReportsQuery }), getReports);
 router.post('/', uploadReportFile, validate({ body: createReportSchema }), createReport);
 router.get('/:id', validate({ params: idParams }), getReportById);
 router.get('/:id/file', validate({ params: idParams }), getReportFile);
+if (env.DATA_MODEL === 'v2') {
+  router.get('/:id/files/:fileId', validate({ params: pageParams }), getReportPage);
+}
 router.put('/:id', validate({ params: idParams, body: updateReportSchema }), updateReport);
 router.delete('/:id', validate({ params: idParams }), deleteReport);
 

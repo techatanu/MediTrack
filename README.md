@@ -63,11 +63,7 @@ cd MediTrack
 docker compose up
 ```
 
-Open http://localhost:5173. Emails the app sends appear at http://localhost:8025. Everything except file upload works without any setup. To upload files, copy `backend/.env.example` to `backend/.env`, add your Cloudinary keys, set a `JWT_SECRET`, and run:
-
-```bash
-docker compose --env-file backend/.env up
-```
+Open http://localhost:5173. Emails the app sends appear at http://localhost:8025. Nothing to set up: uploaded files stay in a Docker volume.
 
 ### Without Docker
 

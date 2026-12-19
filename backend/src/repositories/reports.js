@@ -6,6 +6,8 @@ import * as v2 from './reportsV2.js';
  * Reports, from whichever data model is switched on. Both return the same JSON.
  *   getStoredFiles(user, action, id): [{ file, fileUrl }] in page order, or null if there is
  *   no such report. `file` is private storage; `fileUrl` is an old public upload.
+ *   getStoredPage(user, id, fileId): one of them (v2 only).
  */
-export const { list, get, getStoredFiles, create, update, remove, unlinkDoctor } =
-  env.DATA_MODEL === 'v2' ? v2 : v1;
+const version = env.DATA_MODEL === 'v2' ? v2 : v1;
+export const { list, get, getStoredFiles, getStoredPage, create, update, remove, unlinkDoctor } =
+  version;

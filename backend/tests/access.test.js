@@ -11,15 +11,21 @@ const storage = {
   deleteFile: jest.fn(),
   getSignedUrl: jest.fn(() => ({ url: 'https://files.example/signed', expiresAt: new Date() })),
   logStorageError: jest.fn(),
+  newPublicId: () => 'new-file',
+  createUploadTarget: () => ({ url: 'https://files.example/up', fields: {} }),
 };
 jest.unstable_mockModule('../src/services/fileStorage.js', () => storage);
 const { default: app } = await import('../src/app.js');
 const { default: Doctor } = await import('../src/models/Doctor.js');
-const { seedReport, storedReport } = await import('./helpers/reports.js');
+const { isV2, seedReport, storedReport } = await import('./helpers/reports.js');
 const routers = {
   '/api/users': (await import('../src/routes/users.js')).default,
   '/api/reports': (await import('../src/routes/reports.js')).default,
   '/api/doctors': (await import('../src/routes/doctors.js')).default,
+  ...(isV2 && {
+    '/api/profiles': (await import('../src/routes/profiles.js')).default,
+    '/api/uploads': (await import('../src/routes/uploads.js')).default,
+  }),
 };
 
 beforeAll(connectTestDb);
@@ -41,6 +47,14 @@ const BY_ID = [
   { route: 'DELETE /api/users/sessions/:id', id: 'session', status: 404, owner: 204 },
   // The id goes in the body here.
   { route: 'POST /api/reports', body: (a) => ({ ...newReport, doctor: a.doctor }), status: 400, owner: 201 },
+  ...(isV2
+    ? [
+        { route: 'GET /api/reports/:id/files/:fileId', id: 'report', status: 404, owner: 200 },
+        { route: 'PUT /api/profiles/:id', id: 'profile', body: { allergies: ['x'] }, status: 404, owner: 200 },
+        { route: 'DELETE /api/profiles/:id', id: 'profile', status: 404, owner: 204 },
+        { route: 'POST /api/reports', body: (a) => ({ ...newReport, profile: a.profile }), status: 400, owner: 201 },
+      ]
+    : []),
 ];
 
 // Routes that act on whoever is logged in. B also sends A's ids, which must be ignored.
@@ -48,6 +62,19 @@ const OWN_DATA = [
   { route: 'GET /api/reports', status: 200 },
   { route: 'GET /api/reports', query: (a) => `?doctor=${a.doctor}`, status: 200 },
   { route: 'POST /api/reports', body: newReport, status: 201 },
+  ...(isV2
+    ? [
+        { route: 'GET /api/reports', query: (a) => `?profile=${a.profile}`, status: 200 },
+        { route: 'GET /api/profiles', status: 200 },
+        { route: 'POST /api/profiles', body: { name: 'New', relationship: 'child' }, status: 201 },
+        {
+          route: 'POST /api/uploads',
+          // A's own file, by hash: B must not learn that A has it.
+          body: { files: [{ mimeType: 'application/pdf', bytes: 10, sha256: 'a'.repeat(64) }] },
+          status: 201,
+        },
+      ]
+    : []),
   { route: 'GET /api/doctors', status: 200 },
   { route: 'POST /api/doctors', body: newDoctor, status: 201 },
   { route: 'GET /api/users/profile', status: 200 },
@@ -116,6 +143,13 @@ const setup = async () => {
     report: String(report._id),
     session: String(session._id),
   };
+  if (isV2) {
+    const { default: File } = await import('../src/models/File.js');
+    const { default: Profile } = await import('../src/models/Profile.js');
+    const file = await File.findOneAndUpdate({ record: report._id }, { sha256: 'a'.repeat(64) });
+    const profile = await Profile.create({ user: a.user._id, name: 'Aparna’s son', relationship: 'child', slot: 1 });
+    Object.assign(ids, { file: String(file._id), profile: String(profile._id) });
+  }
   return { a, b, ids };
 };
 
@@ -131,7 +165,7 @@ const everythingOf = async (userId) => {
 
 const send = ({ route, id, body = {}, query }, token, ids) => {
   const [method, path] = route.split(' ');
-  const url = path.replace(':id', ids[id]) + (query ? query(ids) : '');
+  const url = path.replace(':id', ids[id]).replace(':fileId', ids.file) + (query ? query(ids) : '');
   const payload = typeof body === 'function' ? body(ids) : body;
   const req = request(app)[method.toLowerCase()](url).set(bearer(token));
   return method === 'GET' ? req : req.send(payload);
@@ -188,6 +222,6 @@ describe.each(OWN_DATA)('$route', (testCase) => {
 
 test.each([...new Set([...BY_ID, ...OWN_DATA].map((c) => c.route))])('%s needs a login', async (route) => {
   const [method, path] = route.split(' ');
-  const url = path.replace(':id', String(new mongoose.Types.ObjectId()));
+  const url = path.replaceAll(/:\w+/g, String(new mongoose.Types.ObjectId()));
   expect((await request(app)[method.toLowerCase()](url)).status).toBe(401);
 });

@@ -1,20 +1,21 @@
 import { createHash } from 'node:crypto';
 import * as doctors from '../repositories/doctors.js';
+import * as profiles from '../repositories/profiles.js';
 import * as reports from '../repositories/reports.js';
 import HttpError from '../utils/httpError.js';
 import definedOnly from '../utils/definedOnly.js';
 import { detectFileType, mimeTypeForFormat, UNSUPPORTED_FILE_MESSAGE } from '../utils/fileType.js';
 import { parseLegacyFileUrl } from '../utils/legacyFileUrl.js';
 import { uploadFile, deleteFile, getSignedUrl, logStorageError } from '../services/fileStorage.js';
+import { deleteReportWithFiles } from '../services/records.js';
+import { useUploads } from '../services/uploads.js';
 
 const notFound = () => new HttpError(404, 'Report not found');
-const storageUnavailable = (action) =>
-  new HttpError(502, `Could not ${action} the file. Please try again.`);
-
-// A report may only link to a doctor owned by the same user.
-const assertCanLinkDoctor = async (user, doctorId) => {
-  if (!(await doctors.canLink(user, doctorId))) {
-    throw new HttpError(400, 'Doctor not found');
+// A report may only point to a doctor and a profile of the same user.
+const assertCanLink = async (user, { doctor, profile }) => {
+  if (doctor && !(await doctors.canLink(user, doctor))) throw new HttpError(400, 'Doctor not found');
+  if (profile && !(await profiles.get(user, 'link', profile))) {
+    throw new HttpError(400, 'Profile not found');
   }
 };
 
@@ -35,33 +36,43 @@ export const getReportById = async (req, res) => {
   res.json({ data: report });
 };
 
-// Returns a short-lived signed link to the report's file, after checking ownership.
+// A short-lived link to a file, once ownership has been checked.
+const linkTo = ({ file, fileUrl }) => {
+  if (file) return { ...getSignedUrl(file), mimeType: file.mimeType };
+  // Legacy public upload: the URL is already public, so there's nothing to sign.
+  const mimeType =
+    parseLegacyFileUrl(fileUrl)?.mimeType ?? mimeTypeForFormat(fileUrl.split('.').pop());
+  return { url: fileUrl, expiresAt: null, mimeType };
+};
+
 export const getReportFile = async (req, res) => {
   const files = await reports.getStoredFiles(req.user, 'read', req.valid.params.id);
   if (!files) throw notFound();
+  if (!files.length) throw new HttpError(404, 'This report has no file');
+  res.json({ data: linkTo(files[0]) });
+};
 
-  const [{ file, fileUrl } = {}] = files;
-  if (file) {
-    const { url, expiresAt } = getSignedUrl(file);
-    return res.json({ data: { url, expiresAt, mimeType: file.mimeType } });
-  }
-  if (fileUrl) {
-    // Legacy public upload: the URL is already public, so there's nothing to sign.
-    const mimeType = parseLegacyFileUrl(fileUrl)?.mimeType
-      ?? mimeTypeForFormat(fileUrl.split('.').pop());
-    return res.json({ data: { url: fileUrl, expiresAt: null, mimeType } });
-  }
-
-  throw new HttpError(404, 'This report has no file');
+export const getReportPage = async (req, res) => {
+  const { id, fileId } = req.valid.params;
+  const page = await reports.getStoredPage(req.user, id, fileId);
+  if (!page) throw new HttpError(404, 'File not found');
+  res.json({ data: linkTo(page) });
 };
 
 export const createReport = async (req, res) => {
-  const { title, description, category, reportDate, doctor } = req.valid.body;
+  const { uploads, ...fields } = req.valid.body;
 
   const fileType = req.file && detectFileType(req.file.buffer);
   if (req.file && !fileType) throw new HttpError(400, UNSUPPORTED_FILE_MESSAGE);
 
-  if (doctor) await assertCanLinkDoctor(req.user, doctor);
+  await assertCanLink(req.user, fields);
+
+  if (uploads?.length) {
+    const report = await useUploads(req.user, uploads, (files) =>
+      reports.create(req.user, { ...fields, files })
+    );
+    return res.status(201).json({ data: report });
+  }
 
   // Upload only after every check has passed.
   let file;
@@ -70,20 +81,16 @@ export const createReport = async (req, res) => {
       file = await uploadFile(req.file.buffer, fileType);
     } catch (err) {
       logStorageError('upload', err);
-      throw storageUnavailable('store');
+      throw new HttpError(502, 'Could not store the file. Please try again.');
     }
   }
 
   let report;
   try {
+    const sha256 = file && createHash('sha256').update(req.file.buffer).digest('hex');
     report = await reports.create(req.user, {
-      title,
-      description,
-      file,
-      sha256: req.file && createHash('sha256').update(req.file.buffer).digest('hex'),
-      category,
-      reportDate,
-      doctor
+      ...fields,
+      files: file ? [{ stored: file, sha256 }] : [],
     });
   } catch (err) {
     if (file) await deleteFile(file).catch((cleanupErr) => logStorageError('cleanup', cleanupErr));
@@ -96,7 +103,7 @@ export const createReport = async (req, res) => {
 export const updateReport = async (req, res) => {
   const updates = definedOnly(req.valid.body);
 
-  if (updates.doctor) await assertCanLinkDoctor(req.user, updates.doctor);
+  await assertCanLink(req.user, updates);
 
   const report = await reports.update(req.user, req.valid.params.id, updates);
   if (!report) throw notFound();
@@ -105,23 +112,7 @@ export const updateReport = async (req, res) => {
 };
 
 export const deleteReport = async (req, res) => {
-  const files = await reports.getStoredFiles(req.user, 'delete', req.valid.params.id);
-  if (!files) throw notFound();
-
-  // Delete the files first: if storage fails the report is kept, so the user can retry
-  // instead of leaving an orphaned health document behind. Deleting twice is harmless.
-  for (const { file, fileUrl } of files) {
-    const storedFile = file || parseLegacyFileUrl(fileUrl);
-    if (!storedFile) continue;
-    try {
-      await deleteFile(storedFile);
-    } catch (err) {
-      logStorageError('delete', err);
-      throw storageUnavailable('delete');
-    }
-  }
-
-  await reports.remove(req.user, req.valid.params.id);
+  if (!(await deleteReportWithFiles(req.user, req.valid.params.id))) throw notFound();
 
   res.status(204).end();
 };

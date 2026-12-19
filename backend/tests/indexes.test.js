@@ -75,6 +75,16 @@ describe('list queries use an index', () => {
     expect(plan.docsExamined).toBeLessThanOrEqual(20);
   });
 
+  (isV2 ? test : test.skip).each(['', '&sort=-reportDate'])('one family member%s', async (sort) => {
+    const { token } = await seed();
+    const { profile } = await Record.findOne();
+    const plan = await profileFind('records', () =>
+      request(app).get(`/api/reports?limit=10&profile=${profile}${sort}`).set(bearer(token))
+    );
+    expect(plan.planSummary).toMatch(/^IXSCAN/);
+    expect(plan.hasSortStage).toBeUndefined();
+  });
+
   (isV2 ? test : test.skip)('the files of the listed records', async () => {
     const { token } = await seed();
     await File.insertMany(
