@@ -5,6 +5,8 @@ dotenv.config({ quiet: true });
 
 const required = z.string().trim().min(1, 'is missing');
 
+const NEW_SECRET = `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`;
+
 const envSchema = z.object({
   NODE_ENV: z.string().default('development'),
   PORT: z.coerce.number().int().positive().default(5050),
@@ -12,7 +14,7 @@ const envSchema = z.object({
   // limiting sees the client's IP rather than the proxy's.
   TRUST_PROXY: z.coerce.number().int().min(0).default(1),
   MONGO_URI: required,
-  JWT_SECRET: required.min(32, 'must be at least 32 characters'),
+  JWT_SECRET: required.min(32, `must be at least 32 characters. Generate one with: ${NEW_SECRET}`),
   CLOUDINARY_CLOUD_NAME: required,
   CLOUDINARY_API_KEY: required,
   CLOUDINARY_API_SECRET: required,
@@ -55,13 +57,15 @@ const envSchema = z.object({
 // Returns error messages naming the variable only — never its value, since these are secrets.
 export const parseEnv = (source) => {
   // "FRONTEND_URL=" in a .env file means not set.
-  const filled = Object.entries(source).filter(([, value]) => String(value ?? '').trim() !== '');
-  const result = envSchema.safeParse(Object.fromEntries(filled));
+  const filled = Object.fromEntries(
+    Object.entries(source).filter(([, value]) => String(value ?? '').trim() !== '')
+  );
+  const result = envSchema.safeParse(filled);
   if (result.success) return { ok: true, env: Object.freeze(result.data) };
 
   const errors = result.error.issues.map((issue) => {
     const key = issue.path[0];
-    const message = source[key] === undefined || source[key] === '' ? 'is missing' : issue.message;
+    const message = key in filled ? issue.message : 'is missing';
     return `${key} ${message}`;
   });
   return { ok: false, errors };
@@ -73,7 +77,8 @@ if (!result.ok) {
   console.error(
     'Invalid environment configuration:\n' +
       result.errors.map((e) => `  - ${e}`).join('\n') +
-      '\nSee backend/.env.example for the required variables.'
+      '\nThe server did not start. Set these where it runs (on Render: the Environment tab). ' +
+      'backend/.env.example describes each one.'
   );
   process.exit(1);
 }

@@ -57,9 +57,15 @@ describe('parseEnv', () => {
     expect(parseEnv({ ...config, NODE_ENV: 'production' }).errors[0]).toMatch(/^STORAGE_DIR/);
   });
 
+  test('reports a value of only spaces as missing', () => {
+    expect(parseEnv({ ...valid, MONGO_URI: '   ' }).errors).toEqual(['MONGO_URI is missing']);
+  });
+
   test('rejects a short JWT secret without echoing it', () => {
     const result = parseEnv({ ...valid, JWT_SECRET: 'supersecretkey' });
-    expect(result.errors).toEqual(['JWT_SECRET must be at least 32 characters']);
+    expect(result.errors).toHaveLength(1);
+    expect(result.errors[0]).toMatch(/^JWT_SECRET must be at least 32 characters/);
+    expect(result.errors[0]).toContain('randomBytes'); // says how to make a good one
     expect(result.errors.join()).not.toContain('supersecretkey');
   });
 
