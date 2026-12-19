@@ -1,0 +1,70 @@
+.trend {
+  margin: 0;
+}
+
+.trend svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  touch-action: pan-y;
+}
+
+.trend text {
+  font-size: 12px;
+  fill: var(--color-text-muted);
+}
+
+.trend-range {
+  fill: #e0f2f1;
+}
+
+.trend-grid {
+  stroke: rgb(15 76 92 / 12%);
+}
+
+.trend-cursor {
+  stroke: #8b93a0;
+  stroke-dasharray: 3 3;
+}
+
+.trend-line {
+  fill: none;
+  stroke: var(--color-accent);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+.trend-point {
+  fill: var(--color-accent);
+  stroke: white;
+  stroke-width: 2;
+}
+
+.trend figcaption {
+  font-size: 0.875rem;
+  color: var(--color-text-muted);
+}
+
+.results-table {
+  width: 100%;
+  margin-top: 0.75rem;
+  border-collapse: collapse;
+  font-size: 0.925rem;
+}
+
+.results-table th,
+.results-table td {
+  padding: 0.5rem 0.5rem 0.5rem 0;
+  border-bottom: 1px solid var(--color-border);
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+.results-table a {
+  color: var(--color-accent);
+  text-decoration: underline;
+}
+
+.abnormal {
+  font-weight: 700;
+}

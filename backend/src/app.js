@@ -9,6 +9,7 @@ import userRoutes from './routes/users.js';
 import reportRoutes from './routes/reports.js';
 import localFileRoutes from './routes/localFiles.js';
 import profileRoutes from './routes/profiles.js';
+import summaryRoutes from './routes/summary.js';
 import shareRoutes from './routes/shares.js';
 import sharedRoutes from './routes/shared.js';
 import uploadRoutes from './routes/uploads.js';
@@ -53,6 +54,7 @@ app.use('/api/client-errors', clientErrorRoutes);
 if (env.DATA_MODEL === 'v2') {
   app.use('/api/profiles', profileRoutes);
   app.use('/api/uploads', uploadRoutes);
+  app.use('/api/summary', summaryRoutes);
   app.use('/api/shares', shareRoutes);
   app.use('/api/shared', sharedRoutes);
 }

@@ -1,3 +1,12 @@
+.review-note {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
 .record-view {
   display: grid;
   grid-template-columns: minmax(0, 20rem) minmax(0, 1fr);

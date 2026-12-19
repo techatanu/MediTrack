@@ -9,6 +9,9 @@ import ViewReport from './pages/ViewReport'
 import Reports from './pages/Reports'
 import AccessHistory from './pages/AccessHistory'
 import Privacy from './pages/Privacy'
+import ReviewFindings from './pages/ReviewFindings'
+import Trends from './pages/Trends'
+import VisitSheet from './pages/VisitSheet'
 import Share from './pages/Share'
 import Shared from './pages/Shared'
 import EditReport from './pages/EditReport'
@@ -44,6 +47,21 @@ function App() {
       <Route path="/complete-profile" element={
         <ProtectedRoute>
           <CompleteProfile />
+        </ProtectedRoute>
+      } />
+      <Route path="/reports/:id/review" element={
+        <ProtectedRoute>
+          <ReviewFindings />
+        </ProtectedRoute>
+      } />
+      <Route path="/trends" element={
+        <ProtectedRoute>
+          <Trends />
+        </ProtectedRoute>
+      } />
+      <Route path="/visit" element={
+        <ProtectedRoute>
+          <VisitSheet />
         </ProtectedRoute>
       } />
       <Route path="/access-history" element={

@@ -111,3 +111,32 @@ test('finds a record by words inside its PDF, read by the background worker', as
     await expect(page.getByRole('link', { name: /scan/ })).toBeVisible({ timeout: 1500 });
   }).toPass({ timeout: 20_000 });
 });
+
+test('reads a lab value from a PDF, and charts it only after the user checks it', async ({ page }) => {
+  await signUp(page);
+  for (const [name, value] of [['first', '7.9'], ['second', '6.4']]) {
+    await page.goto('/upload');
+    await page.getByLabel('Choose files').setInputFiles(pdf(`${name}.pdf`, `HbA1c ${value} % 4 - 5.6`));
+    if (name === 'first') await page.getByLabel('Date on the document').fill('2025-01-15');
+    await page.getByRole('button', { name: 'Save record' }).click();
+    await expect(page.getByRole('heading', { name, exact: true })).toBeVisible();
+    await expect(async () => {
+      await page.reload();
+      await expect(page.getByRole('link', { name: 'Check them' })).toBeVisible({ timeout: 2000 });
+    }).toPass({ timeout: 20_000 });
+    await page.getByRole('link', { name: 'Check them' }).click();
+    await expect(page.getByLabel('Result')).toHaveValue(value);
+    await expectAccessible(page);
+    await noSidewaysScroll(page);
+    await page.getByRole('button', { name: /I have checked this/ }).click();
+    await expect(page.getByText('Saved')).toBeVisible();
+  }
+  await page.goto('/trends');
+  await expect(page.getByRole('img', { name: /HbA1c over time/ })).toBeVisible();
+  await expect(page.getByText('7.9 (outside range)')).toBeVisible();
+  await expectAccessible(page);
+  await noSidewaysScroll(page);
+  await page.goto('/visit');
+  await expect(page.getByText('HbA1c: 6.4 %')).toBeVisible();
+  await expectAccessible(page);
+});

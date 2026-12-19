@@ -4,7 +4,7 @@ const KEEP_DAYS = 400; // at least a year
 
 export const AUDIT_ACTIONS = [
   'login', 'record.view', 'record.create', 'record.update', 'record.delete', 'file.open',
-  'profile.delete', 'share.create', 'share.revoke', 'share.open', 'share.file', 'export',
+  'profile.delete', 'summary.view', 'share.create', 'share.revoke', 'share.open', 'share.file', 'export',
 ];
 
 // Who did what to a user's data. Holds ids only: never titles, file names or plain IPs.

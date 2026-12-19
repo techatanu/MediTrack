@@ -303,6 +303,58 @@ describe('family', () => {
   });
 });
 
+describe('lab results and medicines', () => {
+  const found = {
+    labs: [{ test: 'TSH', value: 6.8, unit: 'mIU/L', low: 0.4, high: 4.2, page: 1, sure: true }, { test: 'HbA1c', value: 7, unit: null, low: null, high: null, page: 1, sure: false }],
+    medicines: [{ name: 'Metformin', strength: '500 mg', frequency: '1-0-1', duration: null, page: 1, sure: true }],
+  };
+
+  it('lets the user correct what was read before it is saved', async () => {
+    open('/reports/r1/review', {
+      'get /reports/r1/findings': (c) => reply(c, 200, { data: { status: 'needs-review', found, labs: [], medicines: [] } }),
+      'put /reports/r1/findings': (c) => reply(c, 200, { data: {} }),
+    });
+    const first = within(await screen.findByRole('group', { name: 'Lab results, row 1' }));
+    expect(screen.getAllByText(/check this one carefully/)).toHaveLength(1);
+    fireEvent.change(first.getByLabelText('Result'), { target: { value: '8,6' } });
+    click('Remove row 2 of lab results');
+    click(/I have checked this/);
+    expect(await screen.findByText('Use a number')).toBeTruthy();
+    expect(sent('put /reports/r1/findings')).toHaveLength(0);
+
+    fireEvent.change(first.getByLabelText('Result'), { target: { value: '8.6' } });
+    click(/I have checked this/);
+    await waitFor(() => expect(window.location.pathname).toBe('/reports/r1'));
+    expect(sent('put /reports/r1/findings')[0].body).toEqual({
+      labs: [{ test: 'TSH', value: 8.6, unit: 'mIU/L', low: 0.4, high: 4.2, page: 1 }],
+      medicines: [{ name: 'Metformin', strength: '500 mg', frequency: '1-0-1', page: 1 }],
+    });
+  });
+
+  const result = (date, value, abnormal) => ({ value, low: 0.4, high: 4.2, abnormal, record: 'r1', title: 'Thyroid', date });
+  const summary = {
+    tests: [{ test: 'TSH', unit: 'mIU/L', results: [result('2025-01-01', 3, false), result('2026-01-01', 8.6, true)] }],
+    medicines: [{ name: 'Thyroxine', strength: '50 mcg', date: new Date().toISOString(), record: 'r1' }, { name: 'Oldicine', date: '2020-01-01', record: 'r1' }],
+  };
+
+  it('charts results with a table of every value', async () => {
+    open('/trends', { 'get /summary': (c) => reply(c, 200, { data: summary }) });
+    expect(await screen.findByRole('img', { name: /TSH over time/ })).toBeTruthy();
+    expect(screen.getByText('8.6 (outside range)')).toBeTruthy();
+    expect(screen.getAllByText('0.4 to 4.2')).toHaveLength(2);
+    expect(sent('get /summary')[0].params).toEqual({ profile: 'p-self' });
+  });
+
+  it('puts recent medicines, unusual results and questions on one page for the doctor', async () => {
+    open('/visit', { 'get /summary': (c) => reply(c, 200, { data: summary }) });
+    expect(await screen.findByText(/Thyroxine, 50 mcg/)).toBeTruthy();
+    expect(screen.queryByText(/Oldicine/)).toBeNull();
+    expect(screen.getByText('TSH: 8.6 mIU/L')).toBeTruthy();
+    type('Your questions, one per line', 'Can I stop?\n');
+    expect(screen.getByText('☐ Can I stop?')).toBeTruthy();
+  });
+});
+
 describe('privacy', () => {
   const withConsent = (needsConsent) => ({
     'post /users/refresh': (c) =>

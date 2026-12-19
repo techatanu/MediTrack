@@ -4,6 +4,7 @@ import File from '../models/File.js';
 import PageText from '../models/PageText.js';
 import * as storage from '../services/fileStorage.js';
 import { parseLegacyFileUrl } from '../utils/legacyFileUrl.js';
+import { readRecord } from './readRecord.js';
 import { pdfText } from './pdfText.js';
 
 const BATCH = 200;
@@ -57,6 +58,7 @@ export const readFile = async (id) => {
   );
   // Deleted while it was being read: its text must not stay behind.
   if (!matchedCount) await PageText.deleteMany({ file: file._id });
+  else await readRecord(file.record);
 };
 
 /** After the last try. The file itself still opens; only its text can't be searched. */

@@ -21,7 +21,7 @@ See also the [threat model](threat-model.md) and the [incident runbook](incident
 
 The API's own process runs them by default. With `REDIS_URL` they go through BullMQ and survive restarts, and with `RUN_JOBS=false` a separate worker (`npm run worker`) does them, as in Docker. A job is tried three times, waiting longer each time. The database records what is left to do, and a check every 10 minutes picks up anything that was lost.
 
-- `readFile`: reads the text inside a PDF for search. A file that can't be read shows why on the record, with a "Try again" button.
+- `readFile`: reads the text inside a PDF for search, then looks for lab results and medicines. Those stay suggestions until the user confirms them, and only confirmed ones reach charts and summaries. A file that can't be read shows why on the record, with a "Try again" button.
 - `reminders`: emails people the day before a follow-up, between 9:00 and midnight in India.
 - `tidyUp`: deletes files that were uploaded but never saved, and finds PDFs still to be read.
 

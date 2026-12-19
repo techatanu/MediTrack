@@ -18,6 +18,7 @@ const ACTIONS = {
   'share.revoke': 'Turned off a share link',
   'share.open': 'Someone opened your share link',
   'share.file': 'Someone with your share link opened a file of',
+  'summary.view': 'Viewed lab results and medicines',
   export: 'Exported all data',
 };
 

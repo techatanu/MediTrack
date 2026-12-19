@@ -1,0 +1,1714 @@
+[
+ {
+  "id": 1,
+  "text": "Green Valley Hospital\nDepartment of Laboratory Medicine\nPatient Name: Test Person Age: 40 Years\nRef. By: Dr. Rohit Verma\nSample Collected: 2025-01-19 08:48\nInvestigation Report\nTSH (Ultrasensitive) : 8.19 µIU/mL (0.4 to 4.2)\nALT : 197 U/L (7 to 45)\nInterpretation: Values should be read along with clinical findings.\n*** End of Report ***",
+  "labels": {
+   "type": "Lab",
+   "date": "2025-01-19",
+   "doctor": "Rohit Verma",
+   "hospital": "Green Valley Hospital",
+   "labs": [
+    {
+     "test": "TSH",
+     "value": 8.19,
+     "unit": "µIU/mL",
+     "low": 0.4,
+     "high": 4.2
+    },
+    {
+     "test": "ALT (SGPT)",
+     "value": 197,
+     "unit": "U/L",
+     "low": 7,
+     "high": 45
+    }
+   ],
+   "medicines": []
+  }
+ },
+ {
+  "id": 2,
+  "text": "City Care Clinic\nDepartment of Laboratory Medicine\nPatient Name: Test Person Age: 57 Years\nRef. By: Dr. Meera Iyer\nSample Collected: 21-03-2024 08:04\nTest Result Unit Reference Range\nTSH 11.62 H µIU/mL 0.4-4.2\nSGPT 115 H U/L 7-45\nCreatinine 1.15 mg/dL 0.6 - 1.3\nInterpretation: Values should be read along with clinical findings.\n*** End of Report ***",
+  "labels": {
+   "type": "Lab",
+   "date": "2024-03-21",
+   "doctor": "Meera Iyer",
+   "hospital": "City Care Clinic",
+   "labs": [
+    {
+     "test": "TSH",
+     "value": 11.62,
+     "unit": "µIU/mL",
+     "low": 0.4,
+     "high": 4.2
+    },
+    {
+     "test": "ALT (SGPT)",
+     "value": 115,
+     "unit": "U/L",
+     "low": 7,
+     "high": 45
+    },
+    {
+     "test": "Creatinine",
+     "value": 1.15,
+     "unit": "mg/dL",
+     "low": 0.6,
+     "high": 1.3
+    }
+   ],
+   "medicines": []
+  }
+ },
+ {
+  "id": 3,
+  "text": "Apex Pathology Laboratory\nDepartment of Laboratory Medicine\nPatient Name: Test Person Age: 20 Years\nRef. By: Dr. Meera Iyer\nSample Collected: 19-03-2023 08:02\nTest Result Unit Reference Range\nSerum Creatinine 2.83 H mg/dL 0.6-1.3\nFasting Blood Sugar 116 H mg/dL 70-100\nPlatelets 569 H x10^3/µL 150 - 410\nCholesterol, Total 179 mg/dL < 200\nThyroid Stimulating Hormone 7.82 H µIU/mL 0.4 - 4.2\nInterpretation: Values should be read along with clinical findings.\n*** End of Report ***",
+  "labels": {
+   "type": "Lab",
+   "date": "2023-03-19",
+   "doctor": "Meera Iyer",
+   "hospital": "Apex Pathology Laboratory",
+   "labs": [
+    {
+     "test": "Creatinine",
+     "value": 2.83,
+     "unit": "mg/dL",
+     "low": 0.6,
+     "high": 1.3
+    },
+    {
+     "test": "Fasting glucose",
+     "value": 116,
+     "unit": "mg/dL",
+     "low": 70,
+     "high": 100
+    },
+    {
+     "test": "Platelets",
+     "value": 569,
+     "unit": "x10^3/µL",
+     "low": 150,
+     "high": 410
+    },
+    {
+     "test": "Total cholesterol",
+     "value": 179,
+     "unit": "mg/dL",
+     "low": null,
+     "high": 200
+    },
+    {
+     "test": "TSH",
+     "value": 7.82,
+     "unit": "µIU/mL",
+     "low": 0.4,
+     "high": 4.2
+    }
+   ],
+   "medicines": []
+  }
+ },
+ {
+  "id": 4,
+  "text": "City Care Clinic\nDepartment of Laboratory Medicine\nPatient Name: Test Person Age: 71 Years\nRef. By: Dr. Rohit Verma\nSample Collected: 18/04/2025 08:05\nInvestigation Report\nALT : 201 U/L (7 to 45)\nCreatinine, Serum : 1.18 mg/dL (0.6 - 1.3)\nTSH (Ultrasensitive) : 6.18 µIU/mL (0.4 - 4.2)\nCholesterol, Total : 128 mg/dL (Up to 200)\nLDL Cholesterol : 91 mg/dL (Up to 100)\nInterpretation: Values should be read along with clinical findings.\n*** End of Report ***",
+  "labels": {
+   "type": "Lab",
+   "date": "2025-04-18",
+   "doctor": "Rohit Verma",
+   "hospital": "City Care Clinic",
+   "labs": [
+    {
+     "test": "ALT (SGPT)",
+     "value": 201,
+     "unit": "U/L",
+     "low": 7,
+     "high": 45
+    },
+    {
+     "test": "Creatinine",
+     "value": 1.18,
+     "unit": "mg/dL",
+     "low": 0.6,
+     "high": 1.3
+    },
+    {
+     "test": "TSH",
+     "value": 6.18,
+     "unit": "µIU/mL",
+     "low": 0.4,
+     "high": 4.2
+    },
+    {
+     "test": "Total cholesterol",
+     "value": 128,
+     "unit": "mg/dL",
+     "low": null,
+     "high": 200
+    },
+    {
+     "test": "LDL cholesterol",
+     "value": 91,
+     "unit": "mg/dL",
+     "low": null,
+     "high": 100
+    }
+   ],
+   "medicines": []
+  }
+ },
+ {
+  "id": 5,
+  "text": "City Care Clinic\nDepartment of Laboratory Medicine\nPatient Name: Test Person Age: 41 Years\nRef. By: Dr. Anita Sen\nSample Collected: 19-08-2024 08:40\nTest Reference Range Unit Result\nALT 7 - 45 U/L 260\nGlucose, Fasting 70 to 100 mg/dL 126\nVitamin D (25-OH) 30 to 100 ng/mL 102.9\nCreatinine 0.6 - 1.3 mg/dL 3.04\nInterpretation: Values should be read along with clinical findings.\n*** End of Report ***",
+  "labels": {
+   "type": "Lab",
+   "date": "2024-08-19",
+   "doctor": "Anita Sen",
+   "hospital": "City Care Clinic",
+   "labs": [
+    {
+     "test": "ALT (SGPT)",
+     "value": 260,
+     "unit": "U/L",
+     "low": 7,
+     "high": 45
+    },
+    {
+     "test": "Fasting glucose",
+     "value": 126,
+     "unit": "mg/dL",
+     "low": 70,
+     "high": 100
+    },
+    {
+     "test": "Vitamin D",
+     "value": 102.9,
+     "unit": "ng/mL",
+     "low": 30,
+     "high": 100
+    },
+    {
+     "test": "Creatinine",
+     "value": 3.04,
+     "unit": "mg/dL",
+     "low": 0.6,
+     "high": 1.3
+    }
+   ],
+   "medicines": []
+  }
+ },
+ {
+  "id": 6,
+  "text": "Green Valley Hospital\nDepartment of Laboratory Medicine\nPatient Name: Test Person Age: 52 Years\nRef. By: Dr. Debasish Roy\nSample Collected: 23-10-2025 08:47\nTest Result Unit Reference Range\nVitamin D (25-OH) 67.9 ng/mL 30-100\nTSH 7.5 H µIU/mL 0.4-4.2\nInterpretation: Values should be read along with clinical findings.\n*** End of Report ***",
+  "labels": {
+   "type": "Lab",
+   "date": "2025-10-23",
+   "doctor": "Debasish Roy",
+   "hospital": "Green Valley Hospital",
+   "labs": [
+    {
+     "test": "Vitamin D",
+     "value": 67.9,
+     "unit": "ng/mL",
+     "low": 30,
+     "high": 100
+    },
+    {
+     "test": "TSH",
+     "value": 7.5,
+     "unit": "µIU/mL",
+     "low": 0.4,
+     "high": 4.2
+    }
+   ],
+   "medicines": []
+  }
+ },
+ {
+  "id": 7,
+  "text": "Sunrise Hospital\nDepartment of Laboratory Medicine\nPatient Name: Test Person Age: 75 Years\nRef. By: Dr. Debasish Roy\nSample Collected: 27-07-2023 08:05\nTest Name Result Unit Biological Ref. Interval\nFasting Blood Sugar\n236 mg/dL 70 to 100\nPlatelets\n253 x10^3/µL 150-410\nCholesterol, Total\n116 mg/dL < 200\nInterpretation: Values should be read along with clinical findings.\n*** End of Report ***",
+  "labels": {
+   "type": "Lab",
+   "date": "2023-07-27",
+   "doctor": "Debasish Roy",
+   "hospital": "Sunrise Hospital",
+   "labs": [
+    {
+     "test": "Fasting glucose",
+     "value": 236,
+     "unit": "mg/dL",
+     "low": 70,
+     "high": 100
+    },
+    {
+     "test": "Platelets",
+     "value": 253,
+     "unit": "x10^3/µL",
+     "low": 150,
+     "high": 410
+    },
+    {
+     "test": "Total cholesterol",
+     "value": 116,
+     "unit": "mg/dL",
+     "low": null,
+     "high": 200
+    }
+   ],
+   "medicines": []
+  }
+ },
+ {
+  "id": 8,
+  "text": "Sunrise Hospital\nDepartment of Laboratory Medicine\nPatient Name: Test Person Age: 33 Years\nRef. By: Dr. Farah Khan\nSample Collected: 26-Oct-2026 08:56\nTest Reference Range Unit Result\nHaemoglobin 12 - 16 g/dL 7.1\nHbA1c 4 - 5.6 % 4.9\nSGPT 7 to 45 U/L 63\nFBS 70 to 100 mg/dL 86\nPlatelet Count 150 - 410 x10^3/µL 178\nInterpretation: Values should be read along with clinical findings.\n*** End of Report ***",
+  "labels": {
+   "type": "Lab",
+   "date": "2026-10-26",
+   "doctor": "Farah Khan",
+   "hospital": "Sunrise Hospital",
+   "labs": [
+    {
+     "test": "Haemoglobin",
+     "value": 7.1,
+     "unit": "g/dL",
+     "low": 12,
+     "high": 16
+    },
+    {
+     "test": "HbA1c",
+     "value": 4.9,
+     "unit": "%",
+     "low": 4,
+     "high": 5.6
+    },
+    {
+     "test": "ALT (SGPT)",
+     "value": 63,
+     "unit": "U/L",
+     "low": 7,
+     "high": 45
+    },
+    {
+     "test": "Fasting glucose",
+     "value": 86,
+     "unit": "mg/dL",
+     "low": 70,
+     "high": 100
+    },
+    {
+     "test": "Platelets",
+     "value": 178,
+     "unit": "x10^3/µL",
+     "low": 150,
+     "high": 410
+    }
+   ],
+   "medicines": []
+  }
+ },
+ {
+  "id": 9,
+  "text": "Sunrise Hospital\nDepartment of Laboratory Medicine\nPatient Name: Test Person Age: 40 Years\nRef. By: Dr. Rohit Verma\nSample Collected: 24/07/2023 08:56\nInvestigation Report\nLDL Cholesterol : 78 mg/dL (0 - 100)\nSGPT (ALT) : 186 U/L (7 - 45)\nInterpretation: Values should be read along with clinical findings.\n*** End of Report ***",
+  "labels": {
+   "type": "Lab",
+   "date": "2023-07-24",
+   "doctor": "Rohit Verma",
+   "hospital": "Sunrise Hospital",
+   "labs": [
+    {
+     "test": "LDL cholesterol",
+     "value": 78,
+     "unit": "mg/dL",
+     "low": null,
+     "high": 100
+    },
+    {
+     "test": "ALT (SGPT)",
+     "value": 186,
+     "unit": "U/L",
+     "low": 7,
+     "high": 45
+    }
+   ],
+   "medicines": []
+  }
+ },
+ {
+  "id": 10,
+  "text": "Green Valley Hospital\nDepartment of Laboratory Medicine\nPatient Name: Test Person Age: 36 Years\nRef. By: Dr. Meera Iyer\nSample Collected: 2023-09-05 08:57\nTest Result Unit Reference Range\nSerum Creatinine 1.26 mg/dL 0.6-1.3\nLDL Cholesterol 126 H mg/dL 0 - 100\nPlatelets 130 L x10^3/µL 150 - 410\nHemoglobin 10.8 L g/dL 12 - 16\nInterpretation: Values should be read along with clinical findings.\n*** End of Report ***",
+  "labels": {
+   "type": "Lab",
+   "date": "2023-09-05",
+   "doctor": "Meera Iyer",
+   "hospital": "Green Valley Hospital",
+   "labs": [
+    {
+     "test": "Creatinine",
+     "value": 1.26,
+     "unit": "mg/dL",
+     "low": 0.6,
+     "high": 1.3
+    },
+    {
+     "test": "LDL cholesterol",
+     "value": 126,
+     "unit": "mg/dL",
+     "low": null,
+     "high": 100
+    },
+    {
+     "test": "Platelets",
+     "value": 130,
+     "unit": "x10^3/µL",
+     "low": 150,
+     "high": 410
+    },
+    {
+     "test": "Haemoglobin",
+     "value": 10.8,
+     "unit": "g/dL",
+     "low": 12,
+     "high": 16
+    }
+   ],
+   "medicines": []
+  }
+ },
+ {
+  "id": 11,
+  "text": "Green Valley Hospital\nDepartment of Laboratory Medicine\nPatient Name: Test Person Age: 72 Years\nRef. By: Dr. Debasish Roy\nSample Collected: 05/05/2024 08:00\nTest Name Result Unit Biological Ref. Interval\nHemoglobin\n9.8 g/dL 12 - 16\nPlatelets\n551 x10^3/µL 150-410\nInterpretation: Values should be read along with clinical findings.\n*** End of Report ***",
+  "labels": {
+   "type": "Lab",
+   "date": "2024-05-05",
+   "doctor": "Debasish Roy",
+   "hospital": "Green Valley Hospital",
+   "labs": [
+    {
+     "test": "Haemoglobin",
+     "value": 9.8,
+     "unit": "g/dL",
+     "low": 12,
+     "high": 16
+    },
+    {
+     "test": "Platelets",
+     "value": 551,
+     "unit": "x10^3/µL",
+     "low": 150,
+     "high": 410
+    }
+   ],
+   "medicines": []
+  }
+ },
+ {
+  "id": 12,
+  "text": "Nirmal Diagnostics\nDepartment of Laboratory Medicine\nPatient Name: Test Person Age: 72 Years\nRef. By: Dr. Rohit Verma\nSample Collected: 2026-09-04 08:26\nTest Reference Range Unit Result\nTSH (Ultrasensitive) 0.4 - 4.2 µIU/mL 2.2\nCholesterol, Total < 200 mg/dL 161\nFBS 70-100 mg/dL 167\nPlatelets 150 - 410 x10^3/µL 106\nInterpretation: Values should be read along with clinical findings.\n*** End of Report ***",
+  "labels": {
+   "type": "Lab",
+   "date": "2026-09-04",
+   "doctor": "Rohit Verma",
+   "hospital": "Nirmal Diagnostics",
+   "labs": [
+    {
+     "test": "TSH",
+     "value": 2.2,
+     "unit": "µIU/mL",
+     "low": 0.4,
+     "high": 4.2
+    },
+    {
+     "test": "Total cholesterol",
+     "value": 161,
+     "unit": "mg/dL",
+     "low": null,
+     "high": 200
+    },
+    {
+     "test": "Fasting glucose",
+     "value": 167,
+     "unit": "mg/dL",
+     "low": 70,
+     "high": 100
+    },
+    {
+     "test": "Platelets",
+     "value": 106,
+     "unit": "x10^3/µL",
+     "low": 150,
+     "high": 410
+    }
+   ],
+   "medicines": []
+  }
+ },
+ {
+  "id": 13,
+  "text": "City Care Clinic\nDepartment of Laboratory Medicine\nPatient Name: Test Person Age: 46 Years\nRef. By: Dr. Anita Sen\nSample Collected: 01-11-2023 08:59\nTest Name Result Unit Biological Ref. Interval\nTSH\n9.01 µIU/mL 0.4 to 4.2\nHaemoglobin (Hb)\n11.1 g/dL 12-16\nInterpretation: Values should be read along with clinical findings.\n*** End of Report ***",
+  "labels": {
+   "type": "Lab",
+   "date": "2023-11-01",
+   "doctor": "Anita Sen",
+   "hospital": "City Care Clinic",
+   "labs": [
+    {
+     "test": "TSH",
+     "value": 9.01,
+     "unit": "µIU/mL",
+     "low": 0.4,
+     "high": 4.2
+    },
+    {
+     "test": "Haemoglobin",
+     "value": 11.1,
+     "unit": "g/dL",
+     "low": 12,
+     "high": 16
+    }
+   ],
+   "medicines": []
+  }
+ },
+ {
+  "id": 14,
+  "text": "Sunrise Hospital\nDepartment of Laboratory Medicine\nPatient Name: Test Person Age: 59 Years\nRef. By: Dr. Meera Iyer\nSample Collected: 2025-12-24 08:40\nTest Result Unit Reference Range\nSGPT 273 H U/L 7 to 45\nFasting Blood Sugar 139 H mg/dL 70-100\nPlatelets 439 H x10^3/µL 150 to 410\nGlycated Haemoglobin (HbA1c) 7.1 H % 4-5.6\nInterpretation: Values should be read along with clinical findings.\n*** End of Report ***",
+  "labels": {
+   "type": "Lab",
+   "date": "2025-12-24",
+   "doctor": "Meera Iyer",
+   "hospital": "Sunrise Hospital",
+   "labs": [
+    {
+     "test": "ALT (SGPT)",
+     "value": 273,
+     "unit": "U/L",
+     "low": 7,
+     "high": 45
+    },
+    {
+     "test": "Fasting glucose",
+     "value": 139,
+     "unit": "mg/dL",
+     "low": 70,
+     "high": 100
+    },
+    {
+     "test": "Platelets",
+     "value": 439,
+     "unit": "x10^3/µL",
+     "low": 150,
+     "high": 410
+    },
+    {
+     "test": "HbA1c",
+     "value": 7.1,
+     "unit": "%",
+     "low": 4,
+     "high": 5.6
+    }
+   ],
+   "medicines": []
+  }
+ },
+ {
+  "id": 15,
+  "text": "Apex Pathology Laboratory\nDepartment of Laboratory Medicine\nPatient Name: Test Person Age: 66 Years\nRef. By: Dr. Anita Sen\nSample Collected: 22-Sep-2026 08:21\nTest Result Unit Reference Range\nLDL Cholesterol 188 H mg/dL Up to 100\nHemoglobin 13.6 g/dL 12 - 16\nPlatelets 583 H x10^3/µL 150-410\nTSH 9.23 H µIU/mL 0.4 - 4.2\nGlucose, Fasting 69 L mg/dL 70 - 100\nInterpretation: Values should be read along with clinical findings.\n*** End of Report ***",
+  "labels": {
+   "type": "Lab",
+   "date": "2026-09-22",
+   "doctor": "Anita Sen",
+   "hospital": "Apex Pathology Laboratory",
+   "labs": [
+    {
+     "test": "LDL cholesterol",
+     "value": 188,
+     "unit": "mg/dL",
+     "low": null,
+     "high": 100
+    },
+    {
+     "test": "Haemoglobin",
+     "value": 13.6,
+     "unit": "g/dL",
+     "low": 12,
+     "high": 16
+    },
+    {
+     "test": "Platelets",
+     "value": 583,
+     "unit": "x10^3/µL",
+     "low": 150,
+     "high": 410
+    },
+    {
+     "test": "TSH",
+     "value": 9.23,
+     "unit": "µIU/mL",
+     "low": 0.4,
+     "high": 4.2
+    },
+    {
+     "test": "Fasting glucose",
+     "value": 69,
+     "unit": "mg/dL",
+     "low": 70,
+     "high": 100
+    }
+   ],
+   "medicines": []
+  }
+ },
+ {
+  "id": 16,
+  "text": "Green Valley Hospital\nDepartment of Laboratory Medicine\nPatient Name: Test Person Age: 53 Years\nRef. By: Dr. Anita Sen\nSample Collected: 05-08-2026 08:06\nInvestigation Report\nCreatinine, Serum : 2.12 mg/dL (0.6 to 1.3)\nHbA1c : 7.8 % (4-5.6)\nLDL : 128 mg/dL (0 - 100)\nFasting Blood Sugar : 164 mg/dL (70-100)\nInterpretation: Values should be read along with clinical findings.\n*** End of Report ***",
+  "labels": {
+   "type": "Lab",
+   "date": "2026-08-05",
+   "doctor": "Anita Sen",
+   "hospital": "Green Valley Hospital",
+   "labs": [
+    {
+     "test": "Creatinine",
+     "value": 2.12,
+     "unit": "mg/dL",
+     "low": 0.6,
+     "high": 1.3
+    },
+    {
+     "test": "HbA1c",
+     "value": 7.8,
+     "unit": "%",
+     "low": 4,
+     "high": 5.6
+    },
+    {
+     "test": "LDL cholesterol",
+     "value": 128,
+     "unit": "mg/dL",
+     "low": null,
+     "high": 100
+    },
+    {
+     "test": "Fasting glucose",
+     "value": 164,
+     "unit": "mg/dL",
+     "low": 70,
+     "high": 100
+    }
+   ],
+   "medicines": []
+  }
+ },
+ {
+  "id": 17,
+  "text": "City Care Clinic\nDepartment of Laboratory Medicine\nPatient Name: Test Person Age: 26 Years\nRef. By: Dr. Farah Khan\nSample Collected: 28/02/2026 08:10\nTest Result Unit Reference Range\nSGPT 195 H U/L 7 to 45\nLDL 79 mg/dL < 100\nHBA1C 5.5 % 4 to 5.6\nTotal Cholesterol 175 mg/dL 0 - 200\nInterpretation: Values should be read along with clinical findings.\n*** End of Report ***",
+  "labels": {
+   "type": "Lab",
+   "date": "2026-02-28",
+   "doctor": "Farah Khan",
+   "hospital": "City Care Clinic",
+   "labs": [
+    {
+     "test": "ALT (SGPT)",
+     "value": 195,
+     "unit": "U/L",
+     "low": 7,
+     "high": 45
+    },
+    {
+     "test": "LDL cholesterol",
+     "value": 79,
+     "unit": "mg/dL",
+     "low": null,
+     "high": 100
+    },
+    {
+     "test": "HbA1c",
+     "value": 5.5,
+     "unit": "%",
+     "low": 4,
+     "high": 5.6
+    },
+    {
+     "test": "Total cholesterol",
+     "value": 175,
+     "unit": "mg/dL",
+     "low": null,
+     "high": 200
+    }
+   ],
+   "medicines": []
+  }
+ },
+ {
+  "id": 18,
+  "text": "City Care Clinic\nDepartment of Laboratory Medicine\nPatient Name: Test Person Age: 39 Years\nRef. By: Dr. Farah Khan\nSample Collected: 4 Oct 2025 08:00\nTest Name Result Unit Biological Ref. Interval\nTotal Cholesterol\n296 mg/dL < 200\nLDL Cholesterol\n74 mg/dL < 100\nPlatelet Count\n108 x10^3/µL 150-410\nHBA1C\n6.1 % 4-5.6\nFasting Blood Sugar\n223 mg/dL 70 to 100\nInterpretation: Values should be read along with clinical findings.\n*** End of Report ***",
+  "labels": {
+   "type": "Lab",
+   "date": "2025-10-04",
+   "doctor": "Farah Khan",
+   "hospital": "City Care Clinic",
+   "labs": [
+    {
+     "test": "Total cholesterol",
+     "value": 296,
+     "unit": "mg/dL",
+     "low": null,
+     "high": 200
+    },
+    {
+     "test": "LDL cholesterol",
+     "value": 74,
+     "unit": "mg/dL",
+     "low": null,
+     "high": 100
+    },
+    {
+     "test": "Platelets",
+     "value": 108,
+     "unit": "x10^3/µL",
+     "low": 150,
+     "high": 410
+    },
+    {
+     "test": "HbA1c",
+     "value": 6.1,
+     "unit": "%",
+     "low": 4,
+     "high": 5.6
+    },
+    {
+     "test": "Fasting glucose",
+     "value": 223,
+     "unit": "mg/dL",
+     "low": 70,
+     "high": 100
+    }
+   ],
+   "medicines": []
+  }
+ },
+ {
+  "id": 19,
+  "text": "City Care Clinic\nDepartment of Laboratory Medicine\nPatient Name: Test Person Age: 43 Years\nRef. By: Dr. Meera Iyer\nSample Collected: 07-07-2023 08:53\nTest Result Unit Reference Range\nHaemoglobin 8 L g/dL 12-16\nThyroid Stimulating Hormone 6.17 H µIU/mL 0.4-4.2\nGlycated Haemoglobin (HbA1c) 8.7 H % 4-5.6\nInterpretation: Values should be read along with clinical findings.\n*** End of Report ***",
+  "labels": {
+   "type": "Lab",
+   "date": "2023-07-07",
+   "doctor": "Meera Iyer",
+   "hospital": "City Care Clinic",
+   "labs": [
+    {
+     "test": "Haemoglobin",
+     "value": 8,
+     "unit": "g/dL",
+     "low": 12,
+     "high": 16
+    },
+    {
+     "test": "TSH",
+     "value": 6.17,
+     "unit": "µIU/mL",
+     "low": 0.4,
+     "high": 4.2
+    },
+    {
+     "test": "HbA1c",
+     "value": 8.7,
+     "unit": "%",
+     "low": 4,
+     "high": 5.6
+    }
+   ],
+   "medicines": []
+  }
+ },
+ {
+  "id": 20,
+  "text": "Apex Pathology Laboratory\nDepartment of Laboratory Medicine\nPatient Name: Test Person Age: 35 Years\nRef. By: Dr. Debasish Roy\nSample Collected: 17-May-2024 08:03\nTest Reference Range Unit Result\nThyroid Stimulating Hormone 0.4 to 4.2 µIU/mL 11.76\nCreatinine, Serum 0.6 - 1.3 mg/dL 0.56\nLDL Up to 100 mg/dL 45\nInterpretation: Values should be read along with clinical findings.\n*** End of Report ***",
+  "labels": {
+   "type": "Lab",
+   "date": "2024-05-17",
+   "doctor": "Debasish Roy",
+   "hospital": "Apex Pathology Laboratory",
+   "labs": [
+    {
+     "test": "TSH",
+     "value": 11.76,
+     "unit": "µIU/mL",
+     "low": 0.4,
+     "high": 4.2
+    },
+    {
+     "test": "Creatinine",
+     "value": 0.56,
+     "unit": "mg/dL",
+     "low": 0.6,
+     "high": 1.3
+    },
+    {
+     "test": "LDL cholesterol",
+     "value": 45,
+     "unit": "mg/dL",
+     "low": null,
+     "high": 100
+    }
+   ],
+   "medicines": []
+  }
+ },
+ {
+  "id": 21,
+  "text": "Green Valley Hospital\nDepartment of Laboratory Medicine\nPatient Name: Test Person Age: 58 Years\nRef. By: Dr. Anita Sen\nSample Collected: 2026-01-20 08:41\nTest Reference Range Unit Result\nALT 7 to 45 U/L 47\nTotal Cholesterol < 200 mg/dL 150\nPlatelet Count 150 to 410 x10^3/µL 492\nInterpretation: Values should be read along with clinical findings.\n*** End of Report ***",
+  "labels": {
+   "type": "Lab",
+   "date": "2026-01-20",
+   "doctor": "Anita Sen",
+   "hospital": "Green Valley Hospital",
+   "labs": [
+    {
+     "test": "ALT (SGPT)",
+     "value": 47,
+     "unit": "U/L",
+     "low": 7,
+     "high": 45
+    },
+    {
+     "test": "Total cholesterol",
+     "value": 150,
+     "unit": "mg/dL",
+     "low": null,
+     "high": 200
+    },
+    {
+     "test": "Platelets",
+     "value": 492,
+     "unit": "x10^3/µL",
+     "low": 150,
+     "high": 410
+    }
+   ],
+   "medicines": []
+  }
+ },
+ {
+  "id": 22,
+  "text": "Green Valley Hospital\nDepartment of Laboratory Medicine\nPatient Name: Test Person Age: 54 Years\nRef. By: Dr. Farah Khan\nSample Collected: 2025-11-28 08:46\nTest Name Result Unit Biological Ref. Interval\nLDL\n140 mg/dL < 100\nTSH (Ultrasensitive)\n7.76 µIU/mL 0.4 to 4.2\nPlatelet Count\n532 x10^3/µL 150 - 410\nTotal Cholesterol\n208 mg/dL < 200\nInterpretation: Values should be read along with clinical findings.\n*** End of Report ***",
+  "labels": {
+   "type": "Lab",
+   "date": "2025-11-28",
+   "doctor": "Farah Khan",
+   "hospital": "Green Valley Hospital",
+   "labs": [
+    {
+     "test": "LDL cholesterol",
+     "value": 140,
+     "unit": "mg/dL",
+     "low": null,
+     "high": 100
+    },
+    {
+     "test": "TSH",
+     "value": 7.76,
+     "unit": "µIU/mL",
+     "low": 0.4,
+     "high": 4.2
+    },
+    {
+     "test": "Platelets",
+     "value": 532,
+     "unit": "x10^3/µL",
+     "low": 150,
+     "high": 410
+    },
+    {
+     "test": "Total cholesterol",
+     "value": 208,
+     "unit": "mg/dL",
+     "low": null,
+     "high": 200
+    }
+   ],
+   "medicines": []
+  }
+ },
+ {
+  "id": 23,
+  "text": "City Care Clinic\nDepartment of Laboratory Medicine\nPatient Name: Test Person Age: 42 Years\nRef. By: Dr. Anita Sen\nSample Collected: 25-Aug-2023 08:09\nInvestigation Report\nSerum Creatinine : 3.05 mg/dL (0.6 - 1.3)\nSGPT : 251 U/L (7 to 45)\nInterpretation: Values should be read along with clinical findings.\n*** End of Report ***",
+  "labels": {
+   "type": "Lab",
+   "date": "2023-08-25",
+   "doctor": "Anita Sen",
+   "hospital": "City Care Clinic",
+   "labs": [
+    {
+     "test": "Creatinine",
+     "value": 3.05,
+     "unit": "mg/dL",
+     "low": 0.6,
+     "high": 1.3
+    },
+    {
+     "test": "ALT (SGPT)",
+     "value": 251,
+     "unit": "U/L",
+     "low": 7,
+     "high": 45
+    }
+   ],
+   "medicines": []
+  }
+ },
+ {
+  "id": 24,
+  "text": "Green Valley Hospital\nDepartment of Laboratory Medicine\nPatient Name: Test Person Age: 74 Years\nRef. By: Dr. Farah Khan\nSample Collected: 20-02-2025 08:43\nTest Result Unit Reference Range\nPlatelet Count 54 L x10^3/µL 150 - 410\nTSH 3.22 µIU/mL 0.4-4.2\nTotal Cholesterol 116 mg/dL Up to 200\nALT 219 H U/L 7-45\nInterpretation: Values should be read along with clinical findings.\n*** End of Report ***",
+  "labels": {
+   "type": "Lab",
+   "date": "2025-02-20",
+   "doctor": "Farah Khan",
+   "hospital": "Green Valley Hospital",
+   "labs": [
+    {
+     "test": "Platelets",
+     "value": 54,
+     "unit": "x10^3/µL",
+     "low": 150,
+     "high": 410
+    },
+    {
+     "test": "TSH",
+     "value": 3.22,
+     "unit": "µIU/mL",
+     "low": 0.4,
+     "high": 4.2
+    },
+    {
+     "test": "Total cholesterol",
+     "value": 116,
+     "unit": "mg/dL",
+     "low": null,
+     "high": 200
+    },
+    {
+     "test": "ALT (SGPT)",
+     "value": 219,
+     "unit": "U/L",
+     "low": 7,
+     "high": 45
+    }
+   ],
+   "medicines": []
+  }
+ },
+ {
+  "id": 25,
+  "text": "Nirmal Diagnostics\nDepartment of Laboratory Medicine\nPatient Name: Test Person Age: 52 Years\nRef. By: Dr. Debasish Roy\nSample Collected: 2023-10-24 08:12\nInvestigation Report\nPlatelet Count : 58 x10^3/µL (150 to 410)\nTSH (Ultrasensitive) : 1.22 µIU/mL (0.4 - 4.2)\nCreatinine : 1.54 mg/dL (0.6 to 1.3)\nFasting Blood Sugar : 205 mg/dL (70 to 100)\nHaemoglobin : 12.9 g/dL (12 to 16)\nInterpretation: Values should be read along with clinical findings.\n*** End of Report ***",
+  "labels": {
+   "type": "Lab",
+   "date": "2023-10-24",
+   "doctor": "Debasish Roy",
+   "hospital": "Nirmal Diagnostics",
+   "labs": [
+    {
+     "test": "Platelets",
+     "value": 58,
+     "unit": "x10^3/µL",
+     "low": 150,
+     "high": 410
+    },
+    {
+     "test": "TSH",
+     "value": 1.22,
+     "unit": "µIU/mL",
+     "low": 0.4,
+     "high": 4.2
+    },
+    {
+     "test": "Creatinine",
+     "value": 1.54,
+     "unit": "mg/dL",
+     "low": 0.6,
+     "high": 1.3
+    },
+    {
+     "test": "Fasting glucose",
+     "value": 205,
+     "unit": "mg/dL",
+     "low": 70,
+     "high": 100
+    },
+    {
+     "test": "Haemoglobin",
+     "value": 12.9,
+     "unit": "g/dL",
+     "low": 12,
+     "high": 16
+    }
+   ],
+   "medicines": []
+  }
+ },
+ {
+  "id": 26,
+  "text": "City Care Clinic\nDepartment of Laboratory Medicine\nPatient Name: Test Person Age: 47 Years\nRef. By: Dr. Anita Sen\nSample Collected: 8 Apr 2023 08:44\nTest Result Unit Reference Range\nCholesterol, Total 303 H mg/dL 0 - 200\nTSH 4.37 H µIU/mL 0.4 to 4.2\nInterpretation: Values should be read along with clinical findings.\n*** End of Report ***",
+  "labels": {
+   "type": "Lab",
+   "date": "2023-04-08",
+   "doctor": "Anita Sen",
+   "hospital": "City Care Clinic",
+   "labs": [
+    {
+     "test": "Total cholesterol",
+     "value": 303,
+     "unit": "mg/dL",
+     "low": null,
+     "high": 200
+    },
+    {
+     "test": "TSH",
+     "value": 4.37,
+     "unit": "µIU/mL",
+     "low": 0.4,
+     "high": 4.2
+    }
+   ],
+   "medicines": []
+  }
+ },
+ {
+  "id": 27,
+  "text": "City Care Clinic\nDepartment of Laboratory Medicine\nPatient Name: Test Person Age: 62 Years\nRef. By: Dr. Anita Sen\nSample Collected: 12/06/2023 08:22\nInvestigation Report\nGlucose, Fasting : 112 mg/dL (70 - 100)\nTotal Cholesterol : 126 mg/dL (< 200)\nVitamin D (25-OH) : 47.7 ng/mL (30-100)\nInterpretation: Values should be read along with clinical findings.\n*** End of Report ***",
+  "labels": {
+   "type": "Lab",
+   "date": "2023-06-12",
+   "doctor": "Anita Sen",
+   "hospital": "City Care Clinic",
+   "labs": [
+    {
+     "test": "Fasting glucose",
+     "value": 112,
+     "unit": "mg/dL",
+     "low": 70,
+     "high": 100
+    },
+    {
+     "test": "Total cholesterol",
+     "value": 126,
+     "unit": "mg/dL",
+     "low": null,
+     "high": 200
+    },
+    {
+     "test": "Vitamin D",
+     "value": 47.7,
+     "unit": "ng/mL",
+     "low": 30,
+     "high": 100
+    }
+   ],
+   "medicines": []
+  }
+ },
+ {
+  "id": 28,
+  "text": "Sunrise Hospital\nDepartment of Laboratory Medicine\nPatient Name: Test Person Age: 57 Years\nRef. By: Dr. S. Krishnan\nSample Collected: 2024-02-08 08:15\nTest Result Unit Reference Range\nVitamin D (25-OH) 30.5 ng/mL 30-100\nCholesterol, Total 134 mg/dL < 200\nInterpretation: Values should be read along with clinical findings.\n*** End of Report ***",
+  "labels": {
+   "type": "Lab",
+   "date": "2024-02-08",
+   "doctor": "S. Krishnan",
+   "hospital": "Sunrise Hospital",
+   "labs": [
+    {
+     "test": "Vitamin D",
+     "value": 30.5,
+     "unit": "ng/mL",
+     "low": 30,
+     "high": 100
+    },
+    {
+     "test": "Total cholesterol",
+     "value": 134,
+     "unit": "mg/dL",
+     "low": null,
+     "high": 200
+    }
+   ],
+   "medicines": []
+  }
+ },
+ {
+  "id": 29,
+  "text": "City Care Clinic\nDr. Rohit Verma, MBBS, MD\nReg. No. 29690\nDate: 02-Apr-2026\nBP: 133/72 Weight: 64 kg\nRx\n1. Tab. Paracetamol 650 mg TDS x 10 days\n2. Tab. Atorvastatin 10 mg once daily x 30 days\n3. Tab. Amlodipine 5 mg twice daily x 10 days\nDrink plenty of water. Review after 2 weeks.",
+  "labels": {
+   "type": "Prescription",
+   "date": "2026-04-02",
+   "doctor": "Rohit Verma",
+   "hospital": "City Care Clinic",
+   "labs": [],
+   "medicines": [
+    {
+     "name": "Paracetamol",
+     "strength": "650 mg",
+     "frequency": "TDS",
+     "duration": "10 days"
+    },
+    {
+     "name": "Atorvastatin",
+     "strength": "10 mg",
+     "frequency": "once daily",
+     "duration": "30 days"
+    },
+    {
+     "name": "Amlodipine",
+     "strength": "5 mg",
+     "frequency": "twice daily",
+     "duration": "10 days"
+    }
+   ]
+  }
+ },
+ {
+  "id": 30,
+  "text": "City Care Clinic\nDr. Debasish Roy, MBBS, MD\nReg. No. 14382\nDate: 3 Aug 2024\nBP: 129/91 Weight: 46 kg\nRx\n1. Tab. Azithromycin 500 mg twice daily x 10 days\n2. Tab. Pantoprazole 40 mg twice daily x 10 days\nDrink plenty of water. Review after 2 weeks.",
+  "labels": {
+   "type": "Prescription",
+   "date": "2024-08-03",
+   "doctor": "Debasish Roy",
+   "hospital": "City Care Clinic",
+   "labs": [],
+   "medicines": [
+    {
+     "name": "Azithromycin",
+     "strength": "500 mg",
+     "frequency": "twice daily",
+     "duration": "10 days"
+    },
+    {
+     "name": "Pantoprazole",
+     "strength": "40 mg",
+     "frequency": "twice daily",
+     "duration": "10 days"
+    }
+   ]
+  }
+ },
+ {
+  "id": 31,
+  "text": "City Care Clinic\nDr. Meera Iyer, MBBS, MD\nReg. No. 29004\nDate: 18 Nov 2024\nBP: 155/79 Weight: 46 kg\nRx\nThyroxine 50 mcg, TDS, 30 days\nAmlodipine 5 mg, 1-1-1, 3 days\nParacetamol 650 mg, OD, 3 days\nDrink plenty of water. Review after 2 weeks.",
+  "labels": {
+   "type": "Prescription",
+   "date": "2024-11-18",
+   "doctor": "Meera Iyer",
+   "hospital": "City Care Clinic",
+   "labs": [],
+   "medicines": [
+    {
+     "name": "Thyroxine",
+     "strength": "50 mcg",
+     "frequency": "TDS",
+     "duration": "30 days"
+    },
+    {
+     "name": "Amlodipine",
+     "strength": "5 mg",
+     "frequency": "1-1-1",
+     "duration": "3 days"
+    },
+    {
+     "name": "Paracetamol",
+     "strength": "650 mg",
+     "frequency": "OD",
+     "duration": "3 days"
+    }
+   ]
+  }
+ },
+ {
+  "id": 32,
+  "text": "Sunrise Hospital\nDr. Meera Iyer, MBBS, MD\nReg. No. 85111\nDate: 07/11/2023\nBP: 141/85 Weight: 51 kg\nRx\n1. Tab. Metformin 500 mg 1-0-1 x 3 days\n2. Tab. Paracetamol 650 mg once daily x 7 days\nDrink plenty of water. Review after 2 weeks.",
+  "labels": {
+   "type": "Prescription",
+   "date": "2023-11-07",
+   "doctor": "Meera Iyer",
+   "hospital": "Sunrise Hospital",
+   "labs": [],
+   "medicines": [
+    {
+     "name": "Metformin",
+     "strength": "500 mg",
+     "frequency": "1-0-1",
+     "duration": "3 days"
+    },
+    {
+     "name": "Paracetamol",
+     "strength": "650 mg",
+     "frequency": "once daily",
+     "duration": "7 days"
+    }
+   ]
+  }
+ },
+ {
+  "id": 33,
+  "text": "Sunrise Hospital\nDr. S. Krishnan, MBBS, MD\nReg. No. 23012\nDate: 2024-08-18\nBP: 152/86 Weight: 76 kg\nRx\n1. Tab. Pantoprazole 40 mg BD x 5 days\n2. Tab. Paracetamol 650 mg 1-1-1 x 10 days\n3. Tab. Atorvastatin 10 mg BD x 30 days\n4. Tab. Cetirizine 10 mg twice daily x 30 days\nDrink plenty of water. Review after 2 weeks.",
+  "labels": {
+   "type": "Prescription",
+   "date": "2024-08-18",
+   "doctor": "S. Krishnan",
+   "hospital": "Sunrise Hospital",
+   "labs": [],
+   "medicines": [
+    {
+     "name": "Pantoprazole",
+     "strength": "40 mg",
+     "frequency": "BD",
+     "duration": "5 days"
+    },
+    {
+     "name": "Paracetamol",
+     "strength": "650 mg",
+     "frequency": "1-1-1",
+     "duration": "10 days"
+    },
+    {
+     "name": "Atorvastatin",
+     "strength": "10 mg",
+     "frequency": "BD",
+     "duration": "30 days"
+    },
+    {
+     "name": "Cetirizine",
+     "strength": "10 mg",
+     "frequency": "twice daily",
+     "duration": "30 days"
+    }
+   ]
+  }
+ },
+ {
+  "id": 34,
+  "text": "City Care Clinic\nDr. Anita Sen, MBBS, MD\nReg. No. 39158\nDate: 20-01-2023\nBP: 135/89 Weight: 75 kg\nRx\nTab PANTOPRAZOLE 40mg - 1-0-1 - for 30 days after food\nDrink plenty of water. Review after 2 weeks.",
+  "labels": {
+   "type": "Prescription",
+   "date": "2023-01-20",
+   "doctor": "Anita Sen",
+   "hospital": "City Care Clinic",
+   "labs": [],
+   "medicines": [
+    {
+     "name": "Pantoprazole",
+     "strength": "40 mg",
+     "frequency": "1-0-1",
+     "duration": "30 days"
+    }
+   ]
+  }
+ },
+ {
+  "id": 35,
+  "text": "City Care Clinic\nDr. Debasish Roy, MBBS, MD\nReg. No. 31029\nDate: 14/09/2026\nBP: 113/79 Weight: 75 kg\nRx\n1. Tab. Azithromycin 500 mg 1-0-1 x 7 days\n2. Tab. Pantoprazole 40 mg 1-0-0 x 7 days\nDrink plenty of water. Review after 2 weeks.",
+  "labels": {
+   "type": "Prescription",
+   "date": "2026-09-14",
+   "doctor": "Debasish Roy",
+   "hospital": "City Care Clinic",
+   "labs": [],
+   "medicines": [
+    {
+     "name": "Azithromycin",
+     "strength": "500 mg",
+     "frequency": "1-0-1",
+     "duration": "7 days"
+    },
+    {
+     "name": "Pantoprazole",
+     "strength": "40 mg",
+     "frequency": "1-0-0",
+     "duration": "7 days"
+    }
+   ]
+  }
+ },
+ {
+  "id": 36,
+  "text": "Sunrise Hospital\nDr. Farah Khan, MBBS, MD\nReg. No. 67837\nDate: 08-02-2025\nBP: 118/78 Weight: 70 kg\nRx\n1. Tab. Amlodipine 5 mg once daily x 3 days\n2. Tab. Azithromycin 500 mg once daily x 3 days\n3. Tab. Atorvastatin 10 mg twice daily x 5 days\nDrink plenty of water. Review after 2 weeks.",
+  "labels": {
+   "type": "Prescription",
+   "date": "2025-02-08",
+   "doctor": "Farah Khan",
+   "hospital": "Sunrise Hospital",
+   "labs": [],
+   "medicines": [
+    {
+     "name": "Amlodipine",
+     "strength": "5 mg",
+     "frequency": "once daily",
+     "duration": "3 days"
+    },
+    {
+     "name": "Azithromycin",
+     "strength": "500 mg",
+     "frequency": "once daily",
+     "duration": "3 days"
+    },
+    {
+     "name": "Atorvastatin",
+     "strength": "10 mg",
+     "frequency": "twice daily",
+     "duration": "5 days"
+    }
+   ]
+  }
+ },
+ {
+  "id": 37,
+  "text": "Sunrise Hospital\nDr. Rohit Verma, MBBS, MD\nReg. No. 38304\nDate: 05-02-2024\nBP: 139/71 Weight: 58 kg\nRx\nTab METFORMIN 500mg - 1-1-1 - for 30 days after food\nTab PANTOPRAZOLE 40mg - 1-0-1 - for 10 days after food\nTab THYROXINE 50mcg - 1-0-0 - for 5 days after food\nDrink plenty of water. Review after 2 weeks.",
+  "labels": {
+   "type": "Prescription",
+   "date": "2024-02-05",
+   "doctor": "Rohit Verma",
+   "hospital": "Sunrise Hospital",
+   "labs": [],
+   "medicines": [
+    {
+     "name": "Metformin",
+     "strength": "500 mg",
+     "frequency": "1-1-1",
+     "duration": "30 days"
+    },
+    {
+     "name": "Pantoprazole",
+     "strength": "40 mg",
+     "frequency": "1-0-1",
+     "duration": "10 days"
+    },
+    {
+     "name": "Thyroxine",
+     "strength": "50 mcg",
+     "frequency": "1-0-0",
+     "duration": "5 days"
+    }
+   ]
+  }
+ },
+ {
+  "id": 38,
+  "text": "Sunrise Hospital\nDr. Debasish Roy, MBBS, MD\nReg. No. 41608\nDate: 26-08-2026\nBP: 153/70 Weight: 45 kg\nRx\n1. Tab. Atorvastatin 10 mg OD x 7 days\n2. Tab. Pantoprazole 40 mg twice daily x 3 days\nDrink plenty of water. Review after 2 weeks.",
+  "labels": {
+   "type": "Prescription",
+   "date": "2026-08-26",
+   "doctor": "Debasish Roy",
+   "hospital": "Sunrise Hospital",
+   "labs": [],
+   "medicines": [
+    {
+     "name": "Atorvastatin",
+     "strength": "10 mg",
+     "frequency": "OD",
+     "duration": "7 days"
+    },
+    {
+     "name": "Pantoprazole",
+     "strength": "40 mg",
+     "frequency": "twice daily",
+     "duration": "3 days"
+    }
+   ]
+  }
+ },
+ {
+  "id": 39,
+  "text": "City Care Clinic\nDr. Meera Iyer, MBBS, MD\nReg. No. 75548\nDate: 2026-08-23\nBP: 129/76 Weight: 68 kg\nRx\n1. Tab. Thyroxine 50 mcg BD x 5 days\nDrink plenty of water. Review after 2 weeks.",
+  "labels": {
+   "type": "Prescription",
+   "date": "2026-08-23",
+   "doctor": "Meera Iyer",
+   "hospital": "City Care Clinic",
+   "labs": [],
+   "medicines": [
+    {
+     "name": "Thyroxine",
+     "strength": "50 mcg",
+     "frequency": "BD",
+     "duration": "5 days"
+    }
+   ]
+  }
+ },
+ {
+  "id": 40,
+  "text": "Sunrise Hospital\nDr. S. Krishnan, MBBS, MD\nReg. No. 77442\nDate: 12/01/2023\nBP: 123/88 Weight: 70 kg\nRx\nTab THYROXINE 50mcg - TDS - for 5 days after food\nTab PARACETAMOL 650mg - 0-0-1 - for 10 days after food\nDrink plenty of water. Review after 2 weeks.",
+  "labels": {
+   "type": "Prescription",
+   "date": "2023-01-12",
+   "doctor": "S. Krishnan",
+   "hospital": "Sunrise Hospital",
+   "labs": [],
+   "medicines": [
+    {
+     "name": "Thyroxine",
+     "strength": "50 mcg",
+     "frequency": "TDS",
+     "duration": "5 days"
+    },
+    {
+     "name": "Paracetamol",
+     "strength": "650 mg",
+     "frequency": "0-0-1",
+     "duration": "10 days"
+    }
+   ]
+  }
+ },
+ {
+  "id": 41,
+  "text": "City Care Clinic\nDr. S. Krishnan, MBBS, MD\nReg. No. 28534\nDate: 05-03-2024\nBP: 123/76 Weight: 77 kg\nRx\n1. Tab. Pantoprazole 40 mg 1-1-1 x 5 days\nDrink plenty of water. Review after 2 weeks.",
+  "labels": {
+   "type": "Prescription",
+   "date": "2024-03-05",
+   "doctor": "S. Krishnan",
+   "hospital": "City Care Clinic",
+   "labs": [],
+   "medicines": [
+    {
+     "name": "Pantoprazole",
+     "strength": "40 mg",
+     "frequency": "1-1-1",
+     "duration": "5 days"
+    }
+   ]
+  }
+ },
+ {
+  "id": 42,
+  "text": "Sunrise Hospital\nDr. Rohit Verma, MBBS, MD\nReg. No. 75253\nDate: 3 Nov 2024\nBP: 147/85 Weight: 83 kg\nRx\nTab PARACETAMOL 650mg - 1-1-1 - for 10 days after food\nTab METFORMIN 500mg - twice daily - for 10 days after food\nTab PANTOPRAZOLE 40mg - TDS - for 5 days after food\nDrink plenty of water. Review after 2 weeks.",
+  "labels": {
+   "type": "Prescription",
+   "date": "2024-11-03",
+   "doctor": "Rohit Verma",
+   "hospital": "Sunrise Hospital",
+   "labs": [],
+   "medicines": [
+    {
+     "name": "Paracetamol",
+     "strength": "650 mg",
+     "frequency": "1-1-1",
+     "duration": "10 days"
+    },
+    {
+     "name": "Metformin",
+     "strength": "500 mg",
+     "frequency": "twice daily",
+     "duration": "10 days"
+    },
+    {
+     "name": "Pantoprazole",
+     "strength": "40 mg",
+     "frequency": "TDS",
+     "duration": "5 days"
+    }
+   ]
+  }
+ },
+ {
+  "id": 43,
+  "text": "City Care Clinic\nDr. Farah Khan, MBBS, MD\nReg. No. 45003\nDate: 02-07-2025\nBP: 134/91 Weight: 50 kg\nRx\nAmlodipine 5 mg, 1-1-1, 3 days\nPantoprazole 40 mg, OD, 7 days\nDrink plenty of water. Review after 2 weeks.",
+  "labels": {
+   "type": "Prescription",
+   "date": "2025-07-02",
+   "doctor": "Farah Khan",
+   "hospital": "City Care Clinic",
+   "labs": [],
+   "medicines": [
+    {
+     "name": "Amlodipine",
+     "strength": "5 mg",
+     "frequency": "1-1-1",
+     "duration": "3 days"
+    },
+    {
+     "name": "Pantoprazole",
+     "strength": "40 mg",
+     "frequency": "OD",
+     "duration": "7 days"
+    }
+   ]
+  }
+ },
+ {
+  "id": 44,
+  "text": "Sunrise Hospital\nDr. Farah Khan, MBBS, MD\nReg. No. 63446\nDate: 4 Dec 2026\nBP: 132/80 Weight: 57 kg\nRx\nParacetamol 650 mg, once daily, 5 days\nMetformin 500 mg, twice daily, 30 days\nAtorvastatin 10 mg, TDS, 10 days\nDrink plenty of water. Review after 2 weeks.",
+  "labels": {
+   "type": "Prescription",
+   "date": "2026-12-04",
+   "doctor": "Farah Khan",
+   "hospital": "Sunrise Hospital",
+   "labs": [],
+   "medicines": [
+    {
+     "name": "Paracetamol",
+     "strength": "650 mg",
+     "frequency": "once daily",
+     "duration": "5 days"
+    },
+    {
+     "name": "Metformin",
+     "strength": "500 mg",
+     "frequency": "twice daily",
+     "duration": "30 days"
+    },
+    {
+     "name": "Atorvastatin",
+     "strength": "10 mg",
+     "frequency": "TDS",
+     "duration": "10 days"
+    }
+   ]
+  }
+ },
+ {
+  "id": 45,
+  "text": "Sunrise Hospital\nDr. S. Krishnan, MBBS, MD\nReg. No. 36717\nDate: 07-06-2024\nBP: 155/94 Weight: 61 kg\nRx\n1. Tab. Paracetamol 650 mg 1-0-0 x 5 days\n2. Tab. Metformin 500 mg TDS x 5 days\n3. Tab. Atorvastatin 10 mg 1-0-1 x 30 days\nDrink plenty of water. Review after 2 weeks.",
+  "labels": {
+   "type": "Prescription",
+   "date": "2024-06-07",
+   "doctor": "S. Krishnan",
+   "hospital": "Sunrise Hospital",
+   "labs": [],
+   "medicines": [
+    {
+     "name": "Paracetamol",
+     "strength": "650 mg",
+     "frequency": "1-0-0",
+     "duration": "5 days"
+    },
+    {
+     "name": "Metformin",
+     "strength": "500 mg",
+     "frequency": "TDS",
+     "duration": "5 days"
+    },
+    {
+     "name": "Atorvastatin",
+     "strength": "10 mg",
+     "frequency": "1-0-1",
+     "duration": "30 days"
+    }
+   ]
+  }
+ },
+ {
+  "id": 46,
+  "text": "City Care Clinic\nDr. Anita Sen, MBBS, MD\nReg. No. 11902\nDate: 13 Aug 2023\nBP: 135/80 Weight: 80 kg\nRx\nPantoprazole 40 mg, twice daily, 30 days\nDrink plenty of water. Review after 2 weeks.",
+  "labels": {
+   "type": "Prescription",
+   "date": "2023-08-13",
+   "doctor": "Anita Sen",
+   "hospital": "City Care Clinic",
+   "labs": [],
+   "medicines": [
+    {
+     "name": "Pantoprazole",
+     "strength": "40 mg",
+     "frequency": "twice daily",
+     "duration": "30 days"
+    }
+   ]
+  }
+ },
+ {
+  "id": 47,
+  "text": "Apex Pathology Laboratory\nCHEST X-RAY PA VIEW\nDate: 10 Sep 2024\nReferred by: Dr. Meera Iyer\nFindings: Both lung fields are clear. The liver measures 13.5 cm. No focal lesion 5 mm or larger is seen.\nImpression: No significant abnormality detected.",
+  "labels": {
+   "type": "Imaging",
+   "date": "2024-09-10",
+   "doctor": "Meera Iyer",
+   "hospital": "Apex Pathology Laboratory",
+   "labs": [],
+   "medicines": []
+  }
+ },
+ {
+  "id": 48,
+  "text": "Apex Pathology Laboratory\nMRI BRAIN PLAIN\nDate: 16/06/2023\nReferred by: Dr. Debasish Roy\nFindings: Both lung fields are clear. The liver measures 13.5 cm. No focal lesion 5 mm or larger is seen.\nImpression: No significant abnormality detected.",
+  "labels": {
+   "type": "Imaging",
+   "date": "2023-06-16",
+   "doctor": "Debasish Roy",
+   "hospital": "Apex Pathology Laboratory",
+   "labs": [],
+   "medicines": []
+  }
+ },
+ {
+  "id": 49,
+  "text": "Nirmal Diagnostics\nCT SCAN OF THORAX\nDate: 02-02-2025\nReferred by: Dr. Anita Sen\nFindings: Both lung fields are clear. The liver measures 13.5 cm. No focal lesion 5 mm or larger is seen.\nImpression: No significant abnormality detected.",
+  "labels": {
+   "type": "Imaging",
+   "date": "2025-02-02",
+   "doctor": "Anita Sen",
+   "hospital": "Nirmal Diagnostics",
+   "labs": [],
+   "medicines": []
+  }
+ },
+ {
+  "id": 50,
+  "text": "Apex Pathology Laboratory\nULTRASOUND WHOLE ABDOMEN\nDate: 28-12-2024\nReferred by: Dr. Anita Sen\nFindings: Both lung fields are clear. The liver measures 13.5 cm. No focal lesion 5 mm or larger is seen.\nImpression: No significant abnormality detected.",
+  "labels": {
+   "type": "Imaging",
+   "date": "2024-12-28",
+   "doctor": "Anita Sen",
+   "hospital": "Apex Pathology Laboratory",
+   "labs": [],
+   "medicines": []
+  }
+ },
+ {
+  "id": 51,
+  "text": "Sunrise Hospital\nCT SCAN OF THORAX\nDate: 2023-12-18\nReferred by: Dr. Rohit Verma\nFindings: Both lung fields are clear. The liver measures 13.5 cm. No focal lesion 5 mm or larger is seen.\nImpression: No significant abnormality detected.",
+  "labels": {
+   "type": "Imaging",
+   "date": "2023-12-18",
+   "doctor": "Rohit Verma",
+   "hospital": "Sunrise Hospital",
+   "labs": [],
+   "medicines": []
+  }
+ },
+ {
+  "id": 52,
+  "text": "Apex Pathology Laboratory\nCHEST X-RAY PA VIEW\nDate: 2026-05-13\nReferred by: Dr. Farah Khan\nFindings: Both lung fields are clear. The liver measures 13.5 cm. No focal lesion 5 mm or larger is seen.\nImpression: No significant abnormality detected.",
+  "labels": {
+   "type": "Imaging",
+   "date": "2026-05-13",
+   "doctor": "Farah Khan",
+   "hospital": "Apex Pathology Laboratory",
+   "labs": [],
+   "medicines": []
+  }
+ },
+ {
+  "id": 53,
+  "text": "Sunrise Hospital\nDISCHARGE SUMMARY\nDate of Admission: 2024-04-01\nDate of Discharge: 2024-04-02\nConsultant: Dr. Meera Iyer\nDiagnosis: Acute gastroenteritis\nCourse in hospital: Treated with IV fluids for 3 days and improved.\nAdvice on discharge:\nTab. Pantoprazole 40 mg BD x 5 days",
+  "labels": {
+   "type": "Discharge",
+   "date": "2024-04-02",
+   "doctor": "Meera Iyer",
+   "hospital": "Sunrise Hospital",
+   "labs": [],
+   "medicines": [
+    {
+     "name": "Pantoprazole",
+     "strength": "40 mg",
+     "frequency": "BD",
+     "duration": "5 days"
+    }
+   ]
+  }
+ },
+ {
+  "id": 54,
+  "text": "Sunrise Hospital\nDISCHARGE SUMMARY\nDate of Admission: 6 Mar 2026\nDate of Discharge: 2026-03-09\nConsultant: Dr. Debasish Roy\nDiagnosis: Acute gastroenteritis\nCourse in hospital: Treated with IV fluids for 3 days and improved.\nAdvice on discharge:\nTab. Atorvastatin 10 mg BD x 5 days",
+  "labels": {
+   "type": "Discharge",
+   "date": "2026-03-09",
+   "doctor": "Debasish Roy",
+   "hospital": "Sunrise Hospital",
+   "labs": [],
+   "medicines": [
+    {
+     "name": "Atorvastatin",
+     "strength": "10 mg",
+     "frequency": "BD",
+     "duration": "5 days"
+    }
+   ]
+  }
+ },
+ {
+  "id": 55,
+  "text": "Sunrise Hospital\nDISCHARGE SUMMARY\nDate of Admission: 05/11/2025\nDate of Discharge: 08-Nov-2025\nConsultant: Dr. Farah Khan\nDiagnosis: Acute gastroenteritis\nCourse in hospital: Treated with IV fluids for 3 days and improved.\nAdvice on discharge:\nTab. Amlodipine 5 mg BD x 5 days",
+  "labels": {
+   "type": "Discharge",
+   "date": "2025-11-08",
+   "doctor": "Farah Khan",
+   "hospital": "Sunrise Hospital",
+   "labs": [],
+   "medicines": [
+    {
+     "name": "Amlodipine",
+     "strength": "5 mg",
+     "frequency": "BD",
+     "duration": "5 days"
+    }
+   ]
+  }
+ },
+ {
+  "id": 56,
+  "text": "Sunrise Hospital\nDISCHARGE SUMMARY\nDate of Admission: 21-06-2026\nDate of Discharge: 24/06/2026\nConsultant: Dr. S. Krishnan\nDiagnosis: Acute gastroenteritis\nCourse in hospital: Treated with IV fluids for 3 days and improved.\nAdvice on discharge:\nTab. Cetirizine 10 mg BD x 5 days",
+  "labels": {
+   "type": "Discharge",
+   "date": "2026-06-24",
+   "doctor": "S. Krishnan",
+   "hospital": "Sunrise Hospital",
+   "labs": [],
+   "medicines": [
+    {
+     "name": "Cetirizine",
+     "strength": "10 mg",
+     "frequency": "BD",
+     "duration": "5 days"
+    }
+   ]
+  }
+ },
+ {
+  "id": 57,
+  "text": "City Care Clinic\nTAX INVOICE\nInvoice Date: 7 May 2024\nConsultation 1 800.00\nTotal Amount: Rs. 800.00\nPaid by card",
+  "labels": {
+   "type": "Bill",
+   "date": "2024-05-07",
+   "doctor": null,
+   "hospital": "City Care Clinic",
+   "labs": [],
+   "medicines": []
+  }
+ },
+ {
+  "id": 58,
+  "text": "City Care Clinic\nVACCINATION CERTIFICATE\nDate: 27 Dec 2023\nVaccine: Influenza, Dose 1\nNext dose due after 12 months",
+  "labels": {
+   "type": "Vaccination",
+   "date": "2023-12-27",
+   "doctor": null,
+   "hospital": "City Care Clinic",
+   "labs": [],
+   "medicines": []
+  }
+ },
+ {
+  "id": 59,
+  "text": "Sunrise Hospital\nTAX INVOICE\nInvoice Date: 16/12/2026\nConsultation 1 800.00\nTotal Amount: Rs. 800.00\nPaid by card",
+  "labels": {
+   "type": "Bill",
+   "date": "2026-12-16",
+   "doctor": null,
+   "hospital": "Sunrise Hospital",
+   "labs": [],
+   "medicines": []
+  }
+ },
+ {
+  "id": 60,
+  "text": "City Care Clinic\nVACCINATION CERTIFICATE\nDate: 12-Jul-2025\nVaccine: Influenza, Dose 1\nNext dose due after 12 months",
+  "labels": {
+   "type": "Vaccination",
+   "date": "2025-07-12",
+   "doctor": null,
+   "hospital": "City Care Clinic",
+   "labs": [],
+   "medicines": []
+  }
+ }
+]

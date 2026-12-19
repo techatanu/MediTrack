@@ -3,6 +3,8 @@ import auth from '../middleware/auth.js';
 import { fileLinkLimiter, uploadLimiter } from '../middleware/rateLimit.js';
 import validate from '../middleware/validate.js';
 import { uploadReportFile } from '../middleware/upload.js';
+import { confirmFindings, readFindings } from '../controllers/findingsController.js';
+import { findingsSchema } from '../schemas/findingsSchemas.js';
 import { env } from '../config/env.js';
 import { idParams, objectId } from '../schemas/common.js';
 import {
@@ -33,6 +35,8 @@ router.get('/:id', validate({ params: idParams }), getReportById);
 router.get('/:id/file', fileLinkLimiter, validate({ params: idParams }), getReportFile);
 if (env.DATA_MODEL === 'v2') {
   router.get('/:id/files/:fileId', fileLinkLimiter, validate({ params: pageParams }), getReportPage);
+  router.get('/:id/findings', validate({ params: idParams }), readFindings);
+  router.put('/:id/findings', validate({ params: idParams, body: findingsSchema }), confirmFindings);
   router.post('/:id/files/:fileId/retry', uploadLimiter, validate({ params: pageParams }), retryReportPage);
 }
 router.put('/:id', validate({ params: idParams, body: updateReportSchema }), updateReport);

@@ -26,6 +26,7 @@ const routers = {
     '/api/profiles': (await import('../src/routes/profiles.js')).default,
     '/api/uploads': (await import('../src/routes/uploads.js')).default,
     '/api/shares': (await import('../src/routes/shares.js')).default,
+    '/api/summary': (await import('../src/routes/summary.js')).default,
     '/api/shared': (await import('../src/routes/shared.js')).default,
   }),
 };
@@ -53,6 +54,9 @@ const BY_ID = [
     ? [
         { route: 'GET /api/reports/:id/files/:fileId', id: 'report', status: 404, owner: 200 },
         { route: 'POST /api/reports/:id/files/:fileId/retry', id: 'report', status: 404, owner: 202 },
+        { route: 'GET /api/reports/:id/findings', id: 'report', status: 404, owner: 200 },
+        { route: 'PUT /api/reports/:id/findings', id: 'report', body: { labs: [], medicines: [] }, status: 404, owner: 200 },
+        { route: 'GET /api/summary', query: (a) => `?profile=${a.profile}`, status: 404, owner: 200 },
         { route: 'PUT /api/profiles/:id', id: 'profile', body: { allergies: ['x'] }, status: 404, owner: 200 },
         { route: 'DELETE /api/profiles/:id', id: 'profile', status: 404, owner: 204 },
         { route: 'DELETE /api/shares/:id', id: 'share', status: 404, owner: 204 },

@@ -20,7 +20,7 @@ export default [
   },
   {
     // CLI scripts and the startup banner print progress to stdout on purpose.
-    files: ['scripts/**/*.js', 'src/server.js', 'src/config/db.js'],
+    files: ['scripts/**/*.js', 'eval/**/*.js', 'src/server.js', 'src/config/db.js'],
     rules: { 'no-console': 'off' },
   },
   {

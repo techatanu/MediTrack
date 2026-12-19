@@ -1,6 +1,23 @@
 import mongoose from 'mongoose';
 import { RECORD_TYPES } from '../constants/records.js';
 
+// What the user confirmed from the documents. Only these feed charts and summaries.
+const labSchema = new mongoose.Schema(
+  {
+    test: { type: String, required: true }, // the common name, so results from different labs line up
+    value: { type: Number, required: true },
+    unit: String,
+    low: Number, // the normal range printed on that report
+    high: Number,
+    page: Number,
+  },
+  { _id: false }
+);
+const medicineSchema = new mongoose.Schema(
+  { name: { type: String, required: true }, strength: String, frequency: String, duration: String, page: Number },
+  { _id: false }
+);
+
 // One visit or document of one person. Its pages and attachments are Files.
 const recordSchema = new mongoose.Schema({
   // The account. Also on the profile, but kept here so every query can filter by owner.
@@ -14,6 +31,16 @@ const recordSchema = new mongoose.Schema({
   tags: { type: [String], default: undefined },
   followUpDate: Date,
   reminderSentFor: Date, // the follow-up date we last sent a reminder for
+  labs: { type: [labSchema], default: undefined },
+  medicines: { type: [medicineSchema], default: undefined },
+  // What was read from the files and waits for the user to check; see jobs/readRecord.js.
+  reading: {
+    type: new mongoose.Schema(
+      { status: { type: String, enum: ['needs-review', 'reviewed'] }, found: mongoose.Schema.Types.Mixed },
+      { _id: false }
+    ),
+    default: undefined,
+  },
   createdAt: { type: Date, default: Date.now },
 });
 

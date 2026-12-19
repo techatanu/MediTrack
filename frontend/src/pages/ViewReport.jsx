@@ -79,6 +79,12 @@ const ViewReport = () => {
         </>
       }
     >
+      {record.needsReview && (
+        <p className="card review-note">
+          <span>We found lab results or medicines in this record. Check them to use them in charts.</span>
+          <Link to={`/reports/${id}/review`} className="btn btn-primary btn-medium">Check them</Link>
+        </p>
+      )}
       <div className="record-view">
         <section className="card" aria-label="Details">
           <dl className="details">

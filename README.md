@@ -23,13 +23,14 @@ Medical reports, prescriptions and test results end up scattered across photos, 
 - Edit, tag and search records, and filter them by type, doctor, tag and date
 - Keep up to 6 family profiles, each with a health card for emergencies
 - Share chosen records with a doctor by link or QR code, with an expiry and an optional PIN
+- Check the lab results and medicines read from a PDF, then see them as charts and on a one-page sheet for the doctor
 - Find words inside PDFs, and get an email the day before a follow-up
 - See who opened your records, export everything as a ZIP, or delete your account
 - Install it on a phone; on Android it then appears in WhatsApp's share menu
 
 Several pages per record, family profiles, tags and sharing need `DATA_MODEL=v2` on the API. Docker turns it on; see [switching to data model v2](docs/architecture.md#switching-to-data-model-v2).
 
-**Not built yet:** reading photos and scans (OCR), and all AI features. The assistant on the landing page is a demo that uses fictional data.
+**Not built yet:** reading photos and scans (OCR), and all AI features. Reading a PDF uses fixed rules, not AI; [how well it works](docs/evaluation.md). The assistant on the landing page is a demo that uses fictional data.
 
 ## Architecture
 
@@ -132,6 +133,8 @@ All routes are under `/api`. All except signup, login, refresh, logout, health a
 | POST | `/uploads` | Get permission to send files straight to storage (v2) |
 | GET, POST | `/profiles` | List or add family profiles (v2) |
 | PUT, DELETE | `/profiles/:id` | Update or delete one, with its records (v2) |
+| GET, PUT | `/reports/:id/findings` | What was read from a record, and what the user confirmed (v2) |
+| GET | `/summary?profile=` | Confirmed lab results and medicines of one person (v2) |
 | GET, POST | `/shares` | List or create share links (v2) |
 | DELETE | `/shares/:id` | Turn off a share link (v2) |
 | POST | `/shared`, `/shared/file` | Open a share link, without an account (v2) |

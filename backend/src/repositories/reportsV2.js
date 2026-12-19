@@ -22,8 +22,14 @@ const toReport = (record, pages = []) => {
   const { stored, legacyUrl } = pages[0] ?? {};
   const details = record.toJSON();
   delete details.reminderSentFor;
+  // Has its own endpoints; here only whether something is waiting to be checked.
+  const needsReview = details.reading?.status === 'needs-review';
+  delete details.reading;
+  delete details.labs;
+  delete details.medicines;
   return {
     ...details,
+    needsReview,
     ...(stored && { file: describeFile(stored) }),
     ...(legacyUrl && { fileUrl: legacyUrl }),
     files: pages.map((page) => ({
@@ -85,6 +91,33 @@ export const getStoredPage = async (user, id, fileId) => {
   const page = await files.findOne(user, { _id: fileId, record: id });
   return page && { file: page.stored, fileUrl: page.legacyUrl };
 };
+
+/** What was read from a record's files, and what the user confirmed. Null if not found. */
+export const getFindings = async (user, id) => {
+  const record = await records.findById(user, 'read', id);
+  if (!record) return null;
+  const { labs = [], medicines = [], reading } = record.toObject();
+  return { status: reading?.status ?? null, found: reading?.found ?? null, labs, medicines };
+};
+
+/** Saves what the user checked. @returns the updated record, or null if not found */
+export const saveFindings = (user, id, { labs, medicines }) =>
+  // The unchecked reading is thrown away: it has served its purpose, and may be wrong.
+  records.update(user, id, { labs, medicines, reading: { status: 'reviewed' } });
+
+/** Confirmed findings of one profile, newest record first. */
+export const confirmedFindings = (user, profile) =>
+  records
+    .find(user, {
+      profile,
+      $or: [
+        { 'labs.0': mongoose.trusted({ $exists: true }) },
+        { 'medicines.0': mongoose.trusted({ $exists: true }) },
+      ],
+    })
+    .sort({ reportDate: -1, _id: -1 })
+    .select('title category reportDate labs medicines')
+    .lean();
 
 /** Puts a file that couldn't be read back in line. @returns {Promise<boolean>} false if not found */
 export const retryFile = async (user, id, fileId) =>

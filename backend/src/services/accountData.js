@@ -68,6 +68,8 @@ export const exportAccount = async (user) => {
       tags: record.tags ?? [],
       notes: record.description ?? '',
       followUp: day(record.followUpDate),
+      labs: record.labs ?? [],
+      medicines: record.medicines ?? [],
       files: own.map(({ file }, n) => {
         const path = `${folder}/${n + 1}.${file.format ?? 'bin'}`;
         // Opened only when its turn comes, so one file at a time is in memory.
