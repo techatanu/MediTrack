@@ -19,10 +19,16 @@ Medical reports, prescriptions and test results end up scattered across photos, 
 - Turn on two-step login with an authenticator app, with recovery codes as a backup
 - See which devices are signed in, and sign out one or all of them
 - Keep a personal list of doctors
-- Upload a lab report or prescription (PDF, JPG, PNG or WEBP, up to 10 MB)
-- Search reports by title, then preview, download or delete them
+- Photograph or upload papers (PDF, JPG, PNG or WEBP): several pages per record, up to 20 files at once
+- Edit, tag and search records, and filter them by type, doctor, tag and date
+- Keep up to 6 family profiles, each with a health card for emergencies
+- Share chosen records with a doctor by link or QR code, with an expiry and an optional PIN
+- See who opened your records, export everything as a ZIP, or delete your account
+- Install it on a phone; on Android it then appears in WhatsApp's share menu
 
-**Not built yet:** editing a report on screen, several files per record, family profiles, sharing with a doctor, and all AI features. The assistant on the landing page is a demo that uses fictional data.
+Several pages per record, family profiles, tags and sharing need `DATA_MODEL=v2` on the API. Docker turns it on; see [switching to data model v2](docs/architecture.md#switching-to-data-model-v2).
+
+**Not built yet:** background jobs, follow-up reminders, and all AI features. The assistant on the landing page is a demo that uses fictional data.
 
 ## Architecture
 
@@ -51,7 +57,7 @@ More detail: [docs/architecture.md](docs/architecture.md).
 
 - Email links work once, expire (24 hours to confirm an address, 30 minutes to reset a password) and are stored hashed. Asking for a reset never reveals whether an account exists.
 
-Known gaps: there is no privacy notice, access log, malware scan or way to delete your account yet. Please don't store real medical records here until those are built.
+Known gaps: virus scanning needs a ClamAV server (`CLAMAV_HOST`) and is off without one, and backups have not been tested yet. See the [threat model](docs/threat-model.md) and [incident runbook](docs/incident-runbook.md).
 
 ## Run it locally
 
@@ -121,6 +127,16 @@ All routes are under `/api`. All except signup, login, refresh, logout, health a
 | GET, POST | `/reports` | List, search or upload reports |
 | GET, PUT, DELETE | `/reports/:id` | Read, update or delete a report |
 | GET | `/reports/:id/file` | Get a short-lived link to the file |
+| GET | `/reports/:id/files/:fileId` | Get a short-lived link to one page (v2) |
+| POST | `/uploads` | Get permission to send files straight to storage (v2) |
+| GET, POST | `/profiles` | List or add family profiles (v2) |
+| PUT, DELETE | `/profiles/:id` | Update or delete one, with its records (v2) |
+| GET, POST | `/shares` | List or create share links (v2) |
+| DELETE | `/shares/:id` | Turn off a share link (v2) |
+| POST | `/shared`, `/shared/file` | Open a share link, without an account (v2) |
+| GET, POST | `/users/consents` | See or give consent |
+| GET | `/users/access-history`, `/users/storage` | Who opened what, and space used |
+| POST | `/users/export`, `/users/delete-account` | Take or delete everything |
 | GET | `/health` | Health check |
 
 ## Tech
