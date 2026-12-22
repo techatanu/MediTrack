@@ -1,3 +1,4 @@
+// API entry point: connects to MongoDB, starts the Express server, and launches background jobs.
 import { env } from './config/env.js';
 import connectDB from './config/db.js';
 import app from './app.js';
