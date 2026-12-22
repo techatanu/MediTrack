@@ -15,6 +15,13 @@ describe('app hardening', () => {
     expect(res.body.data.commit).toBe('abc1234def');
   });
 
+  test('health check names the commit on Vercel too', async () => {
+    process.env.VERCEL_GIT_COMMIT_SHA = 'def5678abc';
+    const res = await request(app).get('/api/health');
+    delete process.env.VERCEL_GIT_COMMIT_SHA;
+    expect(res.body.data.commit).toBe('def5678abc');
+  });
+
   test('sets helmet security headers and hides Express', async () => {
     const res = await request(app).get('/api/health');
     expect(res.headers['x-content-type-options']).toBe('nosniff');

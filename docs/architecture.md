@@ -50,6 +50,25 @@ At startup the server checks every report, copies each one to a Record and File 
 
 Do not switch back to `v1` once people are using `v2`: records added or edited in `v2` would not show. Delete the `reports` collection only after `v2` has run well for a while.
 
+## Running the API on Vercel
+
+This is being tested and is not serving the live site yet, which still uses Render.
+
+`backend/index.js` runs the same app as a Vercel Function. It connects to MongoDB on the first request, and answers 503 if it can't; the next request tries again. `src/server.js` is unchanged.
+
+Set the project's root directory to `backend`. `backend/vercel.json` puts it in Mumbai (`bom1`), because the database is there. Set these variables (`backend/.env.example` describes them):
+
+- Required: `MONGO_URI`, `JWT_SECRET`, `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`
+- For the website and email: `FRONTEND_URL`, `BREVO_API_KEY`, `EMAIL_FROM`
+- Optional: `NODE_ENV`, `TRUST_PROXY`, `DATA_MODEL`, `STORAGE_QUOTA_MB`, `REDIS_URL`, `SENTRY_DSN`, `CORS_PREVIEW_ORIGIN_REGEX`
+
+Current limits:
+
+- Background jobs do not run there yet, and neither does the copying of old reports at startup, so keep `DATA_MODEL=v1`.
+- Emails sent after the response, such as the sign-up confirmation, may be delayed or lost, because an instance can be paused once it has answered.
+- Without `REDIS_URL`, each instance keeps its own rate-limit counters.
+- Request bodies over 4.5 MB are refused, so `v1` uploads above that size fail.
+
 ## AI and OCR work required
 
 The following pieces must be added before the product can claim AI-assisted document understanding:

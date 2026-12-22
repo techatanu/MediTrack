@@ -65,7 +65,7 @@ const health = (req, res) => {
     data: {
       status: 'ok',
       database: mongoose.connection.readyState === 1 ? 'connected' : 'disconnected',
-      commit: process.env.RENDER_GIT_COMMIT, // set by Render
+      commit: process.env.RENDER_GIT_COMMIT ?? process.env.VERCEL_GIT_COMMIT_SHA, // set by the host
       timestamp: new Date().toISOString(),
     },
   });
